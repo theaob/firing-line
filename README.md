@@ -1,1 +1,56 @@
-# firing-line
+# Firing Line
+
+A first-person 3D shooting gallery prototype with tactical-shooter controls, drawn in a cel-shaded anime style. It runs in the browser on desktop and mobile, and as an Android app.
+
+**Play:** the GitHub Pages site for this repository.
+
+## What's in it
+
+- Source-engine-style movement: momentum, friction, counter-strafing, air strafing
+- Rifle with a learnable spray pattern and a red-dot sight for aiming down sights; semi-auto pistol
+- Movement, crouch and jump affect accuracy; the crosshair shows the real spread
+- 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
+- Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
+
+## Controls
+
+| Desktop | Touch | Action |
+|---|---|---|
+| W A S D | Left thumb joystick | Move (short push walks) |
+| Mouse | Drag on the right | Look |
+| Left click | FIRE | Shoot |
+| Right mouse | AIM | Aim down sights (rifle) |
+| Shift | — | Walk |
+| C / Ctrl | DUCK | Crouch |
+| Space | JUMP | Jump |
+| R | R | Reload |
+| 1 · 2 · Q · Wheel | SWAP | Switch weapon |
+| E | START | Start or restart a round |
+| Esc | II | Pause |
+
+## Project layout
+
+- `index.html` — the whole game (plain JavaScript, no build step)
+- `three.min.js` — three.js r128, bundled so the game works offline
+- `fonts/`, `fonts.css` — Barlow and Barlow Condensed (SIL Open Font License), bundled
+- `android/` — a minimal WebView app that packages the game as an APK
+
+## Run locally
+
+Open `index.html` in a browser, or serve the folder (`python3 -m http.server`) and visit `http://localhost:8000`. Mouse capture needs a real browser tab.
+
+## Build the Android APK
+
+On Ubuntu:
+
+```sh
+sudo apt-get install openjdk-21-jdk-headless android-sdk-platform-23 aapt dalvik-exchange zipalign apksigner
+./android/build.sh
+```
+
+The APK is written to `android/firing-line.apk`. The first build creates `android/firing-line.keystore`; keep it safe and out of git, since updates must be signed with the same key.
+
+## Credits
+
+- [three.js](https://threejs.org) (MIT)
+- Barlow fonts by Jeremy Tribby (SIL Open Font License 1.1)

@@ -1,0 +1,6 @@
+# Android build output and signing material (never commit the keystore)
+android/build/
+android/*.apk
+*.keystore
+*.jks
+android/*.idsig

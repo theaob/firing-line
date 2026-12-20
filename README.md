@@ -7,7 +7,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 ## What's in it
 
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
-- Rifle with a learnable spray pattern and a red-dot sight for aiming down sights; semi-auto pistol
+- Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Movement, crouch and jump affect accuracy; the crosshair shows the real spread
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
@@ -19,7 +19,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 | W A S D | Left thumb joystick | Move (short push walks) |
 | Mouse | Drag on the right | Look |
 | Left click | FIRE | Shoot |
-| Right mouse | AIM | Aim down sights (rifle) |
+| Right mouse | AIM | Aim down sights |
 | Shift | — | Walk |
 | C / Ctrl | DUCK | Crouch |
 | Space | JUMP | Jump |

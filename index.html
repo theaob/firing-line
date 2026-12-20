@@ -395,13 +395,14 @@ const MP={pad:sm(0x191c27),cuffB:sm(0x2f4372),sleeve2:sm(0x3a578f)};Object.assig
 // rifle firing hand; elbow drops down and out so only a short stretch of forearm shows
 {const w=gripHand(rifleM,-0.055,-.03,-0.075,-.125,.032);forearm(w,new V3(.35,-1,.7),.27,rifleM)}
 // support hand: C-clamp, palm on the left of the handguard, thumb over the top, fingers under and up the right side
+const rLeft=new THREE.Group();rifleM.add(rLeft);
 {const hc=.028,R=.027;
- plate([[.292,hc-.03],[.37,hc-.03],[.375,hc+.014],[.3,hc+.018]],-R-.012,.022,M.glove,rifleM);             // palm on the left side
+ plate([[.292,hc-.03],[.37,hc-.03],[.375,hc+.014],[.3,hc+.018]],-R-.012,.022,M.glove,rLeft);             // palm on the left side
  for(let i=0;i<4;i++){const u=.3+i*.019+(i===3?.002:0),r=[.0086,.0088,.0082,.0072][i];
-   finger([P3(-R-.008,hc-.024,u),P3(-R+.004,hc-R-.006,u+.002),P3(.012,hc-R-.004,u+.004),P3(R+.006,hc-.01,u+.004),P3(R+.004,hc+.008,u+.003)],r,rifleM)}
- finger([P3(-R-.006,hc+.014,.31),P3(-.018,hc+R+.004,.345),P3(-.008,hc+R+.008,.38)],.0098,rifleM);          // thumb over the top, pointing at the target
- plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.pad,rifleM);               // knuckle guard
- forearm(P3(-R-.014,hc-.012,.29),new V3(-.62,-.42,1),.42,rifleM)}                                        // nearly straight arm
+   finger([P3(-R-.008,hc-.024,u),P3(-R+.004,hc-R-.006,u+.002),P3(.012,hc-R-.004,u+.004),P3(R+.006,hc-.01,u+.004),P3(R+.004,hc+.008,u+.003)],r,rLeft)}
+ finger([P3(-R-.006,hc+.014,.31),P3(-.018,hc+R+.004,.345),P3(-.008,hc+R+.008,.38)],.0098,rLeft);          // thumb over the top, pointing at the target
+ plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.pad,rLeft);               // knuckle guard
+ forearm(P3(-R-.014,hc-.012,.29),new V3(-.62,-.42,1),.42,rLeft)}                                        // nearly straight arm
 const rifleFlash=flashMesh(rifleM,.028,-.72,.24);
 
 // --- pistol: generic polymer striker pistol
@@ -419,14 +420,16 @@ ext([[-0.032,-.016],[0.03,-.016],[0.028,-.046],[-0.032,-.046]],.012,M.poly,pisto
 ext([[-0.004,-.018],[0.002,-.018],[0.0,-.032],[-0.008,-.038],[-0.004,-.026]],.005,M.blk2,pistolM,0);
 ext([[-0.096,-.01],[-0.05,-.016],[-0.058,-.03],[-0.076,-.116],[-0.12,-.112],[-0.108,-.03],[-0.118,-.012]],.03,M.poly,pistolM,.004); // grip
 const pMag=new THREE.Group();pistolM.add(pMag);
+ext([[-0.068,-.022],[-0.098,-.02],[-0.116,-.11],[-0.086,-.112]],.022,M.blk2,pMag,.002);              // magazine body
 ext([[-0.078,-.11],[-0.12,-.108],[-0.124,-.12],[-0.078,-.124]],.032,M.blk2,pMag,.002);
 // pistol: firing hand on the grip, support hand filling the left side and wrapping over it, thumbs forward
+const pLeft=new THREE.Group();pistolM.add(pLeft);
 {const w=gripHand(pistolM,-0.058,-.03,-0.076,-.116,.03,[-.02,-.041,-.062,-.081]);forearm(w,new V3(.3,-.9,.8),.27,pistolM);
- plate([[-0.115,-.018],[-0.06,-.02],[-0.075,-.105],[-0.112,-.1]],-.032,.022,M.glove,pistolM);            // support palm on the left
+ plate([[-0.115,-.018],[-0.06,-.02],[-0.075,-.105],[-0.112,-.1]],-.032,.022,M.glove,pLeft);            // support palm on the left
  for(let i=0;i<4;i++){const v=-.047-i*.02,u=-0.058-.018*((-.03-v)/.086),r=[.009,.009,.0085,.0074][i];
-   finger([P3(-.036,v,u-.024),P3(-.03,v-.003,u+.01),P3(.0,v-.005,u+.03),P3(.03,v-.005,u+.022)],r,pistolM)}
- finger([P3(-.034,-.03,-.075),P3(-.028,-.01,-.04),P3(-.024,-.004,-.008)],.0096,pistolM);                  // thumb forward along the frame
- forearm(P3(-.036,-.065,-.112),new V3(-.5,-.75,1),.3,pistolM)}
+   finger([P3(-.036,v,u-.024),P3(-.03,v-.003,u+.01),P3(.0,v-.005,u+.03),P3(.03,v-.005,u+.022)],r,pLeft)}
+ finger([P3(-.034,-.03,-.075),P3(-.028,-.01,-.04),P3(-.024,-.004,-.008)],.0096,pLeft);                  // thumb forward along the frame
+ forearm(P3(-.036,-.065,-.112),new V3(-.5,-.75,1),.3,pLeft)}
 const pistolFlash=flashMesh(pistolM,.012,-.1,.17);
 
 // ink outlines: back-face hulls grown slightly around each part
@@ -436,20 +439,90 @@ function ink(root,t){const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.no
     const s=new V3(1+2*t/Math.max(sz.x*ws.x,1e-3),1+2*t/Math.max(sz.y*ws.y,1e-3),1+2*t/Math.max(sz.z*ws.z,1e-3));
     const h=new THREE.Mesh(o.geometry,inkMat);h.userData.noInk=true;h.scale.copy(s);h.position.set(c.x*(1-s.x),c.y*(1-s.y),c.z*(1-s.z));o.add(h)}}
 ink(rifleM,.0016);ink(pistolM,.0013);
+
+/* ---------- dropped magazines: instanced so hundreds can lie on the floor cheaply ---------- */
+const pools=[];
+function makeDropPool(g,cap){
+  g.updateWorldMatrix(true,true);const inv=g.matrixWorld.clone().invert(),parts=[],bb=new THREE.Box3();
+  g.traverse(o=>{if(o.isMesh&&o.material!==inkMat)parts.push(o)});
+  const geos=parts.map(o=>{const gg=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));gg.computeBoundingBox();bb.union(gg.boundingBox);return[gg,o.material]});
+  const c=bb.getCenter(new V3()),size=bb.getSize(new V3()),meshes=[];
+  for(const[gg,mat]of geos){gg.translate(-c.x,-c.y,-c.z);gg.computeBoundingBox();
+    const hb=gg.boundingBox,hs=hb.getSize(new V3()),hc=hb.getCenter(new V3()),t=.0018;
+    const hg=gg.clone().translate(-hc.x,-hc.y,-hc.z).scale(1+2*t/Math.max(hs.x,1e-3),1+2*t/Math.max(hs.y,1e-3),1+2*t/Math.max(hs.z,1e-3)).translate(hc.x,hc.y,hc.z);
+    for(const[geo,m]of[[gg,mat],[hg,inkMat]]){const im=new THREE.InstancedMesh(geo,m,cap);im.count=0;im.frustumCulled=false;scene.add(im);meshes.push(im)}}
+  const pool={g,meshes,items:[],cap,center:c,half:size.x/2,next:0};pools.push(pool);return pool}
+const rPool=makeDropPool(rMag,150),pPool=makeDropPool(pMag,150);
+const _m4=new THREE.Matrix4(),_p3=new V3(),_q4=new THREE.Quaternion(),_s3=new V3(),_one=new V3(1,1,1),_ax=new V3(),_dq=new THREE.Quaternion();
+const VM_K=Math.tan(74*DEG/2)/Math.tan(66*DEG/2); // match the viewmodel camera's projection when handing the mag to the world
+function dropMag(pool,axis){
+  pool.g.updateWorldMatrix(true,false);
+  const cp=pool.center.clone().applyMatrix4(pool.g.matrixWorld);cp.x*=VM_K;cp.y*=VM_K;   // camera space
+  pool.g.matrixWorld.decompose(_p3,_q4,_s3);
+  const camQ=new THREE.Quaternion().setFromRotationMatrix(cam.matrixWorld);
+  const it=pool.items.length<pool.cap?(pool.items.push({}),pool.items[pool.items.length-1]):pool.items[(pool.next=(pool.next+1)%pool.cap)];
+  const dir=axis.clone().applyQuaternion(_q4).applyQuaternion(camQ);
+  Object.assign(it,{p:cp.applyMatrix4(cam.matrixWorld),q:camQ.clone().multiply(_q4),v:P.vel.clone().addScaledVector(dir,1.6),
+    w:new V3((Math.random()-.5)*9,(Math.random()-.5)*5,(Math.random()-.5)*9),rest:false,settle:0,rq:null,gy:0,bounces:0});
+  for(const m of pool.meshes)m.count=pool.items.length}
+function groundAt(x,z,y){let g=0;for(const b of colliders)if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=y&&b.max.y>g)g=b.max.y;return g}
+function updateDrops(dt){for(const pool of pools){let dirty=false;
+  pool.items.forEach((it,i)=>{if(it.rest&&it.settle>=1)return;dirty=true;
+    if(!it.rest){it.v.y-=GRAV*dt;it.p.addScaledVector(it.v,dt);
+      it.p.x=Math.max(-XW+.06,Math.min(XW-.06,it.p.x));it.p.z=Math.min(ZF-.06,it.p.z);
+      const wl=it.w.length();if(wl>1e-4){_dq.setFromAxisAngle(_ax.copy(it.w).divideScalar(wl),wl*dt);it.q.premultiply(_dq)}
+      it.gy=groundAt(it.p.x,it.p.z,it.p.y+.15);
+      if(it.p.y-.035<it.gy&&it.v.y<0){it.p.y=it.gy+.035;
+        if(-it.v.y>1.1&&it.bounces<3){it.bounces++;sfx.clack(cam.position.distanceTo(it.p),-it.v.y);it.v.y*=-.3;it.v.x*=.5;it.v.z*=.5;it.w.multiplyScalar(.4)}
+        else{it.rest=true;_ax.set(1,0,0).applyQuaternion(it.q);it.rq=new THREE.Quaternion().setFromUnitVectors(_ax.clone(),new V3(0,Math.sign(_ax.y)||1,0)).multiply(it.q);if(it.bounces===0)sfx.clack(cam.position.distanceTo(it.p),1)}}}
+    if(it.rest){it.settle=Math.min(1,it.settle+dt*7);it.q.slerp(it.rq,it.settle);it.p.y+=(it.gy+pool.half-it.p.y)*it.settle;it.v.set(0,0,0)}
+    _m4.compose(it.p,it.q,_one);for(const m of pool.meshes)m.setMatrixAt(i,_m4)});
+  if(dirty)for(const m of pool.meshes)m.instanceMatrix.needsUpdate=true}}
+
+/* ---------- reload choreography: keyframed tracks for gun, support hand and magazine ---------- */
+// gun: [rotX,rotY,rotZ,posX,posY,posZ] added to the viewmodel · left: [x,y,z,rotX] for the support hand · mag: [distance along the magwell, visible]
+const ease=t=>t*t*(3-2*t);
+function track(keys,t){if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){const a=keys[i-1],b=keys[i],f=ease((t-a[0])/Math.max(1e-6,b[0]-a[0]));return a[1].map((v,j)=>v+(b[1][j]-v)*f)}return keys[keys.length-1][1]}
+const Z6=[0,0,0,0,0,0],Z4=[0,0,0,0];
+const RG=[.1,.05,-.42,-.01,.035,0],RGs=[.13,.05,-.42,-.01,.05,0],L0=Z4;
+const RIFLE_RL={
+ empty:{dur:2.5,ev:{out:.12,in:.72,bolt:.85},
+  gun:[[0,Z6],[.1,RG],[.7,RG],[.72,RGs],[.76,RG],[.82,RG],[.86,[.12,.06,-.3,-.01,.03,0]],[.9,RG],[.96,[.03,.01,-.1,0,.01,0]],[1,Z6]],
+  left:[[0,L0],[.1,L0],[.26,[-.05,-.32,.12,.3]],[.42,[-.05,-.34,.2,.3]],[.62,[-.02,-.17,.27,.1]],[.69,[-.01,-.115,.265,0]],[.72,[-.01,-.1,.265,0]],[.77,[-.01,-.13,.25,0]],[.84,[.035,-.035,.31,0]],[.87,[.04,-.03,.3,0]],[1,L0]],
+  mag:[[0,[0,1]],[.12,[0,1]],[.121,[0,0]],[.45,[.36,0]],[.451,[.36,1]],[.62,[.13,1]],[.69,[.045,1]],[.72,[0,1]],[1,[0,1]]]},
+ tac:{dur:2.1,ev:{out:.12,in:.72},
+  gun:[[0,Z6],[.1,RG],[.7,RG],[.72,RGs],[.76,RG],[.85,[.03,.01,-.1,0,.01,0]],[1,Z6]],
+  left:[[0,L0],[.1,L0],[.15,[-.01,-.06,.27,0]],[.2,[-.01,-.11,.265,0]],[.34,[-.05,-.34,.2,.3]],[.45,[-.05,-.34,.2,.3]],[.62,[-.02,-.17,.27,.1]],[.69,[-.01,-.115,.265,0]],[.72,[-.01,-.1,.265,0]],[.78,[-.01,-.13,.25,0]],[1,L0]],
+  mag:[[0,[0,1]],[.2,[0,1]],[.34,[.36,1]],[.341,[.36,0]],[.45,[.36,0]],[.451,[.36,1]],[.62,[.13,1]],[.69,[.045,1]],[.72,[0,1]],[1,[0,1]]]}};
+const PG=[.2,-.12,.28,-.01,.04,0],PGs=[.23,-.12,.28,-.01,.052,0];
+const PISTOL_RL={
+ empty:{dur:2.0,ev:{out:.1,in:.72,bolt:.82},
+  gun:[[0,Z6],[.1,PG],[.7,PG],[.72,PGs],[.76,PG],[.84,PG],[.92,[.06,-.04,.08,0,.012,0]],[1,Z6]],
+  left:[[0,L0],[.1,L0],[.25,[-.06,-.3,.06,.3]],[.42,[-.06,-.32,.07,.3]],[.6,[-.02,-.16,.035,.1]],[.69,[0,-.11,.02,0]],[.72,[0,-.1,.02,0]],[.79,[0,-.05,0,0]],[.83,[0,-.03,0,0]],[1,L0]],
+  mag:[[0,[0,1]],[.1,[0,1]],[.101,[0,0]],[.45,[.3,0]],[.451,[.3,1]],[.6,[.14,1]],[.69,[.04,1]],[.72,[0,1]],[1,[0,1]]]},
+ tac:{dur:1.7,ev:{out:.1,in:.72},
+  gun:[[0,Z6],[.1,PG],[.7,PG],[.72,PGs],[.76,PG],[.86,[.06,-.04,.08,0,.012,0]],[1,Z6]],
+  left:[[0,L0],[.1,L0],[.18,[0,-.1,.02,0]],[.32,[-.06,-.3,.06,.3]],[.45,[-.06,-.32,.07,.3]],[.6,[-.02,-.16,.035,.1]],[.69,[0,-.11,.02,0]],[.72,[0,-.1,.02,0]],[1,L0]],
+  mag:[[0,[0,1]],[.12,[0,1]],[.18,[.06,1]],[.32,[.3,1]],[.321,[.3,0]],[.45,[.3,0]],[.451,[.3,1]],[.6,[.14,1]],[.69,[.04,1]],[.72,[0,1]],[1,[0,1]]]}};
+function rlEvents(w,ph){const plan=w.RL[w.rlEmpty?'empty':'tac'];
+  for(const k in plan.ev)if(ph>=plan.ev[k]&&!w.rlEv[k]){w.rlEv[k]=1;
+    if(k==='out'){sfx.magOut();if(w.rlEmpty)dropMag(w.pool,w.magAxis)}
+    if(k==='in')sfx.magIn();
+    if(k==='bolt')sfx.bolt(w===WEP.pistol)}}
 const vmRoot=new THREE.Group();vmRoot.scale.setScalar(.85);vmScene.add(vmRoot);vmRoot.add(rifleM,pistolM);
 
 /* ---------- weapons ---------- */
 const rifPat=[...Array(30)].map((_,i)=>{const up=i<10?i*.58:5.2+Math.sin(i*.55)*.35;let s;if(i<6)s=Math.sin(i*1.7)*.12;else if(i<15)s=-(i-5)*.3;else if(i<23)s=-2.7+(i-14)*.55;else s=1.7-(i-22)*.4;return[s*DEG,up*DEG]});
 const pisPat=[...Array(13)].map((_,i)=>[Math.sin(i*2.3)*.35*DEG,Math.min(i*1.2,5)*DEG]);
 const WEP={
- rifle:{name:'Rifle',mag:30,res:90,rate:.1,auto:true,reload:2.4,draw:.55,speed:5.7,base:.0008,move:.06,air:.15,rs:.0014,recover:22,pat:rifPat,model:rifleM,flash:rifleFlash,pos:new V3(.2,-.205,-.4),rot:[.05,.07,.02],ads:new V3(0,-SIGHT_V*.85,-.13),adsFov:50,magM:rMag,muz:new V3(.028,-.72),kick:.045,snd:'rifle'},
- pistol:{name:'Pistol',mag:12,res:36,rate:.15,auto:false,reload:2.1,draw:.4,speed:6.1,base:.0016,move:.032,air:.09,rs:.0035,recover:14,pat:pisPat,model:pistolM,flash:pistolFlash,pos:new V3(.1,-.115,-.4),rot:[.0,.1,.0],ads:new V3(0,-.0372*.85,-.3),adsFov:62,magM:pMag,slide:pSlide,muz:new V3(.012,-.1),kick:.06,snd:'pistol'}};
+ rifle:{name:'Rifle',mag:30,res:90,rate:.1,auto:true,reload:2.4,draw:.55,speed:5.7,base:.0008,move:.06,air:.15,rs:.0014,recover:22,pat:rifPat,model:rifleM,flash:rifleFlash,pos:new V3(.2,-.205,-.4),rot:[.05,.07,.02],ads:new V3(0,-SIGHT_V*.85,-.13),adsFov:50,magM:rMag,left:rLeft,pool:rPool,RL:RIFLE_RL,magAxis:new V3(0,-1,-.12).normalize(),muz:new V3(.028,-.72),kick:.045,snd:'rifle'},
+ pistol:{name:'Pistol',mag:12,res:36,rate:.15,auto:false,reload:2.1,draw:.4,speed:6.1,base:.0016,move:.032,air:.09,rs:.0035,recover:14,pat:pisPat,model:pistolM,flash:pistolFlash,pos:new V3(.1,-.115,-.4),rot:[.0,.1,.0],ads:new V3(0,-.0372*.85,-.3),adsFov:62,magM:pMag,left:pLeft,pool:pPool,RL:PISTOL_RL,magAxis:new V3(0,-.98,.205).normalize(),slide:pSlide,muz:new V3(.012,-.1),kick:.06,snd:'pistol'}};
 for(const w of Object.values(WEP)){w.ammo=w.mag;w.reserve=w.res;w.recoil=0;w.cool=0;w.rl=0;w.last=-9}
 let cur=WEP.rifle,prev=WEP.pistol,drawT=0,ads=0,adsWant=false,slideKick=0;
 const HIP_FOV=74;
 const canAds=()=>!!cur.ads&&!(cur.rl>0)&&!(drawT>0);
 function switchTo(w){if(w===cur)return;if(S.adsToggle)adsWant=false;cur.rl=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
-function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||drawT>0)return;cur.rl=cur.reload;if(S.adsToggle)adsWant=false;sfx.reload(cur.reload)}
+function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||drawT>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;if(S.adsToggle)adsWant=false}
 
 /* ---------- audio ---------- */
 let AC=null,master=null,noiseB=null;
@@ -461,7 +534,10 @@ const sfx={
  shot(k){if(!AC)return;const t=AC.currentTime;if(k==='rifle'){nz(t,.25,'lowpass',3800,.7,1,.16);osc(t,'sine',140,38,.9,.12);nz(t,.7,'bandpass',700,.8,.22,.6)}else{nz(t,.2,'lowpass',5200,.7,.8,.1);osc(t,'triangle',260,70,.5,.08);nz(t,.5,'bandpass',1200,.9,.15,.4)}},
  dry(){if(!AC)return;const t=AC.currentTime;osc(t,'square',1800,900,.08,.03)},
  click(t,f){osc(t,'square',f,f*.5,.06,.04);nz(t,.05,'highpass',2500,.7,.15,.04)},
- reload(d){if(!AC)return;const t=AC.currentTime;this.click(t+.25,900);this.click(t+d*.45,700);this.click(t+d*.85,1300)},
+ magOut(){if(!AC)return;const t=AC.currentTime;this.click(t,700);nz(t+.02,.12,'bandpass',1500,1.5,.12,.1)},
+ magIn(){if(!AC)return;const t=AC.currentTime;nz(t,.08,'lowpass',1200,1,.35,.06);this.click(t+.01,1200);osc(t,'sine',220,120,.15,.06)},
+ bolt(p){if(!AC)return;const t=AC.currentTime;this.click(t,p?1700:1400);nz(t,.1,'highpass',3000,.8,.25,.08);osc(t+.01,'triangle',p?420:300,p?200:140,.2,.07)},
+ clack(dist,imp){if(!AC)return;const t=AC.currentTime,g=Math.min(1,imp/3)*Math.max(.15,1-dist/12);nz(t,.1,'bandpass',2400+Math.random()*800,2,.5*g,.07);nz(t,.12,'lowpass',700,1,.4*g,.09);osc(t,'square',900+Math.random()*300,500,.04*g,.03)},
  aim(){if(!AC)return;const t=AC.currentTime;nz(t,.12,'bandpass',1800,1.2,.07,.1);this.click(t+.06,1500)},
  draw(){if(!AC)return;const t=AC.currentTime;this.click(t+.05,1100);nz(t,.15,'bandpass',3000,1,.08,.12)},
  ding(dist,r){if(!AC)return;const t=AC.currentTime+dist/340;const b=900/(r*3);osc(t,'sine',b*1.4,0,.25,1.3);osc(t,'sine',b*2.27,0,.12,.9);osc(t,'sine',b*3.9,0,.05,.5)},
@@ -694,9 +770,9 @@ function update(dt){
     updateRound(dt)}
   for(const w of Object.values(WEP)){w.cool=Math.max(0,w.cool-dt);
     if(clock-w.last>w.rate*1.2)w.recoil=Math.max(0,w.recoil-dt*w.recover)}
-  if(cur.rl>0){cur.rl-=dt;if(cur.rl<=0){cur.rl=0;const take=Math.min(cur.mag-cur.ammo,cur.reserve);cur.ammo+=take;cur.reserve-=take;if(!R.active&&cur.reserve<cur.res)cur.reserve=cur.res;hudAmmo()}}
+  if(cur.rl>0){cur.rl-=dt;rlEvents(cur,Math.min(1,1-Math.max(0,cur.rl)/cur.reload));if(cur.rl<=0){cur.rl=0;const take=Math.min(cur.mag-cur.ammo,cur.reserve);cur.ammo+=take;cur.reserve-=take;if(!R.active&&cur.reserve<cur.res)cur.reserve=cur.res;hudAmmo()}}
   if(drawT>0)drawT=Math.max(0,drawT-dt);
-  updateTargets(dt);
+  updateTargets(dt);updateDrops(dt);
   // particles & effects
   for(const q of parts){if(q.life<=0)continue;q.life-=dt;if(q.life<=0){q.m.visible=false;continue}q.v.y-=q.g*dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(q.s*(q.life/q.max))}
   for(const tr of tracers){if(tr.t>0){tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t/.05)*.7}}
@@ -717,13 +793,13 @@ function update(dt){
   rifleM.visible=cur===WEP.rifle;pistolM.visible=cur===WEP.pistol;
   vmS.x+=(vmSway.x-vmS.x)*Math.min(1,dt*10);vmS.y+=(vmSway.y-vmS.y)*Math.min(1,dt*10);vmSway.multiplyScalar(Math.pow(.0001,dt));
   const hs=Math.hypot(P.vel.x,P.vel.z)/cur.speed;kick*=Math.pow(.00002,dt);
-  const draw=drawT>0?drawT/cur.draw:0,rl=cur.rl>0?Math.sin(Math.PI*(1-cur.rl/cur.reload)):0;
+  const draw=drawT>0?drawT/cur.draw:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:null,ph=plan?1-cur.rl/cur.reload:0,G=plan?track(plan.gun,ph):Z6;
   const hipK=1-ae*.85,base=cur.ads?cur.pos.clone().lerp(cur.ads,ae):cur.pos;
-  vmRoot.position.set(base.x+(Math.sin(P.bob)*.012*hs+vmS.x*.25)*hipK,base.y+(-Math.abs(Math.cos(P.bob))*.01*hs-vmS.y*.15+(P.ground?0:.015)-(P.h<1.6?.01:0))*hipK-draw*.25-rl*.08,base.z+kick*cur.kick*(1-ae*.5));
-  const ho=1-ae;vmRoot.rotation.set(kick*.06*(1-ae*.6)+rl*-.5+draw*-.6+cur.rot[0]*ho,vmS.x*.6*hipK+cur.rot[1]*ho,rl*.35+Math.sin(P.bob)*.01*hs*hipK+cur.rot[2]*ho);
-  slideKick*=Math.pow(.000001,dt);if(cur.slide)cur.slide.position.z=slideKick*.022+(cur.ammo===0&&cur.rl<=0?.022:0);
-  const rp=cur.rl>0?1-cur.rl/cur.reload:0,magOut=rp>.15&&rp<.75?Math.min(1,(rp-.15)/.12,(.75-rp)/.12):0;
-  if(cur.magM)cur.magM.position.y=-magOut*.25;
+  vmRoot.position.set(base.x+(Math.sin(P.bob)*.012*hs+vmS.x*.25)*hipK,base.y+(-Math.abs(Math.cos(P.bob))*.01*hs-vmS.y*.15+(P.ground?0:.015)-(P.h<1.6?.01:0))*hipK-draw*.25+G[4],base.z+kick*cur.kick*(1-ae*.5)+G[5]);vmRoot.position.x+=G[3];
+  const ho=1-ae;vmRoot.rotation.set(kick*.06*(1-ae*.6)+G[0]+draw*-.6+cur.rot[0]*ho,vmS.x*.6*hipK+cur.rot[1]*ho+G[1],G[2]+Math.sin(P.bob)*.01*hs*hipK+cur.rot[2]*ho);
+  slideKick*=Math.pow(.000001,dt);if(cur.slide)cur.slide.position.z=slideKick*.022+(cur.ammo===0&&!(plan&&cur.rlEmpty&&ph>=plan.ev.bolt)?.022:0);
+  {const L=plan?track(plan.left,ph):Z4;cur.left.position.set(L[0],L[1],L[2]);cur.left.rotation.x=L[3];
+   const mg=plan?track(plan.mag,ph):[0,1];cur.magM.position.copy(cur.magAxis).multiplyScalar(mg[0]);cur.magM.visible=mg[1]>.5}
   $('xh').style.opacity=Math.max(0,1-ae*2);
   vmFlash.position.set(base.x,base.y,base.z-.6);
   // hud

@@ -2,7 +2,7 @@
 
 A first-person 3D shooting gallery prototype with tactical-shooter controls, drawn in a cel-shaded anime style. It runs in the browser on desktop and mobile, and as an Android app.
 
-**Play:** the GitHub Pages site for this repository.
+**Play:** https://theaob.github.io/firing-line/
 
 ## What's in it
 

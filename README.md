@@ -9,7 +9,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Movement, crouch and jump affect accuracy; the crosshair shows the real spread
-- Hand-animated reloads: empty mags drop free and stay on the floor; partial (tactical) reloads stow the mag; empty reloads end with a bolt or slide release
+- Hand-animated reloads: every reload drops the mag, which stays on the floor; empty reloads take longer and end with a bolt or slide release
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
 

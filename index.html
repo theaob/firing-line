@@ -139,7 +139,7 @@ body.touch #keys{display:none}body.touch #tkeys{display:grid}
       <kbd>Right thumb</kbd><span>Drag anywhere on the right to look</span>
       <kbd>FIRE</kbd><span>Hold to shoot; keep dragging on it to steer the spray</span>
       <kbd>AIM</kbd><span>Aim down the sights: red dot on the rifle, iron sights on the pistol</span>
-      <kbd>JUMP · DUCK</kbd><span>Jump, or crouch for the tightest spread</span>
+      <kbd>JUMP · DUCK</kbd><span>Jump, or crouch for the tightest spread. Hold JUMP to crouch-jump (legs tuck in the air)</span>
       <kbd>R · SWAP</kbd><span>Reload, switch rifle and pistol</span>
       <kbd>START · II</kbd><span>Start a round or reset the course, pause</span>
       <p id="rot" style="grid-column:1/-1;margin:6px 0 0;color:#ffb38a">Turn your phone sideways for the best view.</p>
@@ -649,7 +649,7 @@ function movePlayer(dt){
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
   const jm=Math.min(1,Math.hypot(J.x,J.y)),fm=Math.max(-1,Math.min(1,(K.KeyW?1:0)-(K.KeyS?1:0)-J.y)),sm=Math.max(-1,Math.min(1,(K.KeyD?1:0)-(K.KeyA?1:0)+J.x));
   let wx=fx*fm+rx*sm,wz=fz*fm+rz*sm;const wl=Math.hypot(wx,wz);if(wl>0){wx/=wl;wz/=wl}
-  const crouchKey=K.KeyC||K.ControlLeft||K.ControlRight||TS.crouch, walk=K.ShiftLeft||K.ShiftRight||(J.on&&jm<.6);
+  const crouchKey=K.KeyC||K.ControlLeft||K.ControlRight||TS.crouch||(TS.jumpId!=null&&!P.ground), walk=K.ShiftLeft||K.ShiftRight||(J.on&&jm<.6);
   const targetH=crouchKey?1.3:1.8;
   if(targetH>P.h){const nh=Math.min(1.8,P.h+dt*6),q=P.pos.clone();if(!P.ground)q.y-=nh-P.h;if(!blocked(q,nh)){P.pos.y=q.y;P.h=nh}}
   else if(targetH<P.h){const nh=Math.max(targetH,P.h-dt*6);if(!P.ground){const q=P.pos.clone();q.y+=P.h-nh;if(!blocked(q,nh))P.pos.y=q.y}P.h=nh}
@@ -791,10 +791,10 @@ function lockFail(){$('warn').textContent='The browser blocked mouse capture her
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',lockFail);
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(R.active||R.count>0?'Resume':'Enter the range');if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;touchUI()}}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(R.active||R.count>0?'Resume':'Enter the range');if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
 /* ---- touch controls ---- */
-const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,look:new Map()};
+const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map()};
 const stick=$('stick'),stickKnob=stick.firstElementChild;
 function touchUI(){$('tAds').classList.toggle('on',adsWant&&!!cur.ads);$('tCrouch').classList.toggle('on',TS.crouch);$('tRound').textContent=inHall()?'RESET':R.active||R.count>0?'RESTART':'START';$('stickHint').style.display=J.on?'none':'grid'}
 function lookBy(dx,dy){const m=S.sens*.12*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);P.yaw-=dx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-dy*m));vmSway.x+=dx*m*.5;vmSway.y+=dy*m*.5}
@@ -806,7 +806,7 @@ if(IS_TOUCH){document.body.classList.add('touch');
     if(a==='fire'){mouseDown=true;shotThisPress=false;TS.look.set(e.pointerId,{x:e.clientX,y:e.clientY,fire:true});b.classList.add('on');return}
     if(a){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);
       if(a==='ads'){adsWant=!adsWant;sfx.aim()}
-      if(a==='jump')jumpQ=true;
+      if(a==='jump'){jumpQ=true;TS.jumpId=e.pointerId}
       if(a==='crouch')TS.crouch=!TS.crouch;
       if(a==='reload')startReload();
       if(a==='swap')switchTo(prev);
@@ -818,10 +818,10 @@ if(IS_TOUCH){document.body.classList.add('touch');
   $('touch').addEventListener('pointermove',e=>{if(!locked)return;
     if(e.pointerId===J.id){let dx=e.clientX-J.ox,dy=e.clientY-J.oy;const d=Math.hypot(dx,dy),R0=55;if(d>R0){dx*=R0/d;dy*=R0/d}J.x=dx/R0;J.y=dy/R0;stickKnob.style.transform=`translate(${dx}px,${dy}px)`;return}
     const l=TS.look.get(e.pointerId);if(l){lookBy(e.clientX-l.x,e.clientY-l.y);l.x=e.clientX;l.y=e.clientY}});
-  const end=e=>{if(e.pointerId===J.id){J.id=null;J.on=false;J.x=J.y=0;stick.style.display='none';touchUI()}
+  const end=e=>{if(e.pointerId===TS.jumpId)TS.jumpId=null;if(e.pointerId===J.id){J.id=null;J.on=false;J.x=J.y=0;stick.style.display='none';touchUI()}
     const l=TS.look.get(e.pointerId);if(l){TS.look.delete(e.pointerId);if(l.fire){mouseDown=[...TS.look.values()].some(v=>v.fire);if(!mouseDown)document.querySelectorAll('[data-a=fire]').forEach(x=>x.classList.remove('on'))}}};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])$('touch').addEventListener(ev,end);
-  document.querySelector('.lede').textContent='An indoor range for drilling tactical-shooter fundamentals: stop before you shoot, tap the first shot, then drag down against the rifle\'s spray. Shoot the green board or tap START to begin a 60 second round.';
+  document.querySelector('.lede').textContent='An indoor range for drilling tactical-shooter fundamentals: stop before you shoot, tap the first shot, then drag down against the rifle\'s spray. Shoot the green board or tap START to begin a 60 second round. The door behind the booth leads to a timed movement course.';
   document.querySelector('.note').firstChild.textContent='Look speed for dragging on the screen. ';$('sensl').textContent='Look sensitivity';
   $('adst').parentElement.style.display='none';
 }

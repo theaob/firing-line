@@ -12,7 +12,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 - Hand-animated reloads: every reload drops the mag, which stays on the floor; empty reloads take longer and end with a bolt or slide release
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Timed movement course through the door behind the booth: peek walls, a hurdle, a crouch-jump wall, a crouch tunnel, a long-jump pit, stair hops and 14 pop-up and moving targets. Missed targets add 3 s and falls add 2 s
-- Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles
+- Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold JUMP)
 - Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
 
 ## Controls
@@ -25,7 +25,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 | Right mouse | AIM | Aim down sights |
 | Shift | — | Walk |
 | C / Ctrl | DUCK | Crouch |
-| Space | JUMP | Jump |
+| Space | JUMP (hold to crouch-jump) | Jump |
 | R | R | Reload |
 | 1 · 2 · Q · Wheel | SWAP | Switch weapon |
 | E | START / RESET | Start or restart a round; in the course hall, go back to the start |

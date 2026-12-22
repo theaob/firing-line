@@ -140,6 +140,26 @@ function ferryZones(L){const o=L.ox,c=L.cols,Z={deck:mkZone(o-9,6,o+9,64,0,c),lo
 // A stage with cp is a checkpoint: where you stand, and which doors are already open when you retry from it.
 const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, under 8 minutes. Silver: two deaths at most.',
  goldT:480,
+ quiet:2,rock:true,key:'ferry',powerAt:i=>i<4,friend:'You hit the captain',
+ brief:{text:'Black Tide has taken the car ferry Northern Lantern and set it on course for the harbour wall. You are Kestrel, first night on the response team. Wren is on the radio.',steps:['Board at the stern without waking the ship','Clear the car deck and find a way up','Get through the lounge to the outer deck','Free Captain Marr and hold the bridge'],go:'Board the ferry'},
+ make(){const L=buildFerry(),w={L,Z:ferryZones(L)},o=L.ox;this.sky(w);
+  w.light={lamps:bakeLamps(L.lamps,L.cols,o-13,-63,o+13,66,5.3),dir:new V3(.42,1,-.5).normalize(),casters:[casterFrom(L.shapes,b=>b.min.y<4.4&&b.max.z>9&&b.max.y>.05),casterFrom(L.shapes,b=>b.max.y>5.7&&b.max.z<11&&b.min.y<(b.max.z<-45.5?10.2:8.9))]};return w},
+ look(m){const x=m.lx,y=m.ly,z=m.lz;if(z<-49.1)return'bridge';if(z>45.8||z<-45.9||(x>6.15&&y>-9&&z<-11.7&&y<9))return'out';if(z>9.9||y<5.4)return'car';return m.power?'lounge':'dark'},
+ // off the side: back to the last safe spot, a little worse for it
+ fall(m){if(m.ly>=-2.2)return;sfx.splash();const gap=m.lx>5&&m.lz<0,q=gap?[7.9,6,-32]:this.stages[m.cp].cp.pos;P.pos.set(m.L.ox+q[0],q[1],q[2]);P.vel.set(0,0,0);P.yaw=gap?0:P.yaw;hurtPlayer(20,P.pos.clone().add(new V3(0,0,1)));if(A.state==='fight')pop('Missed the jump',true)},
+ sky(w){const L=w.L,o=L.ox;
+  w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:waveT()}));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-3.7,0);L.root.add(w.sea);
+  w.rain=makeRain(IS_TOUCH?420:800,[[o-9.6,-1,10,o+9.6,5.9,45.7],[o-9.5,2,-25.3,o+6.2,9.3,10],[o-12.2,7,-61.5,o+12.2,10.9,-46.7]]);L.root.add(w.rain);
+  // everything that turns when the ship does
+  const E=w.env=new THREE.Group();E.position.set(o,0,-55);L.root.add(E);
+  nightSky(E);
+  const H=w.wall=new THREE.Group(),bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);H.add(q);return q};
+  const wm=new THREE.MeshToonMaterial({color:new THREE.Color(0x8f98ba).convertSRGBToLinear(),gradientMap:grad});bx(150,9,8,0,.5,0,wm);bx(150,1,8.6,0,5.4,0,mb(0xc7cde2));for(let i=-9;i<=9;i++){bx(1.4,8,1,i*7.6,.2,4.4,wm);bx(.5,2.4,.5,i*7.6,6.8,3,mb(0x3a4170));bx(.8,.5,.8,i*7.6,8.1,3,mb(i%2?0xff5a4a:0xffe2a8))}
+  const lt=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.8,16,16),new THREE.MeshBasicMaterial({color:0xf3efe8}));lt.position.set(30,12,0);H.add(lt);for(const y of[8,14])bx(4.6,1.6,4.6,30,y,0,mb(0xc8503a));bx(2.6,2.2,2.6,30,21,0,mb(0xffe9a0));bx(3.2,.6,3.2,30,22.4,0,mb(0xc8503a));E.add(H);
+  L.root.traverse(q=>{if(q.isMesh)q.updateMatrixWorld()})},
+ scenery(m,dt,w){w.rain.material.uniforms.t.value=clock%1000;w.rain.material.uniforms.c.value.copy(cam.position);w.sea.material.map.offset.y=(clock*.055)%1;w.sea.material.map.offset.x=Math.sin(clock*.1)*.02;
+  const h=m.timer!=null?1-m.timer/60:A.state==='won'?1.15:0;m.turn+=(h-m.turn)*Math.min(1,dt*1.5);const e=m.turn*m.turn*(3-2*Math.min(1,m.turn));w.env.rotation.set(-m.rockP,-e*1.25,-m.rockR);w.sea.rotation.set(-m.rockP,0,-m.rockR);w.wall.position.set(0,-3,-(m.i>=7?118-m.turn*48:m.i>=6?122:150));w.wall.visible=m.i>=5;
+  if(m.cap&&m.cap.mode==='tied')m.cap.head.rotation.x=.25+Math.sin(clock*1.3)*.06},
  stages:[
  {name:'Stern ramp',obj:'Take out the two lookouts',goal:[0,1.4,46],cp:{pos:[3,0,61.5],yaw:.25},
   enter(m){m.foe('deck',-1.7,50.4,{yaw:.25});m.foe('deck',4.2,51.5,{t:'runner',look:0,route:[[4.4,47.6],[4.2,51.8],[1.4,49]]});m.deckCrew(true);

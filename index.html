@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Firing line</title>
-<meta name="claude:search" content="A first-person 3D shooter with tactical-shooter controls and a cel-shaded anime look. Night Ferry is a story mission: board a hijacked car ferry in the rain, fight through its decks, free the captain and hold the bridge. There is also a shooting range with timed rounds, a movement course and a combat test room. Plays with mouse and keyboard or touch.">
+<meta name="claude:search" content="A first-person 3D shooter with tactical-shooter controls and a cel-shaded anime look. Night Ferry is a story mission: board a hijacked car ferry in the rain, fight through its decks, free the captain and hold the bridge. Glasshouse is a hostage rescue in an embassy atrium with flashbangs and breakable glass. There is also a shooting range with timed rounds, a movement course and a combat test room. Plays with mouse and keyboard or touch.">
 <link href="fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--or:#ff6a1a;--ink:#f3efe8;--mut:#b9b1a4;--bg:#1c1f38;--xh:#5dff6e}
@@ -37,9 +37,11 @@ body.course #top{display:none}body.course #crs{display:block}
 #vit div{width:clamp(84px,14vw,130px)}#vit b{font-size:34px;line-height:1;font-weight:700}#vit span{font-size:14px;color:var(--mut);font-weight:500;margin-left:6px}
 #vit u{display:block;height:6px;margin-top:5px;background:rgba(20,18,30,.55)}#vit u i{display:block;height:100%;background:#7fe08a;transition:width .15s}#vit div+div u i{background:#7db4ff}#vit .low b{color:#ff6a5a}#vit .low u i{background:#ff6a5a}
 #hud::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(5,7,20,.55) 100%)}
+#flash{position:absolute;inset:0;background:#f4f6ff;opacity:0}#nade,#ppl{display:none}#nade{position:absolute;right:24px;bottom:104px;font-size:17px;color:var(--mut);font-weight:600}#nade b{font-size:28px;color:#ffc23c}body.mission #ppl{display:block;position:absolute;left:24px;bottom:84px;font-size:17px;font-weight:600;color:#ffc23c}
+body.touch #nade{bottom:auto;top:max(66px,calc(env(safe-area-inset-top) + 54px));right:max(16px,env(safe-area-inset-right));font-size:14px}body.touch #nade b{font-size:20px}body.touch #ppl{left:50%;transform:translateX(-50%);bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));font-size:15px;white-space:nowrap}#tNade{display:none}body.touch.hasnade #tNade{display:grid}
 #hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,20,30,.75) 100%)}
 #dmg{position:absolute;left:50%;top:50%}#dmg i{position:absolute;left:-55px;top:-150px;width:110px;height:16px;border-radius:55px 55px 0 0/16px 16px 0 0;background:#ff4a3a;transform-origin:55px 150px;opacity:0}
-#story{background:#ffc23c}#story:hover{background:#ffd06a}#mode{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mut)}
+#story,#story2{background:#ffc23c}#story:hover,#story2:hover{background:#ffd06a}#mode{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mut)}
 body.mission #crs,body.mission #tRound{display:none}body.mission.over #tRound{display:grid}
 #obj,#radio,#use,#way,#tUse{display:none}body.mission #obj{display:flex}
 #obj{position:absolute;top:14px;left:50%;transform:translateX(-50%);align-items:baseline;gap:12px;font-size:22px;font-weight:700;line-height:1.1;white-space:nowrap}#obj::before{content:'';width:9px;height:9px;background:#ffc23c;rotate:45deg;align-self:center}#obj b{color:#ffc23c;font-size:26px}
@@ -101,6 +103,7 @@ body.touch.paused #touch{display:none}
 #tReload{width:52px;height:52px;right:max(112px,calc(env(safe-area-inset-right) + 104px));bottom:max(194px,env(safe-area-inset-bottom))}
 #tSwap{width:52px;height:52px;right:max(36px,env(safe-area-inset-right));bottom:max(224px,env(safe-area-inset-bottom))}
 #tSil{width:48px;height:48px;right:max(184px,calc(env(safe-area-inset-right) + 176px));bottom:max(180px,env(safe-area-inset-bottom))}
+#tNade{width:56px;height:56px;right:max(244px,calc(env(safe-area-inset-right) + 236px));bottom:max(156px,env(safe-area-inset-bottom));border-color:#ffc23c}
 #tPause{width:46px;height:46px;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));border-radius:10px}
 #tRound{width:76px;height:46px;left:max(70px,calc(env(safe-area-inset-left) + 66px));top:max(12px,env(safe-area-inset-top));border-radius:10px}
 body.touch #ammo{bottom:auto;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
@@ -126,7 +129,7 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
 <div id="hud">
   <div id="top"><div id="time"><b>--</b><span>time</span></div><div><b id="score">0</b><span>score</span></div><div><b id="combo">x1.0</b><span>combo</span></div></div>
   <div id="crs"><b id="crst">--</b><span id="crsn">cross the start line</span></div>
-  <div id="hurt"></div><div id="dmg"><i></i><i></i><i></i><i></i></div>
+  <div id="flash"></div><div id="hurt"></div><div id="dmg"><i></i><i></i><i></i><i></i></div>
   <div id="vit"><div id="vhp"><b>100</b><span>health</span><u><i></i></u></div><div id="var"><b>50</b><span>armour</span><u><i></i></u></div></div>
   <div id="xh"><i class="v" id="xt"></i><i class="v" id="xb"></i><i class="h" id="xl"></i><i class="h" id="xr"></i></div>
   <div id="hm"><i style="transform:rotate(45deg) translateY(-9px)"></i><i style="transform:rotate(135deg) translateY(-9px)"></i><i style="transform:rotate(225deg) translateY(-9px)"></i><i style="transform:rotate(315deg) translateY(-9px)"></i></div>
@@ -137,6 +140,7 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
   <div id="msg"></div>
   <div id="res"></div>
   <div id="spd"><b id="spdv">0</b>speed</div>
+  <div id="ppl"></div><div id="nade"><b>0</b> flashbangs</div>
   <div id="ammo"><b id="mag">30</b><span id="rsv"> / 90</span><div id="wname">Rifle</div></div>
 </div>
 <div id="touch">
@@ -149,11 +153,12 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
   <button class="tb" id="tReload" data-a="reload">R</button>
   <button class="tb" id="tSwap" data-a="swap">SWAP</button>
   <button class="tb" id="tSil" data-a="sil">SIL</button>
+  <button class="tb" id="tNade" data-a="nade">FLASH</button>
   <button class="tb" id="tUse" data-a="use">USE</button>
   <button class="tb" id="tPause" data-a="pause" aria-label="Pause">II</button>
   <button class="tb" id="tRound" data-a="round">START</button>
 </div>
-<div id="brief"><div id="bcard"><div><h2>Night Ferry</h2><p>Black Tide has taken the car ferry Northern Lantern and set it on course for the harbour wall. You are Kestrel, first night on the response team. Wren is on the radio.</p><ol><li>Board at the stern without waking the ship</li><li>Clear the car deck and find a way up</li><li>Get through the lounge to the outer deck</li><li>Free Captain Marr and hold the bridge</li></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bmedal" style="margin:14px 0 0"></p></div><svg viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
+<div id="brief"><div id="bcard"><div><h2 id="btitle">Night Ferry</h2><p id="btext"></p><ol id="bsteps"></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bmedal" style="margin:14px 0 0"></p></div><svg id="map-ferry" viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
 <path d="M0 238h600v62H0z" fill="#22306a"/><path d="M20 256q20-9 40 0t40 0 40 0M330 274q20-9 40 0t40 0 40 0M470 254q20-9 40 0t40 0" fill="none" stroke="#6f86cf" stroke-width="3"/>
 <path d="M14 172H574V246H70Q34 240 14 172Z" fill="#33407e"/><path d="M52 226H574v8H58z" fill="#ff7a2a"/>
 <path d="M330 128H508V172H330z" fill="#e4e2ea"/><path d="M340 138H498V172H340z" fill="#6f7ba6"/><path d="M196 104H330V172H196z" fill="#f0e4cc"/><path d="M196 104H330v-8H196z" fill="#3a4170"/>
@@ -161,13 +166,13 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
 <path d="M250 96l6-46h34l6 46z" fill="#ff7a2a"/><path d="M255 62h36v-12h-34z" fill="#262c55"/>
 <g fill="#1b2558"><path d="M210 118h20v18h-20zM240 118h20v18h-20zM270 118h20v18h-20zM300 118h20v18h-20z"/></g>
 <g><path d="M352 172v-14q8-10 26-9l8 9v14zM400 172v-24h34v24zM446 172v-12q8-9 24-8l8 8v12z" fill="#d9543a"/><path d="M400 172v-24h34v24z" fill="#4f86c9"/></g><path d="M340 152h34" stroke="#ffc23c" stroke-width="4"/>
-<path d="M556 158 L520 158 L480 160 L380 160 L362 146 L318 146 L200 158 L170 126 L120 126 L92 134" fill="none" stroke="#ffc23c" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g><circle cx="548" cy="150" r="11" fill="#ffc23c"/><text x="548" y="155" text-anchor="middle" fill="#1a0d04" font-size="15">1</text><text x="574" y="200" text-anchor="end" fill="#f3efe8" font-size="15">Stern ramp</text></g><g><circle cx="456" cy="140" r="11" fill="#ffc23c"/><text x="456" y="145" text-anchor="middle" fill="#1a0d04" font-size="15">2</text><text x="456" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Car deck</text></g><g><circle cx="362" cy="130" r="11" fill="#ffc23c"/><text x="362" y="135" text-anchor="middle" fill="#1a0d04" font-size="15">3</text><text x="368" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">The climb</text></g><g><circle cx="262" cy="150" r="11" fill="#ffc23c"/><text x="262" y="155" text-anchor="middle" fill="#1a0d04" font-size="15">4</text><text x="262" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Lounge</text></g><g><circle cx="156" cy="116" r="11" fill="#ffc23c"/><text x="156" y="121" text-anchor="middle" fill="#1a0d04" font-size="15">5</text><text x="164" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Outer deck</text></g><g><circle cx="88" cy="82" r="11" fill="#ffc23c"/><text x="88" y="87" text-anchor="middle" fill="#1a0d04" font-size="15">6</text><text x="88" y="60" text-anchor="middle" fill="#f3efe8" font-size="15">Bridge</text></g></svg></div></div>
+<path d="M556 158 L520 158 L480 160 L380 160 L362 146 L318 146 L200 158 L170 126 L120 126 L92 134" fill="none" stroke="#ffc23c" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g><circle cx="548" cy="150" r="11" fill="#ffc23c"/><text x="548" y="155" text-anchor="middle" fill="#1a0d04" font-size="15">1</text><text x="574" y="200" text-anchor="end" fill="#f3efe8" font-size="15">Stern ramp</text></g><g><circle cx="456" cy="140" r="11" fill="#ffc23c"/><text x="456" y="145" text-anchor="middle" fill="#1a0d04" font-size="15">2</text><text x="456" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Car deck</text></g><g><circle cx="362" cy="130" r="11" fill="#ffc23c"/><text x="362" y="135" text-anchor="middle" fill="#1a0d04" font-size="15">3</text><text x="368" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">The climb</text></g><g><circle cx="262" cy="150" r="11" fill="#ffc23c"/><text x="262" y="155" text-anchor="middle" fill="#1a0d04" font-size="15">4</text><text x="262" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Lounge</text></g><g><circle cx="156" cy="116" r="11" fill="#ffc23c"/><text x="156" y="121" text-anchor="middle" fill="#1a0d04" font-size="15">5</text><text x="164" y="200" text-anchor="middle" fill="#f3efe8" font-size="15">Outer deck</text></g><g><circle cx="88" cy="82" r="11" fill="#ffc23c"/><text x="88" y="87" text-anchor="middle" fill="#1a0d04" font-size="15">6</text><text x="88" y="60" text-anchor="middle" fill="#f3efe8" font-size="15">Bridge</text></g></svg><svg id="map-glass" viewBox="0 0 600 300" role="img" aria-label="Plan of the embassy, garden to the right, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700" style="display:none"><path d="M401.6 28.4H545.6V271.6H401.6z" fill="#2f6d4c"/><path d="M401.6 131.8H545.6V168.2H401.6z" fill="#8d99bd"/><path d="M401.6 223.0H545.6V256.4H401.6z" fill="#8d99bd"/><path d="M99.2 86.2H404.5V213.8H99.2z" fill="#c9d1e4"/><path d="M214.4 213.8H404.5V274.6H214.4z" fill="#a9653f"/><path d="M329.6 213.8H404.5V274.6H329.6z" fill="#6f7ba6"/><path d="M200.0 25.4H329.6V86.2H200.0z" fill="#a9653f"/><path d="M27.2 93.8H99.2V206.2H27.2z" fill="#a9653f"/><path d="M156.8 110.5H358.4V189.5H156.8z" fill="#7f9bd0"/><path d="M156.8 131.0H200.0V169.0H156.8z" fill="#8c3444"/><path d="M164.0 131.0V169.0" stroke="#c9d1e4" stroke-width="2"/><path d="M171.2 131.0V169.0" stroke="#c9d1e4" stroke-width="2"/><path d="M178.4 131.0V169.0" stroke="#c9d1e4" stroke-width="2"/><path d="M185.6 131.0V169.0" stroke="#c9d1e4" stroke-width="2"/><path d="M192.8 131.0V169.0" stroke="#c9d1e4" stroke-width="2"/><circle cx="272.0" cy="150.0" r="15" fill="#3f8f5a"/><circle cx="473.6" cy="150.0" r="13" fill="#dfe3ee"/><circle cx="473.6" cy="150.0" r="9" fill="#4a84d8"/><path d="M498.1 77.0H505.3V118.1H498.1z" fill="#1f4a38"/><path d="M498.1 181.9H505.3V215.4H498.1z" fill="#1f4a38"/><path d="M439.0 77.0H446.2V118.1H439.0z" fill="#1f4a38"/><path d="M439.0 181.9H446.2V215.4H439.0z" fill="#1f4a38"/><path d="M538.4 239.7 L315.2 239.7 L266.2 223.0 L250.4 172.8 L214.4 150.0 L142.4 150.0 L164.0 99.8 L219.4 96.8 L228.8 58.8 L219.4 96.8 L142.4 99.8 L120.8 150.0 L56.0 150.0" fill="none" stroke="#ffc23c" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M358.4 150.0H560.0" stroke="#fff" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M554.0 143.0l10 7-10 7z" fill="#fff"/><circle cx="495.2" cy="239.7" r="11" fill="#ffc23c"/><text x="495.2" y="244.7" text-anchor="middle" fill="#1a0d04" font-size="15">1</text><text x="495.2" y="269.7" text-anchor="middle" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Garden</text><circle cx="286.4" cy="245.8" r="11" fill="#ffc23c"/><text x="286.4" y="250.8" text-anchor="middle" fill="#1a0d04" font-size="15">2</text><text x="286.4" y="275.8" text-anchor="middle" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Library</text><circle cx="236.0" cy="180.4" r="11" fill="#ffc23c"/><text x="236.0" y="185.4" text-anchor="middle" fill="#1a0d04" font-size="15">3</text><text x="258.0" y="185.4" text-anchor="start" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Atrium</text><circle cx="264.8" cy="54.2" r="11" fill="#ffc23c"/><text x="264.8" y="59.2" text-anchor="middle" fill="#1a0d04" font-size="15">4</text><text x="264.8" y="36.2" text-anchor="middle" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Salon</text><circle cx="56.0" cy="150.0" r="11" fill="#ffc23c"/><text x="56.0" y="155.0" text-anchor="middle" fill="#1a0d04" font-size="15">5</text><text x="56.0" y="180.0" text-anchor="middle" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Study</text><circle cx="509.6" cy="150.0" r="11" fill="#ffc23c"/><text x="509.6" y="155.0" text-anchor="middle" fill="#1a0d04" font-size="15">6</text><text x="509.6" y="132.0" text-anchor="middle" fill="#fff" stroke="#1b2550" stroke-width="3.5" paint-order="stroke" font-size="16">Way out</text></svg></div></div>
 <div id="menu">
   <div id="card">
     <div>
       <h1>Firing <em>line</em></h1>
-      <p class="lede">Retake a hijacked ferry at night, or train first: an indoor range for drilling tactical-shooter fundamentals: counter-strafe to stop dead, tap the first shot, then pull down against the rifle's spray. Shoot the green board or press E to start a 60 second round. The door behind the booth leads to a timed movement course.</p>
-      <div class="row"><button id="story">Night Ferry</button><button id="go">Enter the range</button><button id="mode">Combat test</button><div class="best">Best <b id="bestv">0</b> · course <b id="bestc">–</b></div></div>
+      <p class="lede">Two night missions: retake a hijacked ferry, or bring four hostages out of an embassy. Or train first: an indoor range for drilling tactical-shooter fundamentals: counter-strafe to stop dead, tap the first shot, then pull down against the rifle's spray. Shoot the green board or press E to start a 60 second round. The door behind the booth leads to a timed movement course.</p>
+      <div class="row"><button id="story">Night Ferry</button><button id="story2">Glasshouse</button><button id="go">Enter the range</button><button id="mode">Combat test</button><div class="best">Best <b id="bestv">0</b> · course <b id="bestc">–</b></div></div>
       <label for="sens" id="sensl">Mouse sensitivity</label>
       <div class="sens"><input id="sens" type="range" min="0.3" max="6" step="0.05"><output id="sensv">2.00</output></div>
       <label class="chk"><input id="adst" type="checkbox"> Toggle aim instead of hold</label>
@@ -180,6 +185,7 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
       <kbd>AIM</kbd><span>Aim down the sights: red dot on the rifle, iron sights on the pistol</span>
       <kbd>JUMP · DUCK</kbd><span>Jump, or crouch for the tightest spread. Hold JUMP to crouch-jump (legs tuck in the air)</span>
       <kbd>R · SWAP · SIL</kbd><span>Reload, switch gun, silencer on or off</span>
+      <kbd>FLASH</kbd><span>Throw a flashbang, then look away</span>
       <kbd>START · II</kbd><span>Start a round or reset the course, pause</span>
       <p id="rot" style="grid-column:1/-1;margin:6px 0 0;color:#ffb38a">Turn your phone sideways for the best view.</p>
     </div>
@@ -190,9 +196,9 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
       <kbd>C / Ctrl</kbd><span>Crouch (tightest spread)</span>
       <kbd>Space</kbd><span>Jump · strafe and turn in the air</span>
       <kbd>Right mouse</kbd><span>Aim down sights</span>
-      <kbd>R · F</kbd><span>Reload · silencer on or off</span>
+      <kbd>R · F · G</kbd><span>Reload · silencer · throw a flashbang</span>
       <kbd>1 · 2 · Q · Wheel</kbd><span>Rifle · pistol · last weapon</span>
-      <kbd>E</kbd><span>Start a round · open doors · retry</span>
+      <kbd>E</kbd><span>Start a round · doors and hostages · retry</span>
       <kbd>Crouch in air</kbd><span>Tucks your legs to clear higher walls</span>
       <kbd>Esc</kbd><span>Pause and free the mouse</span>
     </div>
@@ -212,6 +218,9 @@ body.touch #obj{top:max(16px,env(safe-area-inset-top));font-size:18px}body.touch
 <script src="js/arena.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/ferry.js"></script>
+<script src="js/gadgets.js"></script>
+<script src="js/people.js"></script>
+<script src="js/glass.js"></script>
 <script src="js/mission.js"></script>
 <script src="js/main.js"></script>
 </body></html>

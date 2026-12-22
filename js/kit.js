@@ -15,7 +15,7 @@ function buildLevel(ox,fn){
     // the same without collision
     d:(x1,y1,z1,x2,y2,z2,m,o={})=>box(X(x1),y1,z1,X(x2),y2,z2,typeof m==='number'?mt(m):m,{kind:'metal',collide:false,...o}),
     // invisible blocker
-    solid:(x1,y1,z1,x2,y2,z2)=>{colliders.push({min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2)})},
+    solid:(x1,y1,z1,x2,y2,z2,o={})=>{colliders.push({min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2),...o})},
     // a small model made with the ext/bm/cz helpers
     model:(x,y,z,ry,make,kind='metal')=>{const g=new THREE.Group();g.position.set(X(x),y,z);g.rotation.y=ry;make(g);L.root.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){o.userData.kind=o.userData.kind||kind;statics.push(o)}});return g},
     sign:(t,x,y,z,ry,w,h,fg,bg)=>sign(t,X(x),y,z,ry,w,h,fg,bg),
@@ -23,7 +23,7 @@ function buildLevel(ox,fn){
     rail:(x1,z1,x2,z2,y,o={})=>{const len=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.round(len/1.6)),t=.03,c=o.c||0xe9edf7,ax=x1===x2;
       for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;B.d(x-t,y,z-t,x+t,y+1.05,z+t,c)}
       for(const h of[.45,.75,1.05])B.d(Math.min(x1,x2)-(ax?t:0),y+h-.025,Math.min(z1,z2)-(ax?0:t),Math.max(x1,x2)+(ax?t:0),y+h+.025,Math.max(z1,z2)+(ax?0:t),c);
-      if(o.block!==false)B.solid(Math.min(x1,x2)-.05,y,Math.min(z1,z2)-.05,Math.max(x1,x2)+.05,y+(o.top||3.4),Math.max(z1,z2)+.05)},
+      if(o.block!==false)B.solid(Math.min(x1,x2)-.05,y,Math.min(z1,z2)-.05,Math.max(x1,x2)+.05,y+(o.top||3.4),Math.max(z1,z2)+.05,o.see?{clear:true,rail:true}:{})},
     // sliding door: not baked, its collider comes and goes
     door:(id,x1,y1,z1,x2,y2,z2,slide,c=0xc8503a)=>{const g=new THREE.Group(),w=x2-x1,h=y2-y1,dp=z2-z1,thin=w<dp;g.position.set(X((x1+x2)/2),(y1+y2)/2,(z1+z2)/2);
       const p=(a,b,e,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,e),m);q.position.set(x,y,z);q.userData.kind='metal';g.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat));return q};
@@ -84,6 +84,7 @@ function seatRow(B,x,y,z,n,c=0x2f7d85){const w=n*.62;B.model(x,y,z,0,g=>{for(let
 function pickup(B,type,x,y,z,stage){const k=new THREE.Group();k.position.set(B.X(x),y,z);k.add(shadowBlob(0,.012,0,.8,.7));
   const a=(w,h,d,m,y1,x1=0,z1=0)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(m));q.position.set(x1,y1,z1);k.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat))};
   if(type==='med'){a(.46,.26,.32,0xf4ead6,.33);a(.2,.012,.06,0x35b56a,.466);a(.06,.012,.2,0x35b56a,.467);a(.47,.03,.33,0x35b56a,.33)}
+  else if(type==='flash'){a(.44,.2,.3,0x3a4170,.3);a(.46,.04,.32,0xff7a2a,.4);for(const s of[-1,1]){const g=nadeModel(new THREE.Group(),2.2);g.position.set(s*.1,.5,0);k.add(g)}}
   else{a(.5,.26,.3,0x5f8f5a,.33);a(.53,.05,.33,0x47704a,.47);a(.51,.07,.31,0xff7a2a,.33);for(const s of[-1,0,1])a(.05,.05,.16,0xd9a441,.52,s*.12)}
   toonify(k);casts(k);B.L.live.add(k);const it={type,g:k,pos:k.position,stage};B.L.items.push(it);return it}
 
@@ -100,3 +101,9 @@ function makeRain(n,roofs){const S0=new V3(22,14,22),p=[],e=[];for(let i=0;i<n;i
 const waveT=()=>ctex(256,256,(g,w,h)=>{g.fillStyle='#22306a';g.fillRect(0,0,w,h);g.lineCap='round';for(let i=0;i<46;i++){const x=Math.random()*w,y=Math.random()*h,l=12+Math.random()*30;for(const ox of[0,-w,w])for(const oy of[0,-h,h]){g.strokeStyle=i%4?'#2f4184':'#6f86cf';g.lineWidth=i%4?5:2.5;g.beginPath();g.moveTo(x+ox-l,y+oy);g.quadraticCurveTo(x+ox,y+oy-7,x+ox+l,y+oy);g.stroke()}}},1);
 // night skyline on a curved strip, unlit and unfogged
 const skylineT=()=>ctex(2048,256,(g,w,h)=>{const layer=(c,min,max,lit)=>{let x=0;while(x<w){const bw=18+Math.random()*46,bh=min+Math.random()*(max-min);g.fillStyle=c;g.fillRect(x,h-bh,bw+1,bh);if(Math.random()<.25)g.fillRect(x+bw/2-1.5,h-bh-18,3,18);if(lit)for(let yy=h-bh+8;yy<h-12;yy+=10)for(let xx=x+5;xx<x+bw-6;xx+=8)if(Math.random()<.42){g.fillStyle=Math.random()<.75?'#ffd98a':'#9fd0ff';g.fillRect(xx,yy,4,5)}x+=bw}};layer('#232e66',50,150,false);layer('#19214e',30,105,true);g.fillStyle='#ff5a4a';for(let i=0;i<9;i++)g.fillRect(Math.random()*w,h-120-Math.random()*20,4,4)});
+
+// stars, moon and city, hung on a group so a level can turn them
+function nightSky(E){const st=[];for(let i=0;i<260;i++){const a=Math.random()*6.28,h=.18+Math.random()*1.1;st.push(Math.cos(a)*Math.cos(h)*185,Math.sin(h)*185,Math.sin(a)*Math.cos(h)*185)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(st,3));E.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xdfe7ff,size:1.5,sizeAttenuation:false,fog:false})));
+  const moon=new THREE.Mesh(new THREE.CircleGeometry(9,36),new THREE.MeshBasicMaterial({color:0xfff3d2,fog:false}));moon.position.set(95,78,-120);moon.lookAt(0,0,0);E.add(moon);
+  const sk=new THREE.Mesh(new THREE.CylinderGeometry(178,178,30,48,1,true),new THREE.MeshBasicMaterial({map:skylineT(),transparent:true,side:THREE.BackSide,fog:false,depthWrite:false}));sk.material.map.repeat.set(2,1);sk.material.map.wrapS=THREE.RepeatWrapping;sk.position.y=10;E.add(sk);return{moon,sk}}

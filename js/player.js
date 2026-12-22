@@ -29,6 +29,7 @@ const sfx={
 
 /* ---------- player ---------- */
 const P={pos:new V3(1.25,0,3.5),vel:new V3(),ground:false,h:1.8,eye:0,yaw:0,pitch:0,punch:new THREE.Vector2(),step:0,bob:0};
+const DUCK=.5; // ducked walking speed, as a share of running
 const RAD=.32,GRAV=20,JUMP=6.8,ACCEL=5.5,AIRACC=12,FRIC=5.2,STOP=2.03,AIRCAP=.76,STEP=.46;
 const K={};let jumpQ=false,mouseDown=false,shotThisPress=false,locked=false;
 function hits(p,h,b){return p.x+RAD>b.min.x&&p.x-RAD<b.max.x&&p.y+h>b.min.y&&p.y<b.max.y&&p.z+RAD>b.min.z&&p.z-RAD<b.max.z}
@@ -45,7 +46,7 @@ function movePlayer(dt){
   if(targetH>P.h){const nh=Math.min(1.8,P.h+dt*6),q=P.pos.clone();if(!P.ground)q.y-=nh-P.h;if(!blocked(q,nh)){P.pos.y=q.y;P.h=nh}}
   else if(targetH<P.h){const nh=Math.max(targetH,P.h-dt*6);if(!P.ground){const q=P.pos.clone();q.y+=P.h-nh;if(!blocked(q,nh))P.pos.y=q.y}P.h=nh}
   const crouched=P.h<1.6;
-  let ws=wl>0?cur.speed*(crouched&&P.ground?.34:walk?.52:1)*(1-.3*ads):0;
+  let ws=wl>0?cur.speed*(crouched&&P.ground?DUCK:walk?.52:1)*(1-.3*ads):0;
   if(P.ground&&jumpQ){if(P.h<1.8&&!blocked(P.pos,1.8)){P.eye-=1.8-P.h;P.h=1.8}P.vel.y=JUMP;P.ground=false}
   jumpQ=false;const y0=P.pos.y;
   if(P.ground){const sp=Math.hypot(P.vel.x,P.vel.z);if(sp>.001){const drop=Math.max(sp,STOP)*FRIC*dt;const ns=Math.max(0,sp-drop)/sp;P.vel.x*=ns;P.vel.z*=ns}else{P.vel.x=P.vel.z=0}
@@ -66,13 +67,13 @@ function movePlayer(dt){
 
 /* ---------- shooting ---------- */
 const ray=new THREE.Raycaster();
-function spreadNow(w){const hs=Math.hypot(P.vel.x,P.vel.z);const mf=Math.min(1,Math.max(0,(hs-w.speed*.34)/(w.speed*.6)));
+function spreadNow(w){const hs=Math.hypot(P.vel.x,P.vel.z);const mf=Math.min(1,Math.max(0,(hs-w.speed*(P.h<1.6?DUCK+.01:.34))/(w.speed*.6)));
   const a=w===cur&&w.ads?ads:0;
   return w.base*(P.h<1.6?.6:1)*(1-.65*a)+mf*w.move*(1-.3*a)+(P.ground?0:w.air)+w.recoil*w.rs*(1-.35*a)}
 function patAt(w,r){const i=Math.min(Math.floor(r),w.pat.length-1),j=Math.min(i+1,w.pat.length-1),f=r-Math.floor(r);return[w.pat[i][0]+(w.pat[j][0]-w.pat[i][0])*f,w.pat[i][1]+(w.pat[j][1]-w.pat[i][1])*f]}
 let clock=0,flashT=0,kick=0;
 function fire(){
-  const w=cur;if(w.rl>0||w.silT>0||drawT>0||w.cool>0)return;
+  const w=cur;if(w.rl>0||w.silT>0||throwT>0||drawT>0||w.cool>0)return;
   if(w.ammo<=0){sfx.dry();w.cool=.25;startReload();return}
   w.ammo--;w.cool=w.rate;w.last=clock;
   const p=patAt(w,w.recoil),sp=spreadNow(w);
@@ -88,7 +89,8 @@ function fire(){
   if(startBoard.visible&&!A.on)list.push(startBoard);
   for(const t of targets.concat(CT))if(t.state==='up'||t.state==='rise')list.push(t.body,t.head);
   ray.set(eye,dir);ray.far=150;
-  const h=ray.intersectObjects(list,false)[0];
+  // glass breaks and the round carries on
+  let h=ray.intersectObjects(list,false)[0];for(let i=0;i<4&&h&&h.object.userData.kind==='glass';i++){MS.L.glass.hit(h.instanceId);h.object.updateMatrixWorld();h=ray.intersectObjects(list,false)[0]}
   const muzzle=new V3(.14*(1-ads),-.12+.07*ads,-.6).applyMatrix4(cam.matrixWorld);
   const end=h?h.point:eye.clone().addScaledVector(dir,120);
   tracer(muzzle,end);
@@ -187,10 +189,10 @@ function lock(){initAudio();try{const p=canvas.requestPointerLock({unadjustedMov
 function lockFail(){$('warn').textContent='The browser blocked mouse capture here. Open the page on its own tab and try again.'}
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
 $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?touchStart():lock()});
-$('story').addEventListener('click',()=>MS.brief());
+$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',lockFail);
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');$('mode').textContent=A.on?'Back to the range':'Combat test';$('story').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');$('mode').textContent=A.on?'Back to the range':'Combat test';$('story').style.display=$('story2').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
 /* ---- touch controls ---- */
 const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map()};
@@ -209,6 +211,7 @@ if(IS_TOUCH){document.body.classList.add('touch');
       if(a==='crouch')TS.crouch=!TS.crouch;
       if(a==='reload')startReload();
       if(a==='sil')toggleSil();
+      if(a==='nade')throwNade();
       if(a==='swap')switchTo(prev);
       if(a==='pause')setLocked(false);
       if(a==='use'){K.KeyE=true;TS.useId=e.pointerId}
@@ -222,7 +225,7 @@ if(IS_TOUCH){document.body.classList.add('touch');
   const end=e=>{if(e.pointerId===TS.jumpId)TS.jumpId=null;if(e.pointerId===TS.useId){TS.useId=null;K.KeyE=false}if(e.pointerId===J.id){J.id=null;J.on=false;J.x=J.y=0;stick.style.display='none';touchUI()}
     const l=TS.look.get(e.pointerId);if(l){TS.look.delete(e.pointerId);if(l.fire){mouseDown=[...TS.look.values()].some(v=>v.fire);if(!mouseDown)document.querySelectorAll('[data-a=fire]').forEach(x=>x.classList.remove('on'))}}};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])$('touch').addEventListener(ev,end);
-  document.querySelector('.lede').textContent='Retake a hijacked ferry at night, or train first: an indoor range for drilling tactical-shooter fundamentals: stop before you shoot, tap the first shot, then drag down against the rifle\'s spray. Shoot the green board or tap START to begin a 60 second round. The door behind the booth leads to a timed movement course.';
+  document.querySelector('.lede').textContent='Two night missions: retake a hijacked ferry, or bring four hostages out of an embassy. Or train first: an indoor range for drilling tactical-shooter fundamentals: stop before you shoot, tap the first shot, then drag down against the rifle\'s spray. Shoot the green board or tap START to begin a 60 second round. The door behind the booth leads to a timed movement course.';
   document.querySelector('.note').firstChild.textContent='Look speed for dragging on the screen. ';$('sensl').textContent='Look sensitivity';
   $('adst').parentElement.style.display='none';
 }
@@ -235,6 +238,7 @@ addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventD
   if(e.code==='Space')jumpQ=true;
   if(e.code==='KeyR')startReload();
   if(e.code==='KeyF'&&!e.repeat)toggleSil();
+  if(e.code==='KeyG'&&!e.repeat)throwNade();
   if(e.code==='Digit1')switchTo(WEP.rifle);
   if(e.code==='Digit2')switchTo(WEP.pistol);
   if(e.code==='KeyQ')switchTo(prev);

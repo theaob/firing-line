@@ -1,12 +1,14 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: one story mission, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: two story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
 ## What's in it
 
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
+- **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
+- Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies. Both guns take a silencer
 - Four kinds of enemy: raiders, fast runners, armoured heavies with shotguns, and marksmen whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
@@ -35,6 +37,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | R | R | Reload |
 | 1 · 2 · Q · Wheel | SWAP | Switch weapon |
 | F | SIL | Fit or remove the silencer |
+| G | FLASH | Throw a flashbang (Glasshouse and combat test) |
 | E | START / RESET / USE / RETRY | Start or restart a round or the course; in a mission, hold to use things, or retry |
 | Esc | II | Pause |
 

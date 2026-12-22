@@ -300,11 +300,11 @@ const WEP={
 for(const w of Object.values(WEP)){w.ammo=w.mag;w.reserve=w.res;w.recoil=0;w.cool=0;w.rl=0;w.last=-9;w.sil=false;w.silT=0}
 let cur=WEP.rifle,prev=WEP.pistol,drawT=0,ads=0,adsWant=false,slideKick=0;
 const HIP_FOV=74;
-const canAds=()=>!!cur.ads&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0);
-function switchTo(w){if(w===cur)return;if(S.adsToggle)adsWant=false;cur.rl=0;cur.silT=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
-function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||drawT>0||cur.silT>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;if(S.adsToggle)adsWant=false}
+const canAds=()=>!!cur.ads&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0);
+function switchTo(w){if(w===cur||throwT>0)return;if(S.adsToggle)adsWant=false;cur.rl=0;cur.silT=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
+function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||throwT>0||drawT>0||cur.silT>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;if(S.adsToggle)adsWant=false}
 
 
 // screw the silencer on, or back off again; swapping guns half way leaves it as it was
-function toggleSil(){if(cur.rl>0||cur.silT>0||drawT>0)return;cur.silT=SIL_T;cur.silEv={};if(S.adsToggle)adsWant=false;sfx.draw()}
+function toggleSil(){if(throwT>0||cur.rl>0||cur.silT>0||drawT>0)return;cur.silT=SIL_T;cur.silEv={};if(S.adsToggle)adsWant=false;sfx.draw()}
 function stepSil(w,dt){if(!(w.silT>0))return;w.silT-=dt;const q=1-w.silT/SIL_T,p=w.sil?1-q:q;for(const[k,t]of[['a',.6],['b',.71],['c',.8]])if((w.sil?p<=t:p>=t)&&!w.silEv[k]){w.silEv[k]=1;sfx.twist()}if(w.silT<=0){w.silT=0;w.sil=!w.sil;hudAmmo()}}

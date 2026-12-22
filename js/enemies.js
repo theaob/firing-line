@@ -27,7 +27,7 @@ const FP={
 const FOE_EM=0x030408; // a touch of their own light, so they never melt into a dark corner
 const hitM=new THREE.MeshBasicMaterial(),HG={head:new THREE.BoxGeometry(.24,.3,.27),torso:new THREE.BoxGeometry(.44,.58,.34),leg:new THREE.BoxGeometry(.19,.5,.2)};
 const bangT=ctex(64,64,g=>{g.font='700 60px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#1d1a30';g.strokeText('!',32,53);g.fillStyle='#ffcf3e';g.fillText('!',32,53)});
-function mkFoe(x,z,yaw,zone=arenaZone,kind='raider',FPx){const Kd=FOE[kind];FPx=FPx||Kd.P;const root=new THREE.Group(),mat=toonLit({vertexColors:true}),hit=[],e={root,mat,hit,K:Kd,kind};scene.add(root);root.scale.setScalar(FPx===Kd.P?Kd.size:1);mat.emissive.setHex(FOE_EM);
+function mkFoe(x,z,yaw,zone=arenaZone,kind='raider',FPx){const Kd=FOE[kind];FPx=FPx||Kd.P;const root=new THREE.Group(),mat=toonLit({vertexColors:true,defines:{RIM:1}}),hit=[],e={root,mat,hit,K:Kd,kind};scene.add(root);root.scale.setScalar(FPx===Kd.P?Kd.size:1);mat.emissive.setHex(FOE_EM);
   const part=(k,par)=>{const g=new THREE.Group();const q=new THREE.Mesh(FPx[k][0],mat);q.castShadow=q.receiveShadow=true;g.add(q,new THREE.Mesh(FPx[k][1],inkMat));par.add(g);return g},hb=(k,zone,par,y,z0=0)=>{const m=new THREE.Mesh(HG[k],hitM);m.visible=false;m.position.set(0,y,z0);m.userData={kind:'enemy',zone,e};par.add(m);hit.push(m)};
   root.rotation.order='YXZ';e.body=new THREE.Group();root.add(e.body);e.hips=new THREE.Group();e.body.add(e.hips);e.up=part('torso',e.hips);e.head=part('head',e.up);e.head.position.y=.51;e.arms=part('arms',e.up);e.arms.position.y=.46;
   e.legs=[-1,1].map(sd=>{const th=part('thigh',e.hips);th.position.x=sd*.095;const sh=part('shin',th);sh.position.y=-LEG;hb('leg','leg',th,-.24);hb('leg','leg',sh,-.24);return{th,sh,sd}});
@@ -41,7 +41,8 @@ function poseFoe(e,dt){const H=.9-.42*e.c,mv=Math.min(1,e.spd/3.2),lean=.1+.16*m
   for(const L of e.legs){const a=e.ph+(L.sd>0?Math.PI:0),f=Math.sin(a)*.34*mv+(1-mv)*(L.sd*-.09-(L.sd>0?.12*e.c:-.16*e.c)),lift=Math.max(0,Math.cos(a))*.16*mv,dy=e.hips.position.y-.012-lift,D=Math.min(LEG*2-.004,Math.hypot(f,dy)),th=Math.atan2(f,dy),k=Math.acos(Math.min(1,D/(2*LEG)));
     L.th.rotation.x=th+k;L.sh.rotation.x=-2*k;L.th.rotation.z=L.sd*.05*(1+e.c)}
   e.up.rotation.x=-lean+e.flinch*.5;e.up.rotation.y=Math.sin(e.ph)*.09*mv+e.flinch*.3;
-  e.arms.rotation.x=lean+e.pit*(1-e.ready*.0)-e.ready*.62+(e.kick||0)*.08;e.head.rotation.x=lean*.85+e.pit*.7}
+  e.arms.rotation.x=lean+e.pit*(1-e.ready*.0)-e.ready*.62+(e.kick||0)*.08;e.head.rotation.x=lean*.85+e.pit*.7;
+  if(e.state==='blind'){const q=clock*7+e.sway;e.arms.rotation.x+=.95+Math.sin(q)*.1;e.head.rotation.x-=.75;e.up.rotation.z=Math.sin(q*.45)*.16;e.up.rotation.x-=.22}else e.up.rotation.z=0}
 /* -- navigation: one zone per floor, a half-metre grid, A*, then straightened -- */
 function mkZone(x0,z0,x1,z1,y,cols,holes=[]){const Z={x0,z0,y,w:Math.round((x1-x0)*2),h:Math.round((z1-z0)*2),covers:[]},near=cols.filter(b=>b.max.x>x0-1&&b.min.x<x1+1&&b.max.z>z0-1&&b.min.z<z1+1&&b.max.y>y+.3&&b.min.y<y+1.8);
   Z.b=new Uint8Array(Z.w*Z.h);for(let j=0;j<Z.h;j++)for(let i=0;i<Z.w;i++){const x=x0+i*.5+.25,z=z0+j*.5+.25;Z.b[j*Z.w+i]=near.some(b=>x>b.min.x-.36&&x<b.max.x+.36&&z>b.min.z-.36&&z<b.max.z+.36)||holes.some(q=>x>q[0]-.3&&x<q[2]+.3&&z>q[1]-.3&&z<q[3]+.3)?1:0}
@@ -63,7 +64,7 @@ function navPath(from,to){const s0=freeCell(cellOf(from.x,from.z)),g0=freeCell(c
   if(s0!==g0&&par[g0]<0)return null;const pts=[];for(let c=g0;c>=0&&c!==s0;c=par[c])pts.push(cellPos(c));pts.reverse();if(!GN.b[cellOf(to.x,to.z)]){pts.pop();pts.push(new V3(to.x,GN.y,to.z))}
   const out=[];let a=from;for(let i=0;i<pts.length;){let k=i;for(let q=pts.length-1;q>i;q--)if(walkable(a,pts[q])){k=q;break}out.push(pts[k]);a=pts[k];i=k+1}return out}
 // segment against the room's solid boxes
-function losClear(ax,ay,az,bx,by,bz){const dx=bx-ax||1e-9,dy=by-ay||1e-9,dz=bz-az||1e-9;for(let i=0;i<colliders.length;i++){const l=colliders[i].min,h=colliders[i].max;
+function losClear(ax,ay,az,bx,by,bz){const dx=bx-ax||1e-9,dy=by-ay||1e-9,dz=bz-az||1e-9;for(let i=0;i<colliders.length;i++){if(colliders[i].clear)continue;const l=colliders[i].min,h=colliders[i].max;
   let u=(l.x-ax)/dx,v=(h.x-ax)/dx,t0=u<v?u:v,t1=u<v?v:u;u=(l.y-ay)/dy;v=(h.y-ay)/dy;t0=Math.max(t0,u<v?u:v);t1=Math.min(t1,u<v?v:u);if(t0>=t1)continue;u=(l.z-az)/dz;v=(h.z-az)/dz;t0=Math.max(t0,u<v?u:v,0);t1=Math.min(t1,u<v?v:u,1);if(t0<t1)return false}return true}
 const arenaZone=mkZone(AX-14,ANZ,AX+14,AZ,0,colliders.filter(b=>b.min.x>=AX-14.5));
 for(const c of LOWC)addCover(arenaZone,AX+c[0],c[1],AX+c[2],c[3],true);for(const c of PILL)addCover(arenaZone,AX+c[0],c[1],AX+c[2],c[3],false);
@@ -89,15 +90,19 @@ function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distan
 function noise(r){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
 function relocate(e,closer){const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
+// what a round from m towards p meets first, if anything (within len metres)
+function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;return ray.intersectObjects(statics,false)[0]}
 function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const kd=e.K,m=e.arms.localToWorld(new V3(.045,0,-kd.muz)),k=Math.random()*3|0;emit(worldFx,T.flash[k],m,new V3(),{s0:.34,s1:.42,life:.05});at(e.pos,()=>sfx.foeShot(kd.pitch),9);e.kick=1;
   const d=e.pos.distanceTo(P.pos),spd=Math.hypot(P.vel.x,P.vel.z),chest=new V3(P.pos.x,P.pos.y+P.h*.62,P.pos.z),eye=new V3(P.pos.x,eyeY(),P.pos.z);
   const sy=e.pos.y+1.55-.62*e.c,seeC=losClear(e.pos.x,sy,e.pos.z,chest.x,chest.y,chest.z),seeH=losClear(e.pos.x,sy,e.pos.z,eye.x,eye.y,eye.z);
   const far=kd.near?Math.max(.12,Math.min(1,1.5-d/kd.near*.75)):1;let pr=kd.acc*Math.max(.2,.86-d*(kd.laser?.008:.022))*(e.first?.45:1)*(1-.5*Math.min(1,spd/5))*(P.h<1.6?.8:1)*(P.ground?1:.6)*(seeC?1:.45);e.first=false;
   const tgt=(seeC?chest:eye).clone();
-  if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){tracer(m,tgt);hurtPlayer(kd.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}
-  const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),dir=tgt.add(off).sub(m).normalize();ray.set(m,dir);ray.far=60;const h=ray.intersectObjects(statics,false)[0],end=h?h.point:m.clone().addScaledVector(dir,40);tracer(m,end);
+  if(A.mode==='mission'&&MS.L.glass){ray.set(m,tgt.clone().sub(m).normalize());ray.far=m.distanceTo(tgt);const g=ray.intersectObject(MS.L.glass.mesh)[0];if(g)MS.L.glass.hit(g.instanceId)}
+  // a round only reaches you if nothing you can see is in its way: lamps, rails and leaves stop it too
+  let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
+  if(!h){const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),aim=tgt.add(off);h=foeRay(m,aim,60);end=h?h.point:m.clone().addScaledVector(aim.sub(m).normalize(),40)}tracer(m,end);
   if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);addDecal(h.point,n,.12,h.object.userData.kind);impact(h.object.userData.kind,h.point,n)}if(seeC||seeH)sfx.whizz();
-  for(let i=1;i<(kd.pellets||0);i++)tracer(m,end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)))}
+  for(let i=1;i<(kd.pellets||0);i++){const q=end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)),g=foeRay(m,q,60);tracer(m,g?g.point:q)}}
 function hurtPlayer(d,from){if(A.state!=='fight')return;if(A.mode==='mission')MS.dmg+=d;const ab=Math.min(A.ar,d*.5);A.ar-=ab;A.hp=Math.max(0,A.hp-(d-ab));A.hurtA=Math.min(1,A.hurtA+.45);A.flinch=.012;sfx.hurt();
   const a=Math.atan2(from.x-P.pos.x,-(from.z-P.pos.z))+P.yaw,el=$('dmg').children[A.di=((A.di||0)+1)%4];el.style.transform=`rotate(${a}rad)`;el.style.transition='none';el.style.opacity=1;void el.offsetWidth;el.style.transition='opacity 1.1s ease-in';el.style.opacity=0;hudVit();if(A.hp<=0)arenaOver(false)}
 function hurtFoe(e,zone,dir,dist){if(e.state==='dead')return;// silenced rounds are weaker, except on someone who has not raised the alarm; a head shot on him always drops him
@@ -128,6 +133,10 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   case'duel':if(over)break;if(e.mag<=0){relocate(e);break}if(gunfight(e,dt)){e.vol=1;relocate(e,true)}break;
   case'push':if(over){e.path=null;break}if(e.seeC&&d<16||e.see&&d<3){e.path=null;setState(e,'duel');e.aimT=rnd(.3,.45);e.burst=0;e.vol=2;e.lost=0;break}
     if(e.mag<=0){relocate(e,true);break}if(e.t<=0||!e.path){e.t=1;goTo(e,P.pos)}if(e.path&&walk(e,dt,2.9)&&!e.see)facePlayer(e);break;
+  // blinded by a flashbang: gun down, stumbling, no idea where you are
+  case'blind':e.ty+=Math.sin(clock*2.3+e.sway)*dt*2.4;e.ct=.35;if(e.t<=0){if(over){setState(e,'cover',1);break}relocate(e);if(A.mode==='mission')MS.f.loud=1}break;
+  // coming down a rope
+  case'rope':facePlayer(e);e.pos.y-=dt*4.6;if(e.pos.y<=e.z.y){e.pos.y=e.z.y;at(e.pos,()=>sfx.body());setState(e,'react',rnd(.1,.35))}break;
   case'reload':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(e.t<=0){e.mag=4;at(e.pos,()=>sfx.magIn());setState(e,'cover',.4)}break}
   // keep apart from each other and the player
   for(const o of foes)if(o!==e&&o.state!=='dead'){const dx=e.pos.x-o.pos.x,dz=e.pos.z-o.pos.z,q=Math.hypot(dx,dz);if(q<.7&&q>1e-3)nudge(e,dx/q*(.7-q)*.5,dz/q*(.7-q)*.5)}
@@ -138,7 +147,7 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   if(e.spd>2){e.stepT-=e.spd*dt;if(e.stepT<=0){e.stepT=1.5;at(e.pos,()=>sfx.step(),3)}}}
 function nudge(e,x,z){if(!GN.b[cellOf(e.pos.x+x,e.pos.z)])e.pos.x+=x;if(!GN.b[cellOf(e.pos.x,e.pos.z+z)])e.pos.z+=z}
 function updateFoe(e,dt){if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.mat.emissive.setHex(FOE_EM)}e.flinch=Math.max(0,e.flinch-dt*5);e.kick=Math.max(0,(e.kick||0)-dt*12);
-  if(e.state==='dead'){if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);
+  if(e.state==='dead'){if(e.pos.y>e.z.y){e.vy=(e.vy||0)+18*dt;e.pos.y=Math.max(e.z.y,e.pos.y-e.vy*dt);e.root.position.y=e.pos.y}if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);
     e.body.rotation.x=e.fall*f*(Math.PI/2-.06);e.body.rotation.z=e.side*f;e.body.position.y=.13*f;e.arms.rotation.x-=.7*f;e.head.rotation.x+=e.fall*.3*f;e.shadow.scale.set(.6+.3*f,1,.6+1.2*f);e.shadow.position.z=e.fall*.75*f;return}
   if(e.shout>0&&(e.shout-=dt)<=0)alertAll(e);
   think(e,dt);poseFoe(e,dt);laser(e,(e.state==='peek'||e.state==='duel')&&!e.path&&e.burst<=0&&e.see&&A.state==='fight')}

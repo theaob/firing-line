@@ -6,9 +6,9 @@ const $=i=>document.getElementById(i), DEG=Math.PI/180, V3=THREE.Vector3, W=wind
 
 /* ---------- settings ---------- */
 let saved={};try{saved=JSON.parse(localStorage.getItem('firingline')||'{}')}catch(e){}
-const S={sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,bestCourse:+saved.bestCourse||0,ferry:saved.ferry&&typeof saved.ferry==='object'?saved.ferry:{}};
+const S={sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,bestCourse:+saved.bestCourse||0,ferry:saved.ferry&&typeof saved.ferry==='object'?saved.ferry:{},glass:saved.glass&&typeof saved.glass==='object'?saved.glass:{}};
 function save(){try{localStorage.setItem('firingline',JSON.stringify(S))}catch(e){}}
-W.claude?.hot?.snapshot(()=>({sens:S.sens,best:S.best,adsToggle:S.adsToggle,bestCourse:S.bestCourse,ferry:S.ferry}));
+W.claude?.hot?.snapshot(()=>({sens:S.sens,best:S.best,adsToggle:S.adsToggle,bestCourse:S.bestCourse,ferry:S.ferry,glass:S.glass}));
 const sensEl=$('sens');
 function showSens(){sensEl.value=S.sens;$('adst').checked=S.adsToggle;$('sensv').textContent=S.sens.toFixed(2);$('bestv').textContent=S.best;$('bestc').textContent=S.bestCourse?S.bestCourse.toFixed(2)+' s':'–'}
 $('adst').addEventListener('change',e=>{S.adsToggle=e.target.checked;adsWant=false;save()});

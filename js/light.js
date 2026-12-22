@@ -2,7 +2,8 @@
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 // The lamp map is looked up by world position, so any number of lamps costs one texture read per pixel.
 const LAMPS=[]; // [x, z, storey (0 or 1), radius, colour, strength, switchable]
-const LT={ltMap:{value:null},ltRect:{value:new THREE.Vector4(0,0,1,1)},ltSplit:{value:1e9},ltK:{value:1},ltEm:{value:new THREE.Color(0,0,0)}};
+const LT={ltMap:{value:null},ltRect:{value:new THREE.Vector4(0,0,1,1)},ltSplit:{value:1e9},ltK:{value:1},ltEm:{value:new THREE.Color(0,0,0)},
+  ltDim:{value:new V3(.22,.3,.5)}}; // how much gets through of: sky and bounce, the key light, the lamps
 // shade begins exactly where a surface turns away from the light, so it matches the cast shadows
 const wGrad=new THREE.DataTexture(new Uint8Array([0,0,0,255,0,0,0,255,150,150,150,255,255,255,255,255]),4,1,THREE.RGBAFormat);wGrad.minFilter=wGrad.magFilter=THREE.NearestFilter;wGrad.generateMipmaps=false;wGrad.needsUpdate=true;
 function litShader(sh){Object.assign(sh.uniforms,LT);
@@ -12,9 +13,15 @@ function litShader(sh){Object.assign(sh.uniforms,LT);
   lq=instanceMatrix*lq;ln=mat3(instanceMatrix)*ln;
   #endif
   vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`);
-  sh.fragmentShader='varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  sh.fragmentShader='varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  #ifdef RIM
+  reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
+  {float rm=1.-abs(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=smoothstep(.55,.8,rm)*vec3(.035,.055,.13);}
+  #else
+  reflectedLight.indirectDiffuse*=ltDim.x;reflectedLight.directDiffuse*=ltDim.y;
+  #endif
   {vec3 ln=normalize(vLN);vec2 uv=clamp((vLP.xz+ln.xz*.45-ltRect.xy)/ltRect.zw,.004,.996);uv.y=(uv.y+step(ltSplit,vLP.y))*.5;
-  vec4 lm=texture2D(ltMap,uv);vec3 lc=lm.rgb*1.5;float lw=ln.y>0.?mix(.7,1.,ln.y):mix(.7,.13,-ln.y);
+  vec4 lm=texture2D(ltMap,uv);vec3 lc=lm.rgb*1.5*ltDim.z;float lw=ln.y>0.?mix(.7,1.,ln.y):mix(.7,.13,-ln.y);
   reflectedLight.directDiffuse+=diffuseColor.rgb*lw*(lc*mix(1.,ltK,lm.a)+ltEm*lm.a*dot(lc,vec3(.4)));}`)}
 const toonLit=o=>{const m=new THREE.MeshToonMaterial({gradientMap:wGrad,...o});m.onBeforeCompile=litShader;return m};
 
@@ -55,7 +62,7 @@ function updateLight(dt){if(!LW)return;const up=P.pos.y>=LW.lamps.split-.3&&LW.c
   // the gun and arms take on the lamp you are standing under
   lampAt(P.pos.x,P.pos.y+.5,P.pos.z,lampHere);const f=Math.min(1,dt*7),l=lampHere.r*.35+lampHere.g*.45+lampHere.b*.2,m=Math.max(lampHere.r,lampHere.g,lampHere.b,.001);
   _lc.setRGB(1,1,1).lerp(_lc.clone().setRGB(lampHere.r/m,lampHere.g/m,lampHere.b/m),Math.min(.65,l*1.2));vmTint.lerp(_lc,f);
-  const k=vmLevel*(.62+.6*Math.min(1,l));for(const v of vmLights){v.l.intensity+=(v.i*k-v.l.intensity)*f;v.l.color.copy(v.c).multiply(vmTint)}}
+  const k=vmLevel*(.3+.5*Math.min(1,l));for(const v of vmLights){v.l.intensity+=(v.i*k-v.l.intensity)*f;v.l.color.copy(v.c).multiply(vmTint)}}
 let vmLights=[];
 // a hanging or wall-mounted flood: a soft visible beam
 function beams(list){const p=[],c=[],g0=new THREE.CylinderGeometry(.12,1.7,3.7,18,1,true).toNonIndexed(),m=new THREE.Matrix4(),q=new THREE.Quaternion();

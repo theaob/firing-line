@@ -1,0 +1,59 @@
+// Firing Line: the frame loop and start-up.
+// Plain scripts sharing one global scope, loaded in the order listed in index.html.
+/* ---------- loop ---------- */
+const vmSway=new THREE.Vector2(),vmS=new THREE.Vector2();
+let lastT=performance.now();
+function update(dt){
+  clock+=dt;
+  if(locked){if(A.on)updateArena(dt);if(!A.on||A.state!=='dead')movePlayer(dt);else P.h=Math.max(.45,P.h-dt*2.6);
+    if(mouseDown&&!(A.on&&A.state==='dead')&&(cur.auto||!shotThisPress)){if(cur.cool<=0&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)){shotThisPress=true;fire()}}
+    updateRound(dt)}
+  for(const w of Object.values(WEP)){w.cool=Math.max(0,w.cool-dt);
+    if(clock-w.last>w.rate*1.2)w.recoil=Math.max(0,w.recoil-dt*w.recover)}
+  if(cur.rl>0){cur.rl-=dt;rlEvents(cur,Math.min(1,1-Math.max(0,cur.rl)/cur.reload));if(cur.rl<=0){cur.rl=0;const take=Math.min(cur.mag-cur.ammo,cur.reserve);cur.ammo+=take;cur.reserve-=take;if(!R.active&&!(A.on&&A.mode==='mission'&&cur!==WEP.pistol)&&cur.reserve<cur.res)cur.reserve=cur.res;hudAmmo()}}
+  stepSil(cur,dt);
+  if(drawT>0)drawT=Math.max(0,drawT-dt);
+  updateTargets(dt);updateCourse(dt);updateDrops(dt);MS.ambience();
+  // particles & effects
+  updateFx(worldFx,dt);updateFx(gunFx,dt);
+  for(const tr of tracers){if(tr.t>0){tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t/.05)*.7}}
+  if(flashT>0){flashT-=dt;if(flashT<=0){rifleFlash.visible=pistolFlash.visible=false}}
+  flashLight.intensity*=Math.pow(.0005,dt);vmFlash.intensity=flashLight.intensity*.6;
+  if(hmT>0){hmT-=dt;$('hm').style.opacity=Math.min(1,hmT/.08)}
+  if(msgT>0){msgT-=dt;if(msgT<=0)msg('')}
+  const aT=adsWant&&canAds()?1:0;ads+=Math.sign(aT-ads)*Math.min(Math.abs(aT-ads),dt*6);
+  const ae=ads*ads*(3-2*ads);
+  const fov=HIP_FOV+((cur.adsFov||HIP_FOV)-HIP_FOV)*ae;if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
+  // camera with view punch (CS-like: view shows half the recoil)
+  const p=patAt(cur,cur.recoil);
+  P.punch.x+=((p[0]*.5)-P.punch.x)*Math.min(1,dt*20);P.punch.y+=((p[1]*.5)-P.punch.y)*Math.min(1,dt*20);
+  P.eye*=Math.pow(.00001,dt);cam.position.set(P.pos.x,P.pos.y+P.h-.14+P.eye,P.pos.z);
+  cam.rotation.set(P.pitch+P.punch.y+A.flinch,P.yaw+P.punch.x,A.on&&A.state==='dead'?Math.min(.5,(1.8-P.h)*.4):0);
+  if(A.on&&A.mode==='mission')MS.rock();
+  cam.updateMatrixWorld();
+  // viewmodel
+  rifleM.visible=cur===WEP.rifle;pistolM.visible=cur===WEP.pistol;
+  vmSway.x=.07*Math.tanh(vmSway.x/.07);vmSway.y=.05*Math.tanh(vmSway.y/.05);
+  vmS.x+=(vmSway.x-vmS.x)*Math.min(1,dt*14);vmS.y+=(vmSway.y-vmS.y)*Math.min(1,dt*14);vmSway.multiplyScalar(Math.pow(.0001,dt));
+  const hs=Math.hypot(P.vel.x,P.vel.z)/cur.speed;kick*=Math.pow(.00002,dt);
+  const draw=drawT>0?drawT/cur.draw:0,sq=cur.silT>0?1-cur.silT/SIL_T:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:cur.silT>0?cur.SL:null,ph=!plan?0:cur.rl>0?1-cur.rl/cur.reload:cur.sil?1-sq:sq,G=plan?track(plan.gun,ph):Z6;
+  const hipK=1-ae*.85,base=cur.ads?cur.pos.clone().lerp(cur.ads,ae):cur.pos;
+  vmRoot.position.set(base.x+(Math.sin(P.bob)*.012*hs+vmS.x*.25)*hipK,base.y+(-Math.abs(Math.cos(P.bob))*.01*hs-vmS.y*.15+(P.ground?0:.015)-(P.h<1.6?.01:0))*hipK-draw*.25+G[4],base.z+kick*cur.kick*(1-ae*.5)+G[5]);vmRoot.position.x+=G[3];
+  const ho=1-ae;vmRoot.rotation.set(kick*.06*(1-ae*.6)+G[0]+draw*-.6+cur.rot[0]*ho,vmS.x*.6*hipK+cur.rot[1]*ho+G[1],G[2]+Math.sin(P.bob)*.01*hs*hipK+cur.rot[2]*ho);
+  slideKick*=Math.pow(.000001,dt);if(cur.slide)cur.slide.position.z=slideKick*.022+(cur.ammo===0&&!(plan&&cur.rlEmpty&&ph>=plan.ev.bolt)?.022:0);
+  {const L=plan?track(plan.left,ph):Z4;cur.left.position.set(L[0],L[1],L[2]);cur.left.rotation.x=L[3];
+   {const s=cur.silM,F=cur.SL.F,fit=plan===cur.SL;s.visible=fit?ph>.36:cur.sil;const on=fit?Math.min(1,Math.max(0,(ph-.6)/.22)):1;s.position.set(0,0,0);if(fit&&ph<.6)s.position.set(L[0]-F[0],L[1]-F[1],L[2]-F[2]);
+    const a=(1-on)*-8,v=s.userData.v;s.rotation.z=a;if(a){s.position.x+=Math.sin(a)*v;s.position.y+=v-Math.cos(a)*v}}
+   const mg=plan?track(plan.mag,ph):[0,1];cur.magM.position.copy(cur.magAxis).multiplyScalar(mg[0]);cur.magM.visible=mg[1]>.5}
+  updateLight(dt);
+  $('xh').style.opacity=Math.max(0,1-ae*2);
+  vmFlash.position.set(base.x,base.y,base.z-.6);
+  // hud
+  hudCross();$('spdv').textContent=Math.round(Math.hypot(P.vel.x,P.vel.z)/.0254);
+}
+function frame(now){const dt=Math.min(.033,(now-lastT)/1000);lastT=now;update(dt);renderer.clear();renderer.render(scene,cam);renderer.clearDepth();renderer.render(vmScene,vmCam);requestAnimationFrame(frame)}
+function start(d){if(d&&+d.sens)S.sens=+d.sens;if(d&&'adsToggle'in d)S.adsToggle=!!d.adsToggle;if(d&&+d.best>S.best)S.best=+d.best;if(d&&+d.bestCourse&&(!S.bestCourse||+d.bestCourse<S.bestCourse))S.bestCourse=+d.bestCourse;if(d&&d.ferry&&typeof d.ferry==='object'&&!Object.keys(S.ferry).length)S.ferry=d.ferry;showSens();hudAmmo();hudTop();requestAnimationFrame(frame)}
+W.claude?.hot?.ready?W.claude.hot.ready(start):start(W.claude?.hot?.data??{});
+W.__fl={A,MS,mkZone,K,S,update,moveP:movePlayer,get colliders(){return colliders},kill:hurtFoe,step:dt=>updateArena(dt),foes,arenaEnter,arenaStart,arenaLeave,losClear,navPath,P,R,C,CT,startRound,targets,cam,scene,vmScene,vmCam,vmRoot,rifleM,pistolM,renderer,WEP,pools,cur:()=>cur};
+// Android shell: Back pauses a running game (returns true) or lets the app close (false)
+W.flBack=()=>{if(locked){if(document.pointerLockElement)document.exitPointerLock();setLocked(false);return true}return false};

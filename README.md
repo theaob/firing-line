@@ -1,11 +1,15 @@
 # Firing Line
 
-A first-person 3D shooting gallery prototype with tactical-shooter controls, drawn in a cel-shaded anime style. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: one story mission, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
 ## What's in it
 
+- **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
+- Stealth: guards notice by sight and sound, shout to each other and react to bodies. Both guns take a silencer
+- Four kinds of enemy: raiders, fast runners, armoured heavies with shotguns, and marksmen whose red sight line brightens before they fire
+- Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Movement, crouch and jump affect accuracy; the crosshair shows the real spread
@@ -30,12 +34,14 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 | Space | JUMP (hold to crouch-jump) | Jump |
 | R | R | Reload |
 | 1 · 2 · Q · Wheel | SWAP | Switch weapon |
-| E | START / RESET | Start or restart a round; in the course hall, go back to the start |
+| F | SIL | Fit or remove the silencer |
+| E | START / RESET / USE / RETRY | Start or restart a round or the course; in a mission, hold to use things, or retry |
 | Esc | II | Pause |
 
 ## Project layout
 
-- `index.html` — the whole game (plain JavaScript, no build step)
+- `index.html` — page, styles and menus
+- `js/` — the game (plain JavaScript, no build step), loaded in the order listed in `index.html`
 - `three.min.js` — three.js r128, bundled so the game works offline
 - `fonts/`, `fonts.css` — Barlow and Barlow Condensed (SIL Open Font License), bundled
 - `android/` — a minimal WebView app that packages the game as an APK

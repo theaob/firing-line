@@ -13,6 +13,7 @@ A first-person 3D shooting gallery prototype with tactical-shooter controls, dra
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Timed movement course through the door behind the booth: peek walls, a hurdle, a crouch-jump wall, a crouch tunnel, a long-jump pit, stair hops and 14 pop-up and moving targets. Missed targets add 3 s and falls add 2 s
 - Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold JUMP)
+- Combat test (from the menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank, with health, armour and medkits
 - Everything is modelled and drawn in code: cel-shaded weapons, silhouette targets, per-surface bullet marks, dust, sparks, muzzle flash and ejected brass
 - Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
 

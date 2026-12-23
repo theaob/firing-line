@@ -146,7 +146,7 @@ function spawnTarget(){
     if(AC)sfx.click(AC.currentTime,420);
     return}
 }
-function hitTarget(t,zone,dist){if(t.course)return courseHit(t,zone,dist);
+function hitTarget(t,zone,dist){if(t.house)return cardHit(t,zone,dist);if(t.course)return courseHit(t,zone,dist);
   t.state='fall';const head=zone==='head';
   R.hits++;if(head)R.heads++;R.react+=t.age;R.combo++;
   const speed=Math.round(100*Math.max(0,1-t.age/t.life));
@@ -191,10 +191,10 @@ function lock(){initAudio();try{const p=canvas.requestPointerLock({unadjustedMov
 function lockFail(){$('warn').textContent='The browser blocked mouse capture here. Open the page on its own tab and try again.'}
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
 $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?touchStart():lock()});
-$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));$('story3').addEventListener('click',()=>MS.brief(TIDE));
+$('story0').addEventListener('click',()=>MS.brief(QUAL));$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));$('story3').addEventListener('click',()=>MS.brief(TIDE));
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',lockFail);
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');$('mode').textContent=A.on?'Back to the range':'Combat test';$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
 /* ---- touch controls ---- */
 const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map()};
@@ -227,7 +227,7 @@ if(IS_TOUCH){document.body.classList.add('touch');
   const end=e=>{if(e.pointerId===TS.jumpId)TS.jumpId=null;if(e.pointerId===TS.useId){TS.useId=null;K.KeyE=false}if(e.pointerId===J.id){J.id=null;J.on=false;J.x=J.y=0;stick.style.display='none';touchUI()}
     const l=TS.look.get(e.pointerId);if(l){TS.look.delete(e.pointerId);if(l.fire){mouseDown=[...TS.look.values()].some(v=>v.fire);if(!mouseDown)document.querySelectorAll('[data-a=fire]').forEach(x=>x.classList.remove('on'))}}};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])$('touch').addEventListener(ev,end);
-  document.querySelector('.lede').textContent='Three night missions: a hijacked ferry, an embassy siege, and a quiet job on Pier 9. Or train first on the range: shoot the green board or tap START for a 60 second round. The door behind the booth leads to a timed movement course.';
+  document.querySelector('.lede').textContent='New here? Start with Qualification. Then three night missions: a hijacked ferry, an embassy siege, and a quiet job on Pier 9. Or practise on the range: shoot the green board or tap START for a 60 second round. The door behind the booth leads to a timed movement course.';
   document.querySelector('.note').firstChild.textContent='Look speed for dragging on the screen. ';$('sensl').textContent='Look sensitivity';
   $('adst').parentElement.style.display='none';
 }

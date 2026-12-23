@@ -1,11 +1,12 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: three story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and three story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
 ## What's in it
 
+- **Qualification**, a training mission in five stages: the firing line, obstacles, a plywood kill house with no-shoot targets to leave standing, a quiet takedown, and instructors who shoot back with marker rounds
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
 - **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
 - **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back

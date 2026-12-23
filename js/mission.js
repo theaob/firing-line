@@ -36,7 +36,8 @@ const NAMES={wren:'Wren · control',marr:'Captain Marr',reyne:'Ambassador Reyne'
 // light for each part of the level: background/fog colour, fog far, fill from above/below, fill level, key colour, key level, light on the gun
 const LOOKS={out:[0x0c1229,120,0x7f98ea,0x20275a,.27,0xa9c0ff,.3,.5],car:[0x0c1229,75,0x93a2ea,0x333a78,.24,0xffe2bd,.17,.62],lounge:[0x0c1229,90,0xc2b2dc,0x4a3e6e,.26,0xffdcaa,.19,.68],dark:[0x060919,45,0x5f78dc,0x191b48,.2,0x7088ea,.14,.4],bridge:[0x0c1229,140,0x7f98ea,0x262e66,.26,0xa4bcff,.24,.58],
  garden:[0x0d1630,110,0x86a4e0,0x1f3040,.27,0xb4ccff,.36,.52],hall:[0x0d1226,70,0xd0b8c8,0x4a3a58,.27,0xffd8a4,.17,.66],atrium:[0x0c1428,100,0x9cb8dc,0x2c4048,.27,0xb8d0ff,.27,.6],blackout:[0x070c1e,80,0x7090d8,0x18263a,.22,0x9cbcff,.3,.42],
- shore:[0x0b1330,95,0x86a0e4,0x24305a,.27,0xb0c6ff,.36,.5],yard:[0x0b1128,85,0x8e9cdc,0x30305a,.26,0xb4c4ff,.28,.56],ware:[0x090e20,70,0xa8b0d8,0x3a3a5a,.25,0xffdcae,.13,.6],wdark:[0x060a1a,60,0x6a86d8,0x181e40,.21,0x8cacff,.2,.4]};
+ shore:[0x0b1330,95,0x86a0e4,0x24305a,.27,0xb0c6ff,.36,.5],yard:[0x0b1128,85,0x8e9cdc,0x30305a,.26,0xb4c4ff,.28,.56],ware:[0x090e20,70,0xa8b0d8,0x3a3a5a,.25,0xffdcae,.13,.6],train:[0x12172c,120,0xb4bae0,0x4a4668,.28,0xffe2b8,.2,.68],qdark:[0x080c1c,70,0x7c90d8,0x22284a,.23,0xa8bcff,.2,.46],
+ wdark:[0x060a1a,60,0x6a86d8,0x181e40,.21,0x8cacff,.2,.4]};
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ropeG=new THREE.CylinderGeometry(.018,.018,10.6,6);
 const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],timer:null,count:null,goal:null,power:true,lines:[],line:null,useAt:null,held:0,stats:null,dmg:0,deaths:0,lx:0,ly:0,lz:0,cap:null,capHits:0,turn:0,mix:null,
@@ -60,7 +61,7 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   const r=new THREE.Mesh(ropeG,mt(0x2b3054));r.position.set(e.pos.x,e.z.y+5.6,z-.12);scene.add(r);this.ropes.push({r,t:7});poseFoe(e,0);return e},
  ropes:[],extra:[],alarm:null,alarms:0,sirenT:0,
  cols(){colliders=this.L.cols.concat(Object.values(this.L.doors).filter(d=>!d.open).map(d=>d.col),this.L.glass?this.L.glass.cols():[])},
- shootable(){const o=[];for(const d of Object.values(this.L.doors))o.push(...d.parts);if(this.cap&&this.cap.mode)o.push(...this.cap.hit);for(const c of this.people)if(c.root.visible)o.push(...c.hit);if(this.L.glass)o.push(this.L.glass.mesh);if(this.L.cams)for(const c of this.L.cams)if(!c.dead)o.push(...c.parts);return o},
+ shootable(){const o=[];for(const d of Object.values(this.L.doors))o.push(...d.parts);if(this.cap&&this.cap.mode)o.push(...this.cap.hit);for(const c of this.people)if(c.root.visible)o.push(...c.hit);if(this.L.glass)o.push(this.L.glass.mesh);if(this.L.cams)for(const c of this.L.cams)if(!c.dead)o.push(...c.parts);if(this.L.cards)for(const t of this.L.cards)if(t.state==='up'||t.state==='rise')o.push(t.body,t.head);return o},
  friendHit(){if(A.state!=='fight')return;this.capHits++;if(this.capHits>1)this.over(false,this.def.friend);else pop('Check your fire!',true)},
  foeDown(){this.kills++},
  load(def){this.def=def;const w=def.w||(def.w=def.make());this.L=w.L;this.Z=w.Z;this.zones=Object.values(w.Z);this.light=w.light;this.cap=w.cap||null;this.people=w.people||[];
@@ -85,12 +86,12 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   if(s.cp){this.cp=i;if(!retry){this.snap={nades,power:this.power};for(const[k,w]of Object.entries(WEP))this.snap[k]=w.reserve;pop('Checkpoint')}const k=this.def.key;if(!(S[k].cp>=i)||!this.fromStart){S[k]={...S[k],cp:i};save()}}
   s.enter(this,retry)},
  retry(){if(A.state==='won'){this.deaths=0;this.alarms=0;this.dmg=0;this.fromStart=true;this.snap=null;Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.goCp(0)}else this.goCp(this.cp)},
- over(win,why){A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,again=IS_TOUCH?'Tap RETRY':'Press E';
+ over(win,why){A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.tipT=Math.min(this.tipT,.01);this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,again=IS_TOUCH?'Tap RETRY':'Press E';
   if(!win){this.deaths++;mouseDown=false;adsWant=false;cur.rl=0;sfx.buzz();e.innerHTML=`<h2>${why||'You went down'}</h2><p>${again} to go again from ${this.def.stages[this.cp].name.toLowerCase()}.</p>`}
-  else{const full=this.fromStart,medal=full&&!this.deaths&&(this.def.sneak?!this.alarms:acc>=50)&&A.t<this.def.goldT?'gold':this.deaths<=2&&full?'silver':'bronze',rank={gold:3,silver:2,bronze:1},k=this.def.key,o=S[k];
+  else{const full=this.fromStart,medal=full&&!this.deaths&&(this.def.sneak||this.def.faults?!this.alarms:acc>=50)&&A.t<this.def.goldT?'gold':this.deaths<=2&&full&&!(this.def.faults&&this.alarms>2)?'silver':'bronze',rank={gold:3,silver:2,bronze:1},k=this.def.key,o=S[k];
    if(!o.medal||rank[medal]>rank[o.medal]||(medal===o.medal&&A.t<o.time))S[k]={medal,time:+A.t.toFixed(1),cp:0};else S[k]={...o,cp:0};save();
    const col={gold:'#ffc23c',silver:'#cfd6ea',bronze:'#d08a56'}[medal];
-   e.innerHTML=`<h2><svg width="34" height="40" viewBox="0 0 34 40" style="vertical-align:-10px;margin-right:10px"><path d="M8 0h7l5 14h-7zM19 0h7l-5 14h-7z" fill="#ff7a2a"/><circle cx="17" cy="26" r="13" fill="${col}"/><circle cx="17" cy="26" r="8.5" fill="none" stroke="#1d1a30" stroke-opacity=".45" stroke-width="2"/></svg>${this.def.title} complete: ${medal}</h2><div class="g"><div><b>${fmtT(A.t)}</b><span>time</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${this.def.sneak?this.alarms:A.heads}</b><span>${this.def.sneak?'alarms':'headshots'}</span></div><div><b>${this.deaths}</b><span>deaths</span></div></div><p>${full?this.def.par:'Start from the beginning to earn silver or gold.'} ${again} to play again.</p>`}
+   e.innerHTML=`<h2><svg width="34" height="40" viewBox="0 0 34 40" style="vertical-align:-10px;margin-right:10px"><path d="M8 0h7l5 14h-7zM19 0h7l-5 14h-7z" fill="#ff7a2a"/><circle cx="17" cy="26" r="13" fill="${col}"/><circle cx="17" cy="26" r="8.5" fill="none" stroke="#1d1a30" stroke-opacity=".45" stroke-width="2"/></svg>${this.def.title} complete: ${medal}</h2><div class="g"><div><b>${fmtT(A.t)}</b><span>time</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${this.def.sneak||this.def.faults?this.alarms:A.heads}</b><span>${this.def.sneak?'alarms':this.def.faults||'headshots'}</span></div><div><b>${this.deaths}</b><span>deaths</span></div></div><p>${full?this.def.par:'Start from the beginning to earn silver or gold.'} ${again} to play again.</p>`}
   e.style.display='block';touchUI()},
  update(dt){const L=this.L;this.lx=P.pos.x-L.ox;this.ly=P.pos.y;this.lz=P.pos.z;
   this.ropes=this.ropes.filter(q=>(q.t-=dt)>0||(scene.remove(q.r),false));
@@ -132,7 +133,7 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   if(k&&q>(this.creakT||0)){this.creakT=q+rnd(7,15);if(locked)sfx.creak()}},
  // rain and engine beds; silent when paused or away
  ambience(){if(!AC)return;const on=A.on&&A.mode==='mission'&&locked;if(!this.amb){if(!on)return;const mk=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=noiseB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(master);s.start();return g};this.amb={rain:mk('highpass',2400,.4),low:mk('lowpass',420,.7),eng:mk('lowpass',95,3)}}
-  const k=on?this.def.look(this):null,v=on?{out:[.05,.1,.25],car:[.012,.05,.7],lounge:[.01,.03,.35],dark:[.012,.04,.2],bridge:[.018,.05,.25],garden:[.004,.09,0],hall:[0,.025,.05],atrium:[0,.045,.05],blackout:[.004,.08,0],shore:[.022,.1,.02],yard:[.008,.09,.08],ware:[0,.03,.16],wdark:[0,.05,.02]}[k]:[0,0,0];['rain','low','eng'].forEach((n,i)=>this.amb[n].gain.setTargetAtTime(v[i],AC.currentTime,.25))}
+  const k=on?this.def.look(this):null,v=on?{out:[.05,.1,.25],car:[.012,.05,.7],lounge:[.01,.03,.35],dark:[.012,.04,.2],bridge:[.018,.05,.25],garden:[.004,.09,0],hall:[0,.025,.05],atrium:[0,.045,.05],blackout:[.004,.08,0],shore:[.022,.1,.02],yard:[.008,.09,.08],ware:[0,.03,.16],wdark:[0,.05,.02],train:[0,.016,.05],qdark:[0,.022,.03]}[k]:[0,0,0];['rain','low','eng'].forEach((n,i)=>this.amb[n].gain.setTargetAtTime(v[i],AC.currentTime,.25))}
 };
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 $('bgo').addEventListener('click',()=>MS.start(0,MS.pick));$('bcont').addEventListener('click',()=>MS.start(S[MS.pick.key].cp,MS.pick));$('bback').addEventListener('click',()=>{$('brief').style.display='none';$('menu').style.display='grid'});

@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: two story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: three story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -8,19 +8,23 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
 - **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
+- **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
-- Stealth: guards notice by sight and sound, shout to each other and react to bodies. Both guns take a silencer
+- Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
+- In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
+- Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
 - Four kinds of enemy: raiders, fast runners, armoured heavies with shotguns, and marksmen whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
+- Bolt-action sniper rifle with a scope: hold your breath or crouch to steady it
 - Movement, crouch and jump affect accuracy; the crosshair shows the real spread
 - Hand-animated reloads: every reload drops the mag, which stays on the floor; empty reloads take longer and end with a bolt or slide release
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Timed movement course through the door behind the booth: peek walls, a hurdle, a crouch-jump wall, a crouch tunnel, a long-jump pit, stair hops and 14 pop-up and moving targets. Missed targets add 3 s and falls add 2 s
 - Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold JUMP)
-- Combat test (from the menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank, with health, armour and medkits
+- Combat test (from the menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank
 - Everything is modelled and drawn in code: cel-shaded weapons, silhouette targets, per-surface bullet marks, dust, sparks, muzzle flash and ejected brass
 - Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
 
@@ -32,13 +36,13 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | Mouse | Drag on the right | Look |
 | Left click | FIRE | Shoot |
 | Right mouse | AIM | Aim down sights |
-| Shift | — | Walk |
+| Shift | — | Walk quietly; steady the scope |
 | C / Ctrl | DUCK | Crouch |
 | Space | JUMP (hold to crouch-jump) | Jump |
 | R | R | Reload |
-| 1 · 2 · Q · Wheel | SWAP | Switch weapon |
-| F | SIL | Fit or remove the silencer |
-| G | FLASH | Throw a flashbang (Glasshouse and combat test) |
+| 1 · 2 · 3 · Q · Wheel | SWAP | Rifle, pistol, sniper rifle; Q for the last weapon |
+| F | SIL | Fit or remove the silencer (rifle and pistol) |
+| G | FLASH | Throw a flashbang (when you have one) |
 | E | START / RESET / USE / RETRY | Start or restart a round or the course; in a mission, hold to use things, or retry |
 | Esc | II | Pause |
 

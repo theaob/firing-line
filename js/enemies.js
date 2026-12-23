@@ -32,7 +32,7 @@ function mkFoe(x,z,yaw,zone=arenaZone,kind='raider',FPx){const Kd=FOE[kind];FPx=
   root.rotation.order='YXZ';e.body=new THREE.Group();root.add(e.body);e.hips=new THREE.Group();e.body.add(e.hips);e.up=part('torso',e.hips);e.head=part('head',e.up);e.head.position.y=.51;e.arms=part('arms',e.up);e.arms.position.y=.46;
   e.legs=[-1,1].map(sd=>{const th=part('thigh',e.hips);th.position.x=sd*.095;const sh=part('shin',th);sh.position.y=-LEG;hb('leg','leg',th,-.24);hb('leg','leg',sh,-.24);return{th,sh,sd}});
   hb('torso','body',e.up,.22);hb('head','head',e.head,.1);
-  e.shadow=shadowBlob(0,.012,0,.6,.6);root.add(e.shadow);e.bang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangT,depthTest:false}));e.bang.scale.set(.42,.42,1);e.bang.position.y=2.15;e.bang.visible=false;root.add(e.bang);
+  e.shadow=shadowBlob(0,.012,0,.6,.6);root.add(e.shadow);e.bang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangT,depthTest:false}));e.bangM=e.bang.material;e.bang.scale.set(.42,.42,1);e.bang.position.y=2.15;e.bang.visible=false;root.add(e.bang);
   Object.assign(e,{z:zone,pos:new V3(x,zone.y,z),yaw,ty:yaw,hp:Kd.hp,state:'patrol',t:0,c:0,ct:0,ph:0,spd:0,pit:0,ready:0,path:null,pi:0,cv:null,burst:0,shotT:0,aimT:0,mag:4,peeks:0,flinch:0,sus:0,see:false,seeT:Math.random()*.1,lost:0,dead:0,fall:1,stepT:0});
   poseFoe(e,0);if(FPx===Kd.P)foes.push(e);return e}
 function poseFoe(e,dt){const H=.9-.42*e.c,mv=Math.min(1,e.spd/3.2),lean=.1+.16*mv+.28*e.c;
@@ -76,17 +76,17 @@ function pickCover(e,closer){let best=null,bs=1e9;for(const cv of e.z.covers){if
   if(losClear(P.pos.x,P.pos.y+1.6,P.pos.z,cv.p.x,cv.p.y+(cv.low?.85:1.4),cv.p.z)||!peekSpot(cv))continue;const s=Math.abs(d-(closer?7:11))*.7+Math.hypot(cv.p.x-e.pos.x,cv.p.z-e.pos.z)*.45+Math.random()*4;if(s<bs){bs=s;best=cv}}return best}
 /* -- sound placed in the room -- */
 function at(pos,fn,ref=7){if(!AC)return;const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z,d=Math.hypot(dx,dz)||1,side=(dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw))/d,g=AC.createGain();g.gain.value=Math.min(1,ref/(ref+d));let o=g;if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=side*.75;g.connect(o)}o.connect(master);sfxOut=g;try{fn()}finally{sfxOut=null}}
-Object.assign(sfx,{foeShot(p=1){const t=AC.currentTime;nz(t,.22,'lowpass',2700*p,.8,.75,.13/Math.sqrt(p));osc(t,'triangle',190*p,50,.55,.1/p);nz(t,.5,'bandpass',520,.8,.18,.45)},whizz(){if(!AC)return;const t=AC.currentTime;nz(t,.12,'bandpass',3200+Math.random()*1200,5,.35,.09)},hurt(){if(!AC)return;const t=AC.currentTime;nz(t,.14,'lowpass',700,1,.6,.11);osc(t,'sine',150,60,.4,.14)},alert(){const t=AC.currentTime;osc(t,'square',520,780,.12,.09);osc(t+.1,'square',780,700,.1,.12)},heal(){if(!AC)return;const t=AC.currentTime;osc(t,'sine',520,780,.18,.16);osc(t+.1,'sine',780,1040,.16,.22)},body(){const t=AC.currentTime;nz(t,.2,'lowpass',260,1,.8,.16);nz(t+.06,.1,'bandpass',900,1,.2,.08)}});
+Object.assign(sfx,{foeShot(p=1){const t=AC.currentTime;nz(t,.22,'lowpass',2700*p,.8,.75,.13/Math.sqrt(p));osc(t,'triangle',190*p,50,.55,.1/p);nz(t,.5,'bandpass',520,.8,.18,.45)},whizz(){if(!AC)return;const t=AC.currentTime;nz(t,.12,'bandpass',3200+Math.random()*1200,5,.35,.09)},hurt(){if(!AC)return;const t=AC.currentTime;nz(t,.14,'lowpass',700,1,.6,.11);osc(t,'sine',150,60,.4,.14)},alert(){const t=AC.currentTime;osc(t,'square',520,780,.12,.09);osc(t+.1,'square',780,700,.1,.12)},heart(){if(!AC)return;const t=AC.currentTime;osc(t,'sine',62,40,.9,.13);osc(t+.17,'sine',54,34,.6,.15)},breath(){if(!AC)return;const t=AC.currentTime;nz(t,.7,'bandpass',900,1.1,.16,.6)},body(){const t=AC.currentTime;nz(t,.2,'lowpass',260,1,.8,.16);nz(t+.06,.1,'bandpass',900,1,.2,.08)}});
 /* -- behaviour -- */
 const setState=(e,s,t=0)=>{e.state=s;e.t=t};
 const claim=(e,cv)=>{if(e.cv)e.cv.by=null;e.cv=cv;if(cv)cv.by=e};
 function goTo(e,p){e.path=navPath(e.pos,p);e.pi=0;return e.path}
-function wake(e,delay=0){if(e.state!=='patrol')return;setState(e,'react',.32+delay);e.bang.visible=delay<.05;if(delay<.05)at(e.pos,()=>sfx.alert())}
+function wake(e,delay=0){if(e.state!=='patrol')return;setState(e,'react',.32+delay);e.inv=null;e.bang.material=e.bangM;e.bang.visible=delay<.05;if(delay<.05)at(e.pos,()=>sfx.alert())}
 function alertAll(src){if(A.mode==='mission')MS.f.loud=1;wake(src);let k=0;for(const o of foes)if(o!==src&&o.state==='patrol'&&!o.off)wake(o,.35+.25*k++)}
 // wounded without a bang: the others only hear about it if he lives long enough to shout
 function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
-function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<3.2){e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
+function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
 function noise(r){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
 function relocate(e,closer){const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
@@ -103,10 +103,10 @@ function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const 
   if(!h){const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),aim=tgt.add(off);h=foeRay(m,aim,60);end=h?h.point:m.clone().addScaledVector(aim.sub(m).normalize(),40)}tracer(m,end);
   if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);addDecal(h.point,n,.12,h.object.userData.kind);impact(h.object.userData.kind,h.point,n)}if(seeC||seeH)sfx.whizz();
   for(let i=1;i<(kd.pellets||0);i++){const q=end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)),g=foeRay(m,q,60);tracer(m,g?g.point:q)}}
-function hurtPlayer(d,from){if(A.state!=='fight')return;if(A.mode==='mission')MS.dmg+=d;const ab=Math.min(A.ar,d*.5);A.ar-=ab;A.hp=Math.max(0,A.hp-(d-ab));A.hurtA=Math.min(1,A.hurtA+.45);A.flinch=.012;sfx.hurt();
-  const a=Math.atan2(from.x-P.pos.x,-(from.z-P.pos.z))+P.yaw,el=$('dmg').children[A.di=((A.di||0)+1)%4];el.style.transform=`rotate(${a}rad)`;el.style.transition='none';el.style.opacity=1;void el.offsetWidth;el.style.transition='opacity 1.1s ease-in';el.style.opacity=0;hudVit();if(A.hp<=0)arenaOver(false)}
+function hurtPlayer(d,from){if(A.state!=='fight')return;if(A.mode==='mission')MS.dmg+=d;const was=A.hp;A.hp=Math.max(0,A.hp-d);A.calm=0;if(was>=35&&A.hp<35&&A.hp>0&&!A.told){A.told=1;pop('Get to cover',true)}A.hurtA=Math.min(1,A.hurtA+.5);A.flinch=.012;sfx.hurt();
+  const a=Math.atan2(from.x-P.pos.x,-(from.z-P.pos.z))+P.yaw,el=$('dmg').children[A.di=((A.di||0)+1)%4];el.style.transform=`rotate(${a}rad)`;el.style.transition='none';el.style.opacity=1;void el.offsetWidth;el.style.transition='opacity 1.1s ease-in';el.style.opacity=0;if(A.hp<=0)arenaOver(false)}
 function hurtFoe(e,zone,dir,dist){if(e.state==='dead')return;// silenced rounds are weaker, except on someone who has not raised the alarm; a head shot on him always drops him
-  const unaware=e.state==='patrol'||e.shout>0,pistol=cur===WEP.pistol,d=zone==='head'?(unaware?999:120):(zone==='leg'?(pistol?20:25):(pistol?28:36))*(cur.sil&&!unaware?.85:1);A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
+  const unaware=e.state==='patrol'||e.shout>0,d=zone==='head'?(unaware?999:cur.dmg[0]):(zone==='leg'?cur.dmg[2]:cur.dmg[1])*(cur.sil&&!unaware?.85:1);A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
   if(e.hp<=0){A.kills++;claim(e,null);setState(e,'dead');laser(e,false);e.dead=0;e.bang.visible=false;const f=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z;e.fall=f<0?1:-1;e.side=rnd(-.35,.35);pop(zone==='head'?'Headshot':'Down',zone==='head');hudFoes();if(A.mode==='mission')MS.foeDown(e);return}
   if(e.state==='patrol'){cur.sil?hurtQuietly(e):alertAll(e)}else if((e.state==='peek'||e.state==='duel')&&Math.random()<.45&&e.cv)setState(e,'back')}
 function walk(e,dt,v){v*=e.K.v;const w=e.path&&e.path[e.pi];if(!w){e.want=0;return true}const dx=w.x-e.pos.x,dz=w.z-e.pos.z,d=Math.hypot(dx,dz);if(d<.12+v*dt){e.pi++;if(e.pi>=e.path.length){e.path=null;return true}return false}e.want=v;e.ty=Math.atan2(-dx,-dz);const s=Math.min(d,e.spd*dt);e.pos.x+=dx/d*s;e.pos.z+=dz/d*s;return false}
@@ -120,8 +120,8 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
     if(e.state==='patrol'&&!e.off){let b=false;for(const o of foes)if(o.state==='dead'&&o.dead>=1&&o.z===e.z){const dx=o.pos.x-e.pos.x,dz=o.pos.z-e.pos.z,q=Math.hypot(dx,dz);if(q<13&&Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<.85&&losClear(e.pos.x,y,e.pos.z,o.pos.x,o.pos.y+.35,o.pos.z)){b=true;break}}e.found=b?(e.found||0)+.1:0;if(e.found>.6)alertAll(e)}}
   e.t-=dt;e.want=0;e.ct=0;e.ready0=1;const d=e.pos.distanceTo(P.pos),over=A.state!=='fight';
   switch(e.state){
-  case'patrol':{if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path)walk(e,dt,1.35);if(e.off)break;
-    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1):d<9?3:1.5):loud?dt*2:-dt*.5));if(e.sus>1&&!over)alertAll(e);break}
+  case'patrol':{if(e.inv)investigate(e,dt);else if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path&&!e.inv)walk(e,dt,1.35);if(e.off)break;
+    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
   case'react':facePlayer(e);if(e.t<=0){e.bang.visible=false;relocate(e)}break;
   case'move':if(walk(e,dt,3.6)){setState(e,'cover',rnd(.35,.9))}else if(e.see&&d<5.5&&!over){e.path=null;setState(e,'duel');e.aimT=.35;e.burst=0;e.vol=2;e.lost=0}else if(e.t<0)relocate(e);break;
   case'cover':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(over)break;
@@ -135,6 +135,8 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
     if(e.mag<=0){relocate(e,true);break}if(e.t<=0||!e.path){e.t=1;goTo(e,P.pos)}if(e.path&&walk(e,dt,2.9)&&!e.see)facePlayer(e);break;
   // blinded by a flashbang: gun down, stumbling, no idea where you are
   case'blind':e.ty+=Math.sin(clock*2.3+e.sway)*dt*2.4;e.ct=.35;if(e.t<=0){if(over){setState(e,'cover',1);break}relocate(e);if(A.mode==='mission')MS.f.loud=1}break;
+  // running for the alarm panel
+  case'ring':ringing(e,dt);break;
   // coming down a rope
   case'rope':facePlayer(e);e.pos.y-=dt*4.6;if(e.pos.y<=e.z.y){e.pos.y=e.z.y;at(e.pos,()=>sfx.body());setState(e,'react',rnd(.1,.35))}break;
   case'reload':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(e.t<=0){e.mag=4;at(e.pos,()=>sfx.magIn());setState(e,'cover',.4)}break}

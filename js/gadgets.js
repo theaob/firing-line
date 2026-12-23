@@ -6,16 +6,17 @@ const NC={body:sm(0x47507c),band:sm(0xff7a2a),cap:sm(0xb9c1d6),dark:sm(0x232438)
 function nadeModel(g,k=1){const c=(r,h,y,m)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r*k,r*k,h*k,14),m);q.position.y=y*k;g.add(q)};c(.021,.078,0,NC.body);c(.0222,.014,.02,NC.band);c(.0222,.008,-.024,NC.band);c(.017,.014,.046,NC.cap);c(.009,.022,.062,NC.dark);bm(.008*k,.05*k,.012*k,NC.cap,.018*k,.04*k,0,g,0,0,-.25);return g}
 const nadeLive=[];for(let i=0;i<4;i++){const g=nadeModel(new THREE.Group(),1.5);ink(g,.004);toonify(g);casts(g);g.visible=false;scene.add(g);nadeLive.push({g,v:new V3(),t:0,on:false,hit:0})}
 // in the hand: one per gun, because each has its own left arm
-for(const w of Object.values(WEP)){const g=nadeModel(new THREE.Group());ink(g,.0011);toonify(g,false);g.visible=false;w===WEP.rifle?g.position.set(-.016,.05,-.3):g.position.set(-.024,-.03,.095);w.left.add(g);w.nadeM=g}
+for(const w of Object.values(WEP)){const g=nadeModel(new THREE.Group());ink(g,.0011);toonify(g,false);g.visible=false;w!==WEP.pistol?g.position.set(-.016,.05,-.3):g.position.set(-.024,-.03,.095);w.left.add(g);w.nadeM=g}
 const FLK={ev:{bolt:9},mag:[[0,[0,1]]]};
 WEP.rifle.TH={...FLK,gun:[[0,Z6],[.22,[.12,-.22,.16,.03,-.03,.02]],[.66,[.12,-.22,.16,.03,-.03,.02]],[1,Z6]],left:[[0,L0],[.16,[-.1,-.34,.12,.2]],[.2,[-.1,-.34,.12,.2]],[.42,[-.13,.03,.1,.45]],[.5,[-.13,.06,.14,.6]],[.6,[-.08,.12,-.16,-.1]],[.74,[-.1,-.3,-.04,0]],[1,L0]]};
+WEP.sniper.TH=WEP.rifle.TH;
 WEP.pistol.TH={...FLK,gun:[[0,Z6],[.22,[.1,-.2,.12,.03,-.02,.02]],[.66,[.1,-.2,.12,.03,-.02,.02]],[1,Z6]],left:WEP.rifle.TH.left.map(([t,q],i,a)=>i&&i<a.length-1?[t,[q[0]+.005,q[1]+.09+.36*Math.sin(q[3]),q[2]-.38*Math.cos(q[3]),q[3]]]:[t,q])};
 Object.assign(sfx,{pinS(){if(!AC)return;const t=AC.currentTime;nz(t,.05,'highpass',4200,1,.25,.04);osc(t+.02,'sine',2900,2400,.08,.09)},
  clink(k=1){if(!AC)return;const t=AC.currentTime;osc(t,'triangle',1900,1300,.2*k,.07);nz(t,.05,'bandpass',3000,3,.2*k,.05)},
  bang(){if(!AC)return;const t=AC.currentTime;nz(t,.3,'lowpass',7000,.6,1.1,.22);osc(t,'sine',190,40,.9,.16);nz(t,.9,'bandpass',900,.7,.3,.8)},
  ring(k){if(!AC)return;const t=AC.currentTime;osc(t,'sine',3150,3080,.1*k,2.2*k+.4)},
  shatter(){if(!AC)return;const t=AC.currentTime;nz(t,.4,'highpass',3600,.8,.6,.3);for(let i=0;i<5;i++)osc(t+i*.045+Math.random()*.04,'sine',2200+Math.random()*2600,1800,.08,.16)}});
-const canNade=()=>nades>0&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)&&A.on&&A.state==='fight';
+const canNade=()=>nades>0&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)&&!(cur.cyc>0)&&A.on&&A.state==='fight';
 function throwNade(){if(!canNade())return;throwT=THROW_T;thrown=false;if(S.adsToggle)adsWant=false;sfx.pinS()}
 function stepThrow(dt){if(!(throwT>0))return;throwT-=dt;const q=1-throwT/THROW_T;if(q>=.57&&!thrown){thrown=true;nades--;hudNade();launch()}if(throwT<=0)throwT=0}
 function launch(){const n=nadeLive.find(q=>!q.on)||nadeLive[0],d=new V3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));n.g.position.copy(cam.position).addScaledVector(d,.35);n.g.position.y-=.06;if(inSolid(n.g.position))n.g.position.copy(cam.position);

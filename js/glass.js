@@ -138,7 +138,7 @@ for(const s of[-1,1]){pot(s*2,GY,-21.3,.4,.6);fern(s*2,GY+.6,-21.3,1.1,8);solid(
 // landing furniture: cover for the fight under the broken roof
 const LAN=[[-7.2,-16.2,-4.4,-15.4],[4.4,-16.2,7.2,-15.4]];for(const q of LAN)planter(...q,GY);const GAL=[[-7.9,-1.4,-7,.6],[7,8,7.9,10],[-1.6,16.4,1.6,17.2]];planter(...GAL[2],GY);b(-7.95,GY,-1.4,-7.2,GY+1.05,.6,WOOD,{kind:'wood'});d(-7.96,GY+1.05,-1.45,-7.15,GY+1.12,.65,TRIM);b(7.2,GY,8,7.95,GY+1.05,10,WOOD,{kind:'wood'});d(7.15,GY+1.05,7.95,7.96,GY+1.12,10.05,TRIM);
 /* ---- pickups ---- */
-for(const[t,x,y,z,s]of[['ammo',-8.4,0,36.8,0],['med',8.6,0,37.6,0],['flash',13.6,0,15.2,1],['ammo',9.4,0,19,1],['med',14.8,0,-4.6,1],['ammo',9.6,0,-4.8,2],['med',-7,0,12.8,2],['ammo',7.1,0,8.6,2],['flash',6.9,GY,-20.8,3],['ammo',-6.9,GY,-20.8,3],['med',-7,GY,12,3],['med',5.6,GY,-23.2,4],['flash',-5.6,GY,-31,4],['ammo',5.4,GY,-31,4],['med',-3.2,GY,-21.2,5],['ammo',3.2,GY,-21.2,5],['ammo',2.2,0,18.8,6],['med',-2.2,0,18.8,6]])pickup(B,t,x,y,z,s);
+for(const[t,x,y,z,s]of[['ammo',-8.4,0,36.8,0],['flash',13.6,0,15.2,1],['ammo',9.4,0,19,1],['ammo',9.6,0,-4.8,2],['ammo',7.1,0,8.6,2],['flash',6.9,GY,-20.8,3],['ammo',-6.9,GY,-20.8,3],['flash',-5.6,GY,-31,4],['ammo',5.4,GY,-31,4],['ammo',3.2,GY,-21.2,5],['ammo',2.2,0,18.8,6],])pickup(B,t,x,y,z,s);
 L.covers={HED,COL,PLA,LIB,LSH,SAL,STU,LAN,GAL};L.beamM=beams(L.beams);L.root.add(L.beamM);L.glass=makeGlass(L,panes);
 // lamps and chandeliers never move on their own, so they share draw calls
 {const list=L.live.children.filter(o=>o.isMesh);for(const o of list)o.updateMatrixWorld(true);const g=new THREE.Group();L.live.add(g);for(const o of list)g.add(o);mergeInto(g,list)}

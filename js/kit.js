@@ -83,8 +83,7 @@ function seatRow(B,x,y,z,n,c=0x2f7d85){const w=n*.62;B.model(x,y,z,0,g=>{for(let
 /* ---------- pickups ---------- */
 function pickup(B,type,x,y,z,stage){const k=new THREE.Group();k.position.set(B.X(x),y,z);k.add(shadowBlob(0,.012,0,.8,.7));
   const a=(w,h,d,m,y1,x1=0,z1=0)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(m));q.position.set(x1,y1,z1);k.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat))};
-  if(type==='med'){a(.46,.26,.32,0xf4ead6,.33);a(.2,.012,.06,0x35b56a,.466);a(.06,.012,.2,0x35b56a,.467);a(.47,.03,.33,0x35b56a,.33)}
-  else if(type==='flash'){a(.44,.2,.3,0x3a4170,.3);a(.46,.04,.32,0xff7a2a,.4);for(const s of[-1,1]){const g=nadeModel(new THREE.Group(),2.2);g.position.set(s*.1,.5,0);k.add(g)}}
+  if(type==='flash'){a(.44,.2,.3,0x3a4170,.3);a(.46,.04,.32,0xff7a2a,.4);for(const s of[-1,1]){const g=nadeModel(new THREE.Group(),2.2);g.position.set(s*.1,.5,0);k.add(g)}}
   else{a(.5,.26,.3,0x5f8f5a,.33);a(.53,.05,.33,0x47704a,.47);a(.51,.07,.31,0xff7a2a,.33);for(const s of[-1,0,1])a(.05,.05,.16,0xd9a441,.52,s*.12)}
   toonify(k);casts(k);B.L.live.add(k);const it={type,g:k,pos:k.position,stage};B.L.items.push(it);return it}
 

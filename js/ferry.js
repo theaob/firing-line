@@ -132,7 +132,7 @@ d(-8,1,-84,8,4,-61.6,0x47538c);model(0,4,-84,0,g=>ext([[0,-3],[0,0],[7,0],[4.5,-
 // funnel and mast above the lounge, for the view from the stern
 model(-1.5,9.75,-8,0,g=>{ext([[-2,0],[2,0],[1.4,4.6],[-1.9,4.2]],2.6,mt(OR),g,.3);ext([[-1.95,3.4],[1.6,3.7],[1.4,4.7],[-1.9,4.3]],2.7,mt(DK2),g,.3)});
 /* ---- pickups: type, place, first stage in which they exist ---- */
-for(const[t,x,y,z,s]of[['ammo',7.8,0,55.5,0],['med',-8,0,48.6,0],['ammo',-6.2,0,42.6,1],['med',4.1,0,34.6,1],['ammo',8.2,0,13,1],['med',-6.6,6,1.6,3],['ammo',3,6,1.2,3],['med',-8.2,6,-15.4,3],['ammo',4.6,6,-20.4,3],['ammo',7.1,6,-13.6,5],['med',8.7,6,-37.9,5],['ammo',5.4,7.8,-47,5],['med',-7.4,7.8,-50.3,6],['ammo',7.2,7.8,-50.3,6]])pickup(B,t,x,y,z,s);
+for(const[t,x,y,z,s]of[['ammo',7.8,0,55.5,0],['ammo',-6.2,0,42.6,1],['ammo',8.2,0,13,1],['ammo',3,6,1.2,3],['ammo',4.6,6,-20.4,3],['ammo',7.1,6,-13.6,5],['ammo',5.4,7.8,-47,5],['ammo',7.2,7.8,-50.3,6]])pickup(B,t,x,y,z,s);
 L.covers={LCV,LPI,OCV,BCV};L.beamM=beams(L.beams);L.root.add(L.beamM);
 })}
 // enemy zones; doors are left out of the nav grids because enemies only spawn behind one when it opens

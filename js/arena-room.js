@@ -1,8 +1,8 @@
 // Firing Line: geometry of the combat test room.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 /* ---------- combat test room: grey box with cover, a hidden spawn corridor to the north ---------- */
-const A={on:false,mode:'arena',state:'idle',wave:0,hp:100,ar:50,shots:0,hits:0,heads:0,kills:0,t:0,next:0,flinch:0,hurtA:0,seen:null},AX=62,ANZ=-22,AZ=14,foes=[];
-const LOWC=[[-8,6,-5.4,7.2],[3.5,5.5,6.1,6.7],[-1.3,1,1.3,2.2],[-10.6,-2,-9.4,1],[9.2,-2,10.4,1],[-5.5,-5,-2.9,-3.8],[3.2,-6,5.8,-4.8],[-9.6,-11.2,-7,-10],[7,-12,9.6,-10.8],[-1.3,-11.8,1.3,-10.6]],PILL=[[-6.6,.6,-5.5,1.7],[5.6,-.2,6.7,.9],[-.55,-7.1,.55,-6]],LOWH=1.2,medkits=[];
+const A={on:false,mode:'arena',state:'idle',wave:0,hp:100,calm:9,shots:0,hits:0,heads:0,kills:0,t:0,next:0,flinch:0,hurtA:0,seen:null},AX=62,ANZ=-22,AZ=14,foes=[];
+const LOWC=[[-8,6,-5.4,7.2],[3.5,5.5,6.1,6.7],[-1.3,1,1.3,2.2],[-10.6,-2,-9.4,1],[9.2,-2,10.4,1],[-5.5,-5,-2.9,-3.8],[3.2,-6,5.8,-4.8],[-9.6,-11.2,-7,-10],[7,-12,9.6,-10.8],[-1.3,-11.8,1.3,-10.6]],PILL=[[-6.6,.6,-5.5,1.7],[5.6,-.2,6.7,.9],[-.55,-7.1,.55,-6]],LOWH=1.2;
 {const g=c=>new THREE.MeshStandardMaterial({color:c}),wall=tmat(T.concrete,6,2),floorM=tmat(T.concrete,10,14),padM=g(0x7f89ab),lip=g(0xff7a2a),trim=g(0x47507c),dark=g(0x2b3054),pillM=g(0x8f98ba);
 const b=(x1,y1,z1,x2,y2,z2,m,o)=>box(AX+x1,y1,z1,AX+x2,y2,z2,m,o),v={collide:false};
 b(-14,-.2,ANZ,14,0,AZ,floorM);b(-14,HC,ANZ,14,HC+.3,AZ,g(0x5d6a9c));
@@ -15,7 +15,5 @@ b(-14,0,-18,-13.97,1.05,AZ,trim,v);b(13.97,0,-18,14,1.05,AZ,trim,v);b(-14,0,AZ-.
 for(const z of[-14,-6,2,10])for(const x of[-7,7]){b(x-1.6,HC-.1,z-.3,x+1.6,HC-.01,z+.3,trim,v);b(x-1.45,HC-.12,z-.18,x+1.45,HC-.09,z+.18,strip,v);LAMPS.push([AX+x,z,0,5.4,0xfff0d8,1.15])}
 for(const x of[-9,0,9])LAMPS.push([AX+x,-20,0,3.4,0xffb070,.7]);
 sign('COMBAT TEST',AX,3.4,AZ-.05,Math.PI,2.6,.5,'#1a0d04','#ff6a1a');
-for(const[x,z]of[[-12.6,-7],[12.6,5]]){const k=new THREE.Group();k.position.set(AX+x,0,z);k.add(shadowBlob(0,.01,0,.8,.7));const a=(w,h,d,m,y)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.y=y;k.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),new THREE.LineBasicMaterial({color:0x1d1a30})));return q};
-  a(.46,.26,.32,g(0xf4ead6),.33);const gr=g(0x35b56a);a(.2,.012,.06,gr,.466);a(.06,.012,.2,gr,.467);a(.47,.03,.33,gr,.33);k.visible=false;scene.add(k);medkits.push(k)}
 }
 

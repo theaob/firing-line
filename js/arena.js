@@ -9,7 +9,7 @@ function clearFoes(){for(const e of foes){scene.remove(e.root);if(e.beam){scene.
 function arenaStart(){clearFoes();Object.assign(A,{state:'fight',wave:1,hp:100,ar:50,shots:0,hits:0,heads:0,kills:0,t:0,next:0,queue:0,spawnT:0,hurtA:0});
   P.pos.set(AX,0,12.4);P.vel.set(0,0,0);P.yaw=0;P.pitch=0;P.h=1.8;for(const w of Object.values(WEP)){w.ammo=w.mag;w.reserve=w.res;w.rl=0;w.recoil=0}for(const k of medkits)k.visible=true;clearNades();nades=NADE_MAX;hudNade();
   // wave one starts unaware, walking a beat
-  for(const[a,b]of[[[-4,-8.5],[-11.6,-6]],[[3.6,-9],[11.6,-6.5]]]){const e=mkFoe(AX+a[0],a[1],Math.PI);e.route=[new V3(AX+b[0],0,b[1]),new V3(AX+a[0],0,a[1])];e.ri=-1;e.wait=rnd(.3,1.2)}
+  for(const[a,b]of[[[-4,-8.5],[-11.6,-6]],[[3.6,-9],[11.6,-6.5]]]){const e=mkFoe(AX+a[0],a[1],Math.PI);e.route=[new V3(AX+b[0],0,b[1]),new V3(AX+a[0],0,a[1])];e.ri=-1;e.wait=rnd(.3,1.2);e.yaw=e.ty=e.look=a[0]<0?.9:-.9}
   $('res').style.display='none';hudAmmo();hudVit();hudFoes();msg('Clear the room',1.6);touchUI()}
 function quitRange(){if(C.state==='run')courseEnd(false);if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);startBoard.visible=true}C.res=false;C.hall=null;$('res').style.display='none';msg('')}
 function arenaEnter(){quitRange();A.on=true;A.mode='arena';document.body.classList.remove('course');document.body.classList.add('arena');arenaStart()}

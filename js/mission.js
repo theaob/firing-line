@@ -41,7 +41,9 @@ const ropeG=new THREE.CylinderGeometry(.018,.018,10.6,6);
 const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],timer:null,count:null,goal:null,power:true,lines:[],line:null,useAt:null,held:0,stats:null,dmg:0,deaths:0,lx:0,ly:0,lz:0,cap:null,capHits:0,turn:0,mix:null,
  /* -- called by the script -- */
  foe(z,x,zz,o={}){const e=mkFoe(this.L.ox+x,zz,o.yaw??Math.PI,this.Z[z],o.t);e.look=o.look;if(o.route){e.route=o.route.map(([a,b])=>new V3(this.L.ox+a,e.pos.y,b));e.ri=-1;e.wait=rnd(.2,1)}if(o.awake)setState(e,'react',rnd(.05,.4)+(o.slow||0));if(o.off)e.off=true;return e},
- deckCrew(off){for(const[x,z,r,t]of this.def.crew)this.foe('deck',x,z,{t,yaw:z<20?Math.PI*.9:Math.PI,route:r,look:Math.PI,off})},
+ deckCrew(off){for(const[x,z,r,t,look]of this.def.crew)this.foe('deck',x,z,{t,yaw:look,route:r,look,off})},
+ // enemies left behind in a part of the level you have finished with
+ drop(zone){const Z=this.Z[zone];for(let i=foes.length;i--;){const e=foes[i];if(e.z!==Z)continue;claim(e,null);scene.remove(e.root);if(e.beam){scene.remove(e.beam);e.beam.material.dispose()}e.mat.dispose();foes.splice(i,1)}},
  alive:()=>foes.filter(e=>e.state!=='dead').length,
  open(id,now){const D=this.L.doors[id];if(D.open)return;D.open=true;if(now)D.k=1;this.cols()},
  say(who,text){this.lines.push([who,text])},

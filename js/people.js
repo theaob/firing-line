@@ -34,7 +34,8 @@ function updatePeople(dt){const T0=MS.crumbs,l=T0[T0.length-1];
     if(c.mode==='tied'){c.head.rotation.x=.3+Math.sin(clock*1.3+c.pos.x)*.06;continue}
     let want=0,tx=0,tz=0,low=0;
     if(c.mode==='follow'){order++;if(MS.danger){low=1}else{
-      if(c.ci==null)c.ci=Math.max(0,T0.length-1);
+      // join the path at the point nearest to them, never by cutting across to where you are now
+      if(c.ci==null){let b=0,bd=1e9;for(let i=0;i<T0.length;i++){const d=c.pos.distanceTo(T0[i])+(T0.length-i)*.002;if(d<bd){bd=d;b=i}}c.ci=b}
       const goal=T0.length-1-Math.round((1.1+order*1.0)/.35);
       if(c.ci<goal||(c.lag&&c.ci<goal+1)){const q=T0[c.ci];const dx=q.x-c.pos.x,dz=q.z-c.pos.z,d=Math.hypot(dx,dz);if(d<.25){c.ci++;c.pos.y+=(q.y-c.pos.y)*.9}else{const far=goal-c.ci;want=far>9?5.4:far>3?4.2:2.4;tx=dx/d;tz=dz/d;const s=Math.min(d,Math.max(c.spd,.8)*dt);c.pos.x+=tx*s;c.pos.z+=tz*s;c.pos.y+=(q.y-c.pos.y)*Math.min(1,s/d*1.15);c.ty=Math.atan2(-tx,-tz)}}
       else{c.ty=Math.atan2(-(P.pos.x-c.pos.x),-(P.pos.z-c.pos.z));

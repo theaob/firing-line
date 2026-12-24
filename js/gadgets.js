@@ -35,7 +35,7 @@ function goFlash(p){at(p,()=>sfx.bang(),14);const o=p.clone();o.y+=.12;emit(worl
   for(const q of foes){if(q.state==='dead'||q.off)continue;const y=q.pos.y+1.5-.5*q.c,r=q.pos.distanceTo(o);if(r>12||!losClear(q.pos.x,y,q.pos.z,o.x,o.y,o.z))continue;const away=Math.abs(angD(Math.atan2(-(o.x-q.pos.x),-(o.z-q.pos.z)),q.yaw))>1.9;
     q.bang.visible=false;laser(q,false);q.path=null;q.burst=0;q.shout=0;if(q.state==='rope')continue;setState(q,'blind',(4.6-r*.14)*(away?.6:1));q.sway=rnd(0,6)}
   noise(26)}
-function hudNade(){const e=$('nade');e.style.display=nades>0?'block':'none';e.firstChild.textContent=nades;e.lastChild.textContent=nades===1?' flashbang':' flashbangs';document.body.classList.toggle('hasnade',nades>0)}
+function hudNade(){const e=$('nade');e.style.display=nades>0?'block':'none';e.firstChild.textContent=nades;e.lastChild.textContent=nades===1?' flashbang':' flashbangs';document.body.classList.toggle('hasnade',nades>0);if($('tnn'))$('tnn').textContent=nades}
 
 /* ---------- glass: every pane of a level is one instanced mesh; a shot takes a pane out ---------- */
 const glassT=()=>ctex(128,128,(g,w,h)=>{g.fillStyle='rgba(150,200,240,.07)';g.fillRect(0,0,w,h);g.fillStyle='rgba(225,242,255,.07)';for(const[a,b]of[[20,16],[46,5],[84,9]]){g.beginPath();g.moveTo(a+34,0);g.lineTo(a+34+b,0);g.lineTo(a-34+b,h);g.lineTo(a-34,h);g.fill()}});

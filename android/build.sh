@@ -10,7 +10,7 @@ PASS=${KEYSTORE_PASS:-firingline}
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/assets/www"
 
 # 1. The game itself: copied from the repository root (already offline: local three.js and fonts)
-cp ../index.html ../three.min.js ../fonts.css "$OUT/assets/www/" && cp -r ../fonts ../js "$OUT/assets/www/"
+cp ../index.html ../three.min.js ../fonts.css "$OUT/assets/www/" && cp -r ../fonts ../js ../css "$OUT/assets/www/"
 
 # 2. Java -> dex
 javac -nowarn -source 8 -target 8 -bootclasspath "$SDK_JAR" -d "$OUT/classes" src/com/firingline/game/*.java 2>&1 | grep -v "^warning\|^Picked up\|warning$\|bootstrap" || true

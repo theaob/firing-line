@@ -99,8 +99,8 @@ function courseEnd(ok){courseLower();
   C.state='done';const n=CT.length,miss=n-C.hits,pen=C.pen+miss*3,fin=C.t+pen;C.final=fin;
   const nb=!S.bestCourse||fin<S.bestCourse;if(nb){S.bestCourse=+fin.toFixed(2);save();showSens()}
   sfx.buzz();
-  const e=$('res');e.innerHTML=`<h2>${nb?'New best: ':'Course: '}${fin.toFixed(2)} s</h2><div class="g"><div><b>${C.t.toFixed(2)}</b><span>run time (s)</span></div><div><b>${C.hits}/${n}</b><span>targets</span></div><div><b>+${pen}</b><span>penalty (s)</span></div><div><b>${S.bestCourse.toFixed(2)}</b><span>best (s)</span></div></div><p>Missed targets add 3 s each${C.falls?`, falls into the pit 2 s each (${C.falls})`:''}. Walk back over the start line or press E to run again.</p>`;
-  e.style.display='block';C.res=true;C.resT=6;touchUI()}
+  const e=$('res');e.innerHTML=`<h2>${nb?'New best: ':'Course: '}${fin.toFixed(2)} s</h2><div class="g"><div><b>${C.t.toFixed(2)}</b><span>run time (s)</span></div><div><b>${C.hits}/${n}</b><span>targets</span></div><div><b>+${pen}</b><span>penalty (s)</span></div><div><b>${S.bestCourse.toFixed(2)}</b><span>best (s)</span></div></div><p>Missed targets add 3 s each${C.falls?`, falls into the pit 2 s each (${C.falls})`:''}. ${IS_TOUCH?'':'Walk back over the start line or press E to run again.'}</p>`;resButtons();
+  e.style.display='block';C.res=true;C.resT=IS_TOUCH?1e9:6;touchUI()}
 function courseReset(){courseLower();C.state='idle';$('res').style.display='none';P.pos.set(5,0,11);P.vel.set(0,0,0);P.yaw=Math.PI;P.pitch=0;C.lastZ=11;msg('');touchUI()}
 function courseHit(t,zone,dist){t.state='fall';const head=zone==='head';C.hits++;sfx.thunk(dist);sfx.tick(head);flashHit(head);if(C.state==='run')pop(`${C.hits}/${CT.length}${head?' · headshot':''}`,head)}
 function updateCourse(dt){if(A.on)return;

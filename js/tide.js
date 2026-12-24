@@ -155,7 +155,7 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
   enter(m){m.foe('mud',-11.6,51.6,{yaw:.5,look:.5,route:[[-11.8,51.4],[-2,49.6]]});m.foe('jetty',6.6,50,{yaw:0,look:-1.2,route:[[6.4,47],[6.6,59]]});
    m.say('halden','Kestrel, Commander Halden. I asked for you by name tonight. Quiet in, quiet out, and nobody will ever know we were there.');m.say('wren','Wren here too. Tide is out for another twenty minutes. One guard on the mud, one on the jetty. The steps are to the left, past that barge.');
    m.tip(IS_TOUCH?'Shadow hides you. Push the stick gently to walk quietly':'Shadow hides you · Hold Shift to walk quietly')},
-  tick(m){if(m.lz<57&&!m.f.t){m.f.t=1;m.tip(IS_TOUCH?'Tap USE right behind a guard to take them down':'Press E right behind a guard to take them down')}return m.ly>2.2&&m.lz<43.6}},
+  tick(m){if(m.lz<57&&!m.f.t){m.f.t=1;m.tip(IS_TOUCH?'Tap the yellow button right behind a guard to take them down':'Press E right behind a guard to take them down')}return m.ly>2.2&&m.lz<43.6}},
  {name:'Container yard',obj:'Get into the warehouse',goal:[-11.5,3.8,10.4],cp:{pos:[-11.8,QY,42.6],yaw:-1.2},
   enter(m){TIDE.yardCrew(m);TIDE.yardKit(m);m.say('wren','Six in the yard, one of them up on the platform with a long rifle. There are cameras too. Stay out of the light they throw.');m.say('wren','The alarm panel is by the gate house, the fuse box is by the west door. Cut either one and this gets easier. If somebody sees you, stop them before they reach that panel.');
    for(const[x,id]of[[-11.5,'ww'],[11.5,'we']])m.extra.push({id,x:m.L.ox+x,y:QY,z:10.7,hold:.5,label:'Open the door',fn:()=>{m.open(id);sfx.doorS()}})},

@@ -91,12 +91,13 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   if(s.cp){this.cp=i;if(!retry){this.snap={nades,power:this.power};for(const[k,w]of Object.entries(WEP))this.snap[k]=w.reserve;pop('Checkpoint')}const k=this.def.key;if(!(S[k].cp>=i)||!this.fromStart){S[k]={...S[k],cp:i};save()}}
   s.enter(this,retry)},
  retry(){if(A.state==='won'){this.deaths=0;this.alarms=0;this.dmg=0;this.fromStart=true;this.diff=S.diff;this.fell=[];this.snap=null;Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.goCp(0)}else this.goCp(this.cp)},
- over(win,why){A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.tipT=Math.min(this.tipT,.01);this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,again=IS_TOUCH?'Tap RETRY':'Press E';
-  if(!win){this.deaths++;const n=this.fell[this.cp]=(this.fell[this.cp]||0)+1;mouseDown=false;adsWant=false;cur.rl=0;sfx.buzz();e.innerHTML=`<h2>${why||'You went down'}</h2><p>${again} to go again from ${this.def.stages[this.cp].name.toLowerCase()}.${n>2&&S.diff!=='easy'?` Too tough? You can change the difficulty in the pause menu.`:''}</p>`}
+ over(win,why){A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.tipT=Math.min(this.tipT,.01);this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,go=t=>IS_TOUCH?'':'Press E '+t;
+  if(!win){this.deaths++;const n=this.fell[this.cp]=(this.fell[this.cp]||0)+1;mouseDown=false;adsWant=false;cur.rl=0;sfx.buzz();e.innerHTML=`<h2>${why||'You went down'}</h2><p>${IS_TOUCH?`Checkpoint: ${this.def.stages[this.cp].name.toLowerCase()}.`:`Press E to go again from ${this.def.stages[this.cp].name.toLowerCase()}.`}${n>2&&S.diff!=='easy'?` Too tough? You can change the difficulty${IS_TOUCH?'':' in the pause menu'}.`:''}</p>`}
   else{const full=this.fromStart,medal=full&&!this.deaths&&(this.def.sneak||this.def.faults?!this.alarms:acc>=50)&&A.t<this.def.goldT?'gold':this.deaths<=2&&full&&!(this.def.faults&&this.alarms>2)?'silver':'bronze',rank={gold:3,silver:2,bronze:1},k=this.def.key,d=this.diff,o=this.best(k,d);
    S[k]={...S[k],cp:0};if(!o.medal||rank[medal]>rank[o.medal]||(medal===o.medal&&A.t<o.time)){const r={medal,time:+A.t.toFixed(1)};d==='normal'?Object.assign(S[k],r):S[k][d]=r}save();
    const col={gold:'#ffc23c',silver:'#cfd6ea',bronze:'#d08a56'}[medal];
-   e.innerHTML=`<h2><svg width="34" height="40" viewBox="0 0 34 40" style="vertical-align:-10px;margin-right:10px"><path d="M8 0h7l5 14h-7zM19 0h7l-5 14h-7z" fill="#ff7a2a"/><circle cx="17" cy="26" r="13" fill="${col}"/><circle cx="17" cy="26" r="8.5" fill="none" stroke="#1d1a30" stroke-opacity=".45" stroke-width="2"/></svg>${this.def.title} complete: ${medal} · ${DIFF[d].name}</h2><div class="g"><div><b>${fmtT(A.t)}</b><span>time</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${this.def.sneak||this.def.faults?this.alarms:A.heads}</b><span>${this.def.sneak?'alarms':this.def.faults||'headshots'}</span></div><div><b>${this.deaths}</b><span>deaths</span></div></div><p>${full?this.def.par:'Start from the beginning to earn silver or gold.'} ${again} to play again.</p>`}
+   e.innerHTML=`<h2><svg width="34" height="40" viewBox="0 0 34 40" style="vertical-align:-10px;margin-right:10px"><path d="M8 0h7l5 14h-7zM19 0h7l-5 14h-7z" fill="#ff7a2a"/><circle cx="17" cy="26" r="13" fill="${col}"/><circle cx="17" cy="26" r="8.5" fill="none" stroke="#1d1a30" stroke-opacity=".45" stroke-width="2"/></svg>${this.def.title} complete: ${medal} · ${DIFF[d].name}</h2><div class="g"><div><b>${fmtT(A.t)}</b><span>time</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${this.def.sneak||this.def.faults?this.alarms:A.heads}</b><span>${this.def.sneak?'alarms':this.def.faults||'headshots'}</span></div><div><b>${this.deaths}</b><span>deaths</span></div></div><p>${full?this.def.par:'Start from the beginning to earn silver or gold.'} ${go('to play again.')}</p>`}
+  resButtons();
   e.style.display='block';touchUI()},
  update(dt){const L=this.L;this.lx=P.pos.x-L.ox;this.ly=P.pos.y;this.lz=P.pos.z;
   this.ropes=this.ropes.filter(q=>(q.t-=dt)>0||(scene.remove(q.r),false));
@@ -105,7 +106,8 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   // radio, one line at a time
   if(this.line){this.lineT-=dt;if(this.lineT<=0){this.line=null;$('radio').style.display='none'}}
   if(!this.line&&this.lines.length){const[w,t]=this.line=this.lines.shift();this.lineT=Math.max(2.8,1.2+t.length*.052);$('rface').src=FACES[w]||(FACES[w]=drawFace(w));$('rname').textContent=NAMES[w];$('rtext').textContent=t;$('radio').style.display='flex';sfx.radio()}
-  if(this.tipT>0){this.tipT-=dt;if(!this.useNow){$('use').style.display='block';$('uset').textContent=this.tipS}}
+  if(this.tipT>0){this.tipT-=dt;if(!IS_TOUCH&&!this.useNow){$('use').style.display='block';$('uset').textContent=this.tipS}}
+  if(IS_TOUCH)touchTip(this.tipT>0?this.tipS:'');
   if(A.state==='fight'){
    if(this.def.fall){this.def.fall(this);if(A.state!=='fight')return}
    for(const it of L.items)if(it.g.visible&&Math.abs(it.pos.y-P.pos.y)<1.2&&Math.hypot(it.pos.x-P.pos.x,it.pos.z-P.pos.z)<1){
@@ -120,8 +122,8 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   const reach=q=>{const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz);return d<2.1&&Math.abs(P.pos.y-q.y)<1.2&&(d<.9||(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>.35)};
   let u=this.useAt,near=A.state==='fight'&&!!u&&reach(u);if(A.state==='fight'){const q=(near?takedowns():[...takedowns(),...this.extra,...(this.people.length?peopleUses():[])]).filter(reach).sort((a,b)=>(b.first||0)-(a.first||0)||Math.hypot(a.x-P.pos.x,a.z-P.pos.z)-Math.hypot(b.x-P.pos.x,b.z-P.pos.z))[0];if(q){u=q;near=true}}
   if(near&&u.id!==this.useId){this.useId=u.id;this.held=0}
-  this.useNow=near;document.body.classList.toggle('canuse',near);
-  if(near){$('use').style.display='block';$('uset').innerHTML=IS_TOUCH?u.label:`<kbd>E</kbd> ${u.hold?'Hold: ':''}${u.label}`;if(K.KeyE){this.held+=dt;if(this.held>=u.hold){if(u===this.useAt)this.useAt=null;this.extra=this.extra.filter(q=>q!==u);this.held=0;K.KeyE=false;u.fn()}}else this.held=0;$('useb').style.width=(u.hold?Math.min(1,this.held/u.hold)*100:0)+'%'}
+  if(IS_TOUCH&&near!==this.useNow){if(near)buzz(12);else touchUse(null)}this.useNow=near;document.body.classList.toggle('canuse',near);
+  if(near){$('use').style.display='block';$('uset').innerHTML=`<kbd>E</kbd> ${u.hold?'Hold: ':''}${u.label}`;if(K.KeyE){this.held+=dt;if(this.held>=u.hold){if(u===this.useAt)this.useAt=null;this.extra=this.extra.filter(q=>q!==u);this.held=0;K.KeyE=false;u.fn()}}else this.held=0;$('useb').style.width=(u.hold?Math.min(1,this.held/u.hold)*100:0)+'%';if(IS_TOUCH)touchUse(u,u.hold?Math.min(1,this.held/u.hold):0)}
   else{this.held=0;$('useb').style.width='0';if(!(this.tipT>0))$('use').style.display='none'}
   // waypoint
   const w=$('way');if(!this.goal||A.state!=='fight'){w.style.display='none';return}

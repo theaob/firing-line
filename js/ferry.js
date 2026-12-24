@@ -186,7 +186,7 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
    if(!m.f.more&&m.f.loud&&n<=2){m.f.more=1;m.open('hatch');m.foe('deck',6.1,8.4,{awake:1,t:'runner'});m.foe('deck',7.2,7.2,{awake:1});m.say('wren','Crew hatch at the bow end is opening. Two more.')}
    m.count=n;return m.f.more&&n===0}},
  {name:'The climb',obj:'Find another way up',goal:[-8,3.6,27],cp:{pos:[-1,0,17.5],yaw:2.6},open:['hatch'],
-  enter(m){m.say('wren','They welded the stairwell shut. There is a catwalk on the port side, above the white van.');m.tip(IS_TOUCH?'Car, van roof, then hold JUMP to crouch-jump':'Car, van roof, then crouch-jump: jump and hold crouch')},
+  enter(m){m.say('wren','They welded the stairwell shut. There is a catwalk on the port side, above the white van.');m.tip(IS_TOUCH?'Car, van roof, then hold Jump to crouch-jump':'Car, van roof, then crouch-jump: jump and hold crouch')},
   tick(m){if(m.lz<27.2&&m.ly>3&&!m.f.up){m.f.up=1;m.S.goal=null;m.goal=[-7.6,7,5];m.obj('Reach the passenger deck')}return m.ly>5&&m.lz<7.2}},
  {name:'Passenger lounge',obj:'Cross the lounge',goal:[-1,7.2,-12],cp:{pos:[-7.7,6,4.9],yaw:0},open:['hatch'],
   enter(m){clearFoes();m.power=true;m.foe('lounge',-2.6,-13.5,{yaw:-1.2});m.foe('lounge',3.6,-10.6,{t:'runner',yaw:0,look:-.6,route:[[-.2,-11],[4.6,-10.4]]});m.say('wren','Lounge ahead. Passengers are locked in the forward cabins, so anyone standing is hostile.')},

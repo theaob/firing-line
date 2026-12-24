@@ -302,7 +302,7 @@ let cur=WEP.rifle,prev=WEP.pistol,drawT=0,ads=0,adsWant=false,slideKick=0;
 const HIP_FOV=74;
 const canAds=()=>!!cur.ads&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)&&!(cur.cyc>.2&&cur.cyc<BOLT_T-.14);
 function switchTo(w){if(w===cur||throwT>0)return;if(S.adsToggle)adsWant=false;cur.rl=0;cur.silT=0;cur.cyc=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
-function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||throwT>0||drawT>0||cur.silT>0||cur.cyc>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;if(S.adsToggle)adsWant=false}
+function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||throwT>0||drawT>0||cur.silT>0||cur.cyc>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;if(S.adsToggle)adsWant=false;hudAmmo()}
 
 
 // screw the silencer on, or back off again; swapping guns half way leaves it as it was

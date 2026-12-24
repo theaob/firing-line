@@ -126,7 +126,7 @@ function endRound(){R.active=false;C.res=false;for(const t of targets)if(t.state
   startBoard.visible=true;sfx.buzz();
   const acc=R.shots?Math.round(R.hits/R.shots*100):0,hsr=R.hits?Math.round(R.heads/R.hits*100):0,rt=R.hits?Math.round(R.react/R.hits*1000):0;
   const nb=R.score>S.best;if(nb){S.best=R.score;save();showSens()}
-  const e=$('res');e.innerHTML=`<h2>${nb?'New best: ':'Round over: '}${R.score.toLocaleString()}</h2><div class="g"><div><b>${R.hits}</b><span>targets hit</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${hsr}%</b><span>headshots</span></div><div><b>${rt||'–'}<small style="font-size:16px">${rt?' ms':''}</small></b><span>avg reaction</span></div></div><p>${R.missed} target${R.missed===1?'':'s'} got away · best ${S.best.toLocaleString()}. Shoot the green board or press E to go again.</p>`;
+  const e=$('res');e.innerHTML=`<h2>${nb?'New best: ':'Round over: '}${R.score.toLocaleString()}</h2><div class="g"><div><b>${R.hits}</b><span>targets hit</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${hsr}%</b><span>headshots</span></div><div><b>${rt||'–'}<small style="font-size:16px">${rt?' ms':''}</small></b><span>avg reaction</span></div></div><p>${R.missed} target${R.missed===1?'':'s'} got away · best ${S.best.toLocaleString()}. ${IS_TOUCH?'':'Shoot the green board or press E to go again.'}</p>`;resButtons();
   e.style.display='block';hudTop();touchUI()}
 function resetTarget(t){t.state='off';t.g.visible=false;t.ang=-Math.PI/2;for(const h of t.holes)h.parent.remove(h);t.holes.length=0}
 function spawnTarget(){
@@ -179,7 +179,7 @@ function updateRound(dt){
 
 /* ---------- HUD ---------- */
 let msgT=0;function msg(t,dur){$('msg').textContent=t;$('msg').style.opacity=t?1:0;msgT=dur||0}
-function hudAmmo(){$('mag').textContent=cur.ammo;$('rsv').textContent=' / '+cur.reserve;$('wname').textContent=cur.rl>0?'Reloading…':cur.name+(cur.sil?' · silenced':'');$('tSil').classList.toggle('fit',!!cur.sil);$('ammo').className=cur.ammo<=Math.ceil(cur.mag*.2)?'low':''}
+function hudAmmo(){$('mag').textContent=cur.ammo;$('rsv').textContent=' / '+cur.reserve;$('wname').textContent=cur.rl>0?'Reloading…':cur.name+(cur.sil?' · silenced':'');$('ammo').className=cur.ammo<=Math.ceil(cur.mag*.2)?'low':'';gunsUI()}
 function hudTop(){$('score').textContent=R.score.toLocaleString();$('combo').textContent='x'+(1+Math.min(Math.max(R.combo-1,0),10)*.1).toFixed(1);hudTime()}
 function hudTime(){$('time').firstChild.textContent=R.active||R.count>0?Math.ceil(R.time):'--'}
 const xs=[$('xt'),$('xb'),$('xl'),$('xr')];
@@ -194,43 +194,8 @@ $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?
 $('story0').addEventListener('click',()=>MS.brief(QUAL));$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));$('story3').addEventListener('click',()=>MS.brief(TIDE));
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',lockFail);
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
-/* ---- touch controls ---- */
-const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map()};
-const stick=$('stick'),stickKnob=stick.firstElementChild;
-function touchUI(){$('tAds').classList.toggle('on',adsWant&&!!cur.ads);$('tCrouch').classList.toggle('on',TS.crouch);$('tRound').textContent=A.on&&A.mode==='mission'?'RETRY':A.on?'RESTART':inHall()?'RESET':R.active||R.count>0?'RESTART':'START';$('stickHint').style.display=J.on?'none':'grid'}
-function lookBy(dx,dy){const m=S.sens*.12*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);P.yaw-=dx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-dy*m));vmSway.x+=dx*m*.5;vmSway.y+=dy*m*.5}
-function touchStart(){initAudio();setLocked(true);touchUI();try{const f=document.documentElement.requestFullscreen?.({navigationUI:'hide'});f&&f.catch&&f.catch(()=>{})}catch(e){}try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
-if(IS_TOUCH){document.body.classList.add('touch');
-  $('touch').addEventListener('contextmenu',e=>e.preventDefault());
-  $('touch').addEventListener('pointerdown',e=>{e.preventDefault();if(!locked)return;const b=e.target.closest('.tb'),a=b&&b.dataset.a;
-    try{e.target.setPointerCapture(e.pointerId)}catch(_){}
-    if(a==='fire'){mouseDown=true;shotThisPress=false;TS.look.set(e.pointerId,{x:e.clientX,y:e.clientY,fire:true});b.classList.add('on');return}
-    if(a){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);
-      if(a==='ads'){adsWant=!adsWant;sfx.aim()}
-      if(a==='jump'){jumpQ=true;TS.jumpId=e.pointerId}
-      if(a==='crouch')TS.crouch=!TS.crouch;
-      if(a==='reload')startReload();
-      if(a==='sil')toggleSil();
-      if(a==='nade')throwNade();
-      if(a==='swap')nextGun();
-      if(a==='pause')setLocked(false);
-      if(a==='use'){K.KeyE=true;TS.useId=e.pointerId}
-      if(a==='round')restartRound(true);
-      setTimeout(touchUI,130);return}
-    if(e.clientX<innerWidth*.42&&J.id===null){J.id=e.pointerId;J.on=true;J.ox=e.clientX;J.oy=e.clientY;J.x=J.y=0;stick.style.display='block';stick.style.left=J.ox+'px';stick.style.top=J.oy+'px';stickKnob.style.transform='';touchUI();return}
-    TS.look.set(e.pointerId,{x:e.clientX,y:e.clientY})});
-  $('touch').addEventListener('pointermove',e=>{if(!locked)return;
-    if(e.pointerId===J.id){let dx=e.clientX-J.ox,dy=e.clientY-J.oy;const d=Math.hypot(dx,dy),R0=55;if(d>R0){dx*=R0/d;dy*=R0/d}J.x=dx/R0;J.y=dy/R0;stickKnob.style.transform=`translate(${dx}px,${dy}px)`;return}
-    const l=TS.look.get(e.pointerId);if(l){lookBy(e.clientX-l.x,e.clientY-l.y);l.x=e.clientX;l.y=e.clientY}});
-  const end=e=>{if(e.pointerId===TS.jumpId)TS.jumpId=null;if(e.pointerId===TS.useId){TS.useId=null;K.KeyE=false}if(e.pointerId===J.id){J.id=null;J.on=false;J.x=J.y=0;stick.style.display='none';touchUI()}
-    const l=TS.look.get(e.pointerId);if(l){TS.look.delete(e.pointerId);if(l.fire){mouseDown=[...TS.look.values()].some(v=>v.fire);if(!mouseDown)document.querySelectorAll('[data-a=fire]').forEach(x=>x.classList.remove('on'))}}};
-  for(const ev of['pointerup','pointercancel','lostpointercapture'])$('touch').addEventListener(ev,end);
-  document.querySelector('.lede').textContent='New here? Start with Qualification. Then three night missions: a hijacked ferry, an embassy siege, and a quiet job on Pier 9. Or practise on the range: shoot the green board or tap START for a 60 second round. The door behind the booth leads to a timed movement course.';
-  document.querySelector('.note').firstChild.textContent='Look speed for dragging on the screen. ';$('sensl').textContent='Look sensitivity';
-  $('adst').parentElement.style.display='none';
-}
 document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);P.yaw-=e.movementX*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-e.movementY*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
 document.addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0){mouseDown=true;shotThisPress=false}if(e.button===2){adsWant=S.adsToggle?!adsWant:true;if(cur.ads)sfx.aim()}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2&&!S.adsToggle)adsWant=false});

@@ -25,10 +25,10 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Hand-animated reloads: every reload drops the mag, which stays on the floor; empty reloads take longer and end with a bolt or slide release
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Timed movement course through the door behind the booth: peek walls, a hurdle, a crouch-jump wall, a crouch tunnel, a long-jump pit, stair hops and 14 pop-up and moving targets. Missed targets add 3 s and falls add 2 s
-- Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold JUMP)
+- Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold Jump)
 - Combat test (from the menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank
 - Everything is modelled and drawn in code: cel-shaded weapons, silhouette targets, per-surface bullet marks, dust, sparks, muzzle flash and ejected brass
-- Touch controls on phones and tablets: floating joystick, drag to look, fire / aim / jump / duck / reload / swap buttons
+- Touch controls on phones and tablets: floating joystick, drag to look (also from a button), tap a weapon to take it, and one yellow button for doors, hostages and takedowns. Buttons can be moved, resized, faded or mirrored for left-handed play in Settings
 
 ## Controls
 
@@ -36,22 +36,23 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 |---|---|---|
 | W A S D | Left thumb joystick | Move (short push walks) |
 | Mouse | Drag on the right | Look |
-| Left click | FIRE | Shoot |
-| Right mouse | AIM | Aim down sights |
+| Left click | Fire (two buttons) | Shoot |
+| Right mouse | Aim | Aim down sights |
 | Shift | — | Walk quietly; steady the scope |
-| C / Ctrl | DUCK | Crouch |
-| Space | JUMP (hold to crouch-jump) | Jump |
-| R | R | Reload |
-| 1 · 2 · 3 · Q · Wheel | SWAP | Rifle, pistol, sniper rifle; Q for the last weapon |
-| F | SIL | Fit or remove the silencer (rifle and pistol) |
-| G | FLASH | Throw a flashbang (when you have one) |
-| E | START / RESET / USE / RETRY | Start or restart a round or the course; in a mission, hold to use things, or retry |
-| Esc | II | Pause |
+| C / Ctrl | Duck | Crouch |
+| Space | Jump (hold to crouch-jump) | Jump |
+| R | Reload | Reload |
+| 1 · 2 · 3 · Q · Wheel | Tap the weapon, top right | Rifle, pistol, sniper rifle; Q for the last weapon |
+| F | Silencer, beside the weapons | Fit or remove the silencer (rifle and pistol) |
+| G | Flash | Throw a flashbang (when you have one) |
+| E | Yellow button; Start / Restart / Reset; buttons on the result card | Start or restart a round or the course; in a mission, hold to use things, or retry |
+| Esc | Pause, or the phone's Back | Pause |
 
 ## Project layout
 
 - `index.html` — page, styles and menus
 - `js/` — the game (plain JavaScript, no build step), loaded in the order listed in `index.html`
+- `css/touch.css` — everything about the look of phones and tablets; `js/touch.js` is the matching code
 - `three.min.js` — three.js r128, bundled so the game works offline
 - `fonts/`, `fonts.css` — Barlow and Barlow Condensed (SIL Open Font License), bundled
 - `android/` — a minimal WebView app that packages the game as an APK

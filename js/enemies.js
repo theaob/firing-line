@@ -95,11 +95,11 @@ function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;ret
 function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const kd=e.K,m=e.arms.localToWorld(new V3(.045,0,-kd.muz)),k=Math.random()*3|0;emit(worldFx,T.flash[k],m,new V3(),{s0:.34,s1:.42,life:.05});at(e.pos,()=>sfx.foeShot(kd.pitch),9);e.kick=1;if(flashLight.intensity<1.5){flashLight.position.copy(m);flashLight.intensity=4*FLASH_K;flashOwn=0}
   const d=e.pos.distanceTo(P.pos),spd=Math.hypot(P.vel.x,P.vel.z),chest=new V3(P.pos.x,P.pos.y+P.h*.62,P.pos.z),eye=new V3(P.pos.x,eyeY(),P.pos.z);
   const sy=e.pos.y+1.55-.62*e.c,seeC=losClear(e.pos.x,sy,e.pos.z,chest.x,chest.y,chest.z),seeH=losClear(e.pos.x,sy,e.pos.z,eye.x,eye.y,eye.z);
-  const far=kd.near?Math.max(.12,Math.min(1,1.5-d/kd.near*.75)):1;let pr=kd.acc*Math.max(.2,.86-d*(kd.laser?.008:.022))*(e.first?.45:1)*(1-.5*Math.min(1,spd/5))*(P.h<1.6?.8:1)*(P.ground?1:.6)*(seeC?1:.45);e.first=false;
+  const far=kd.near?Math.max(.12,Math.min(1,1.5-d/kd.near*.75)):1;let pr=kd.acc*Math.max(.2,.86-d*(kd.laser?.008:.022))*(e.first?.45:1)*(1-.5*Math.min(1,spd/5))*(P.h<1.6?.8:1)*(P.ground?1:.6)*(seeC?1:.45)*DF.acc;e.first=false;
   const tgt=(seeC?chest:eye).clone();
   if(A.mode==='mission'&&MS.L.glass){ray.set(m,tgt.clone().sub(m).normalize());ray.far=m.distanceTo(tgt);const g=ray.intersectObject(MS.L.glass.mesh)[0];if(g)MS.L.glass.hit(g.instanceId)}
   // a round only reaches you if nothing you can see is in its way: the same things that stop yours
-  let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
+  let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*DF.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
   if(!h){const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),aim=tgt.add(off);h=foeRay(m,aim,60);end=h?h.point:m.clone().addScaledVector(aim.sub(m).normalize(),40)}tracer(m,end);
   if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);addDecal(h.point,n,.12,h.object.userData.kind);impact(h.object.userData.kind,h.point,n)}if(seeC||seeH)sfx.whizz();
   for(let i=1;i<(kd.pellets||0);i++){const q=end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)),g=foeRay(m,q,60);tracer(m,g?g.point:q)}}
@@ -114,14 +114,14 @@ function facePlayer(e){e.ty=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z))}
 const angD=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function gunfight(e,dt){if(e.K.laser&&e.aimT<e.K.aim*.35&&e.burst<=0)e.aimT=Math.max(e.aimT,e.steady?0:e.K.aim*.35),e.steady=1;facePlayer(e);e.ready0=0;const m=1.45;if(e.see)e.lost=0;else e.lost+=dt;
   if(e.burst>0){e.shotT-=dt;if(e.shotT<=0&&Math.abs(angD(e.ty,e.yaw))<.25){foeFire(e);e.burst--;e.shotT=e.K.gap;if(!e.burst){e.mag--;e.aimT=rnd(.35,.7)*e.K.aim;e.vol--;return e.vol<=0}}return false}
-  if(e.see&&Math.abs(angD(e.ty,e.yaw))<.2)e.aimT-=dt;if(e.aimT<=0&&e.lost<.6){e.steady=0;e.burst=e.K.n+(Math.random()*(e.K.r+.999)|0);e.shotT=0;e.first=true}return e.lost>1.4}
+  if(e.see&&Math.abs(angD(e.ty,e.yaw))<.2)e.aimT-=dt/DF.aim;if(e.aimT<=0&&e.lost<.6){e.steady=0;e.burst=e.K.n+(Math.random()*(e.K.r+.999)|0);e.shotT=0;e.first=true}return e.lost>1.4}
 function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1.55-.62*e.c;e.seeC=losClear(e.pos.x,y,e.pos.z,P.pos.x,P.pos.y+P.h*.6,P.pos.z);e.see=e.seeC||losClear(e.pos.x,y,e.pos.z,P.pos.x,eyeY(),P.pos.z);
     // coming across a body
     if(e.state==='patrol'&&!e.off){let b=false;for(const o of foes)if(o.state==='dead'&&o.dead>=1&&o.z===e.z){const dx=o.pos.x-e.pos.x,dz=o.pos.z-e.pos.z,q=Math.hypot(dx,dz);if(q<13&&Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<.85&&losClear(e.pos.x,y,e.pos.z,o.pos.x,o.pos.y+.35,o.pos.z)){b=true;break}}e.found=b?(e.found||0)+.1:0;if(e.found>.6)alertAll(e)}}
   e.t-=dt;e.want=0;e.ct=0;e.ready0=1;const d=e.pos.distanceTo(P.pos),over=A.state!=='fight';
   switch(e.state){
   case'patrol':{if(e.inv)investigate(e,dt);else if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path&&!e.inv)walk(e,dt,1.35);if(e.off)break;
-    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
+    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*DF.see*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
   case'react':facePlayer(e);if(e.t<=0){e.bang.visible=false;relocate(e)}break;
   case'move':if(walk(e,dt,3.6)){setState(e,'cover',rnd(.35,.9))}else if(e.see&&d<5.5&&!over){e.path=null;setState(e,'duel');e.aimT=.35;e.burst=0;e.vol=2;e.lost=0}else if(e.t<0)relocate(e);break;
   case'cover':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(over)break;

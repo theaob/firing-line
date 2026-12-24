@@ -194,7 +194,7 @@ $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?
 $('story0').addEventListener('click',()=>MS.brief(QUAL));$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));$('story3').addEventListener('click',()=>MS.brief(TIDE));
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',lockFail);
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
 /* ---- touch controls ---- */
 const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map()};

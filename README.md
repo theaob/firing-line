@@ -14,6 +14,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
 - In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
+- Easy, Normal and Hard: how fast enemies notice you and aim, how often they hit and how much it hurts, and how soon you recover. Change it any time; each difficulty keeps its own best medal
 - Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
 - Four kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, and marksmen in green whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)

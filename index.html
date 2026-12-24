@@ -115,6 +115,11 @@ body.touch #res{top:22%}
 #tkeys{display:none}
 body.touch #keys{display:none}body.touch #tkeys{display:grid}
 #rot{display:none}
+.dif{border:0;padding:0;margin:20px 0 0;min-width:0}.dif legend{font-weight:600;padding:0;margin:0 0 6px}.dif p{font-size:14px;color:var(--mut);margin:6px 0 0;min-height:2.6em;max-width:34em}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px;border:2px solid #4a4236}.seg label{margin:0;position:relative;cursor:pointer}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;font:700 19px/1 'Barlow Condensed',sans-serif;color:var(--ink)}.seg label+label span{border-left:2px solid #4a4236}.seg label:hover span{background:rgba(255,255,255,.08)}.seg input:checked+span{background:var(--or);color:#1a0d04}.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+#bcard{grid-template-rows:auto 1fr}#bcard>div{grid-row:span 2}#brief .dif{grid-column:2;grid-row:2;align-self:start;margin:0}#brief .dif p{min-height:0;margin-bottom:0}#bcard svg{grid-column:2;grid-row:1}@media(max-width:640px){#bcard{grid-template-rows:none}#bcard>div{grid-row:auto}#brief .dif,#bcard svg{grid-column:1;grid-row:auto}}
+@media(max-height:520px){.dif{margin-top:10px}.dif p{font-size:13px;margin-top:4px}}
 @media(max-height:520px){h1{font-size:40px;margin-bottom:4px}.lede{font-size:14px;margin-bottom:10px}label{margin:10px 0 2px}.chk{margin-top:4px}.note{margin-top:4px;font-size:13px}
  #keys,#tkeys{padding:12px 16px;gap:4px 12px;font-size:13px}#keys kbd,#tkeys kbd{font-size:13px}button{padding:12px 26px;min-height:46px;font-size:19px}#card{gap:20px}}
 #tUse{width:78px;height:78px;right:max(214px,calc(env(safe-area-inset-right) + 206px));bottom:max(60px,env(safe-area-inset-bottom));background:rgba(255,194,60,.75);border-color:#fff;color:#1a0d04;font-size:19px}body.touch.canuse #tUse{display:grid}
@@ -158,7 +163,7 @@ body.touch.over .tb:not(#tPause):not(#tRound),body.touch.over #ammo,body.touch.o
   <button class="tb" id="tPause" data-a="pause" aria-label="Pause">II</button>
   <button class="tb" id="tRound" data-a="round">START</button>
 </div>
-<div id="brief"><div id="bcard"><div><h2 id="btitle">Night Ferry</h2><p id="btext"></p><ol id="bsteps"></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bmedal" style="margin:14px 0 0"></p></div><svg id="map-ferry" viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
+<div id="brief"><div id="bcard"><div><h2 id="btitle">Night Ferry</h2><p id="btext"></p><ol id="bsteps"></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bmedal" style="margin:14px 0 0"></p></div><fieldset id="dif2" class="dif"></fieldset><svg id="map-ferry" viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
 <path d="M0 238h600v62H0z" fill="#22306a"/><path d="M20 256q20-9 40 0t40 0 40 0M330 274q20-9 40 0t40 0 40 0M470 254q20-9 40 0t40 0" fill="none" stroke="#6f86cf" stroke-width="3"/>
 <path d="M14 172H574V246H70Q34 240 14 172Z" fill="#33407e"/><path d="M52 226H574v8H58z" fill="#ff7a2a"/>
 <path d="M330 128H508V172H330z" fill="#e4e2ea"/><path d="M340 138H498V172H340z" fill="#6f7ba6"/><path d="M196 104H330V172H196z" fill="#f0e4cc"/><path d="M196 104H330v-8H196z" fill="#3a4170"/>
@@ -173,6 +178,7 @@ body.touch.over .tb:not(#tPause):not(#tRound),body.touch.over #ammo,body.touch.o
       <h1>Firing <em>line</em></h1>
       <p class="lede">New here? Start with Qualification. Then three night missions: a hijacked ferry, an embassy siege, and a quiet job on Pier 9. Or practise on the range: shoot the green board or press E for a 60 second round. The door behind the booth leads to a timed movement course.</p>
       <div class="row"><button id="story0">Qualification</button><button id="story">Night Ferry</button><button id="story2">Glasshouse</button><button id="story3">Low Tide</button><button id="go">Enter the range</button><button id="mode">Combat test</button><div class="best">Best <b id="bestv">0</b> · course <b id="bestc">–</b></div></div>
+      <fieldset id="dif1" class="dif"></fieldset>
       <label for="sens" id="sensl">Mouse sensitivity</label>
       <div class="sens"><input id="sens" type="range" min="0.3" max="6" step="0.05"><output id="sensv">2.00</output></div>
       <label class="chk"><input id="adst" type="checkbox"> Toggle aim instead of hold</label>

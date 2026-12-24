@@ -3,11 +3,10 @@
 /* ---------- combat test: three waves ---------- */
 const WAVES=[2,3,4];
 // health: nothing to pick up and no bar. Damage closes in from the edges of the screen, and it clears once you have been out of fire for a moment
-const HEAL_WAIT=4,HEAL_RATE=34;
 $('hurt').style.backgroundImage=(()=>{const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d'),r=g.createRadialGradient(480,270,150,480,270,560);r.addColorStop(0,'rgba(170,10,24,0)');r.addColorStop(.5,'rgba(170,10,24,.2)');r.addColorStop(1,'rgba(120,0,16,.95)');g.fillStyle=r;g.fillRect(0,0,960,540);
   for(let i=0;i<150;i++){const a=i/150*6.283+Math.random()*.03,l=.5+Math.random()*.3,w=.006+Math.random()*.018,x=k=>480+Math.cos(k)*600,y=k=>270+Math.sin(k)*340;g.fillStyle=i%3?'rgba(200,18,34,.34)':'rgba(96,0,14,.42)';g.beginPath();g.moveTo(x(a-w),y(a-w));g.lineTo(480+Math.cos(a)*600*l,270+Math.sin(a)*340*l);g.lineTo(x(a+w),y(a+w));g.fill()}return`url(${c.toDataURL()})`})();
 function updateHealth(dt){
-  if(A.state==='fight'){A.calm+=dt;if(A.calm>HEAL_WAIT&&A.hp<100){const low=A.hp<50;A.hp=Math.min(100,A.hp+HEAL_RATE*dt);if(low&&A.hp>=50)sfx.breath()}
+  if(A.state==='fight'){A.calm+=dt;if(A.calm>DF.wait&&A.hp<100){const low=A.hp<50;A.hp=Math.min(100,A.hp+DF.rate*dt);if(low&&A.hp>=50)sfx.breath()}
     if(A.hp<45){A.beat=(A.beat||0)-dt;if(A.beat<=0){A.beat=.62+A.hp*.006;sfx.heart()}}}
   A.hurtA=Math.max(0,A.hurtA-dt*1.6);const L=A.state==='dead'?1:1-A.hp/100,pulse=L>.55&&A.state==='fight'&&!CALM?Math.sin(clock*7)*.06:0,o=Math.min(1,Math.max(A.hurtA*.55,L>.08?L*1.12+pulse:0)),e=$('hurt');
   e.style.opacity=o;e.style.transform=`scale(${(1.5-.5*Math.min(1,L*1.25+A.hurtA*.3)).toFixed(3)})`;
@@ -24,7 +23,7 @@ function quitRange(){if(C.state==='run')courseEnd(false);if(R.active||R.count>0)
 function arenaEnter(){quitRange();A.on=true;A.mode='arena';document.body.classList.remove('course');document.body.classList.add('arena');arenaStart()}
 function arenaLeave(){if(A.mode==='mission')MS.unload();A.on=false;A.mode='arena';A.state='idle';A.flinch=0;A.hp=100;A.hurtA=0;updateHealth(0);clearFoes();clearNades();nades=0;hudNade();document.body.classList.remove('arena');$('res').style.display='none';msg('');P.pos.set(1.25,0,3.5);P.vel.set(0,0,0);P.yaw=P.pitch=0;P.h=1.8;C.lastZ=3.5;hudTop();hudAmmo();touchUI()}
 function arenaOver(win){if(A.mode==='mission')return MS.over(win);A.state=win?'won':'dead';if(!win){mouseDown=false;adsWant=false;cur.rl=0}hudFoes();sfx.buzz();msg('');const acc=A.shots?Math.round(A.hits/A.shots*100):0,e=$('res');
-  e.innerHTML=`<h2>${win?'Room cleared':'You went down'}</h2><div class="g"><div><b>${A.t.toFixed(1)}</b><span>seconds</span></div><div><b>${A.kills}/9</b><span>enemies</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${A.heads}</b><span>headshots</span></div></div><p>${win?'':'Crouch behind the orange-lipped blocks and shoot between their bursts. '}${IS_TOUCH?'Tap RESTART':'Press E'} to run it again.</p>`;e.style.display='block';touchUI()}
+  e.innerHTML=`<h2>${win?'Room cleared · '+DF.name:'You went down'}</h2><div class="g"><div><b>${A.t.toFixed(1)}</b><span>seconds</span></div><div><b>${A.kills}/9</b><span>enemies</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${A.heads}</b><span>headshots</span></div></div><p>${win?'':'Crouch behind the orange-lipped blocks and shoot between their bursts. '}${IS_TOUCH?'Tap RESTART':'Press E'} to run it again.</p>`;e.style.display='block';touchUI()}
 function updateArena(dt){updateCombat(dt);updateSneak(dt);A.mode==='mission'?MS.update(dt):updateWaves(dt)}
 function updateCombat(dt){
   for(const e of foes)updateFoe(e,dt);

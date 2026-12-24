@@ -6,11 +6,21 @@ const $=i=>document.getElementById(i), DEG=Math.PI/180, V3=THREE.Vector3, W=wind
 
 /* ---------- settings ---------- */
 let saved={};try{saved=JSON.parse(localStorage.getItem('firingline')||'{}')}catch(e){}
-const S={sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,bestCourse:+saved.bestCourse||0,ferry:saved.ferry&&typeof saved.ferry==='object'?saved.ferry:{},glass:saved.glass&&typeof saved.glass==='object'?saved.glass:{},tide:saved.tide&&typeof saved.tide==='object'?saved.tide:{},qual:saved.qual&&typeof saved.qual==='object'?saved.qual:{}};
+// difficulty: normal is the game as tuned. dmg: what a hit costs you, acc: how often they hit, aim: how long they aim first,
+// see: how fast they (and cameras) notice you, wait and rate: seconds out of fire before health comes back, and how fast
+const DIFF={easy:{name:'Easy',dmg:.6,acc:.8,aim:1.35,see:.75,wait:3,rate:45,text:'Enemies aim slower, hit less often and hurt less, and you recover sooner.'},
+  normal:{name:'Normal',dmg:1,acc:1,aim:1,see:1,wait:4,rate:34,text:'The standard game.'},
+  hard:{name:'Hard',dmg:1.35,acc:1.15,aim:.8,see:1.3,wait:5,rate:28,text:'Enemies notice you sooner, aim faster and hit harder. Stay behind cover.'}},DIFFS=Object.keys(DIFF);
+const S={diff:DIFF[saved.diff]?saved.diff:'normal',sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,bestCourse:+saved.bestCourse||0,ferry:saved.ferry&&typeof saved.ferry==='object'?saved.ferry:{},glass:saved.glass&&typeof saved.glass==='object'?saved.glass:{},tide:saved.tide&&typeof saved.tide==='object'?saved.tide:{},qual:saved.qual&&typeof saved.qual==='object'?saved.qual:{}};
 function save(){try{localStorage.setItem('firingline',JSON.stringify(S))}catch(e){}}
-W.claude?.hot?.snapshot(()=>({sens:S.sens,best:S.best,adsToggle:S.adsToggle,bestCourse:S.bestCourse,ferry:S.ferry,glass:S.glass,tide:S.tide,qual:S.qual}));
+W.claude?.hot?.snapshot(()=>({diff:S.diff,sens:S.sens,best:S.best,adsToggle:S.adsToggle,bestCourse:S.bestCourse,ferry:S.ferry,glass:S.glass,tide:S.tide,qual:S.qual}));
+let DF=DIFF[S.diff];
+for(const id of['dif1','dif2']){$(id).innerHTML=`<legend>Difficulty</legend><div class="seg">${DIFFS.map(k=>`<label><input type="radio" name="${id}" value="${k}"><span>${DIFF[k].name}</span></label>`).join('')}</div><p></p>`;$(id).addEventListener('change',e=>setDiff(e.target.value))}
+function showDiff(){for(const id of['dif1','dif2']){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===S.diff;$(id).querySelector('p').textContent=DF.text+(A.on&&A.mode==='mission'?' It changes at once; the result counts at the easiest setting you used.':'')}}
+// takes effect at once, also in the middle of a mission
+function setDiff(k){if(!DIFF[k])return;S.diff=k;DF=DIFF[k];MS.diffChanged();showDiff();save()}
 const sensEl=$('sens');
-function showSens(){sensEl.value=S.sens;$('adst').checked=S.adsToggle;$('sensv').textContent=S.sens.toFixed(2);$('bestv').textContent=S.best;$('bestc').textContent=S.bestCourse?S.bestCourse.toFixed(2)+' s':'–'}
+function showSens(){showDiff();sensEl.value=S.sens;$('adst').checked=S.adsToggle;$('sensv').textContent=S.sens.toFixed(2);$('bestv').textContent=S.best;$('bestc').textContent=S.bestCourse?S.bestCourse.toFixed(2)+' s':'–'}
 $('adst').addEventListener('change',e=>{S.adsToggle=e.target.checked;adsWant=false;save()});
 sensEl.addEventListener('input',()=>{S.sens=+sensEl.value;$('sensv').textContent=S.sens.toFixed(2);save()});
 

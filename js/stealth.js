@@ -35,7 +35,7 @@ function updateCams(dt){const L=MS.L;if(!L.cams)return;const live=MS.power&&!(MS
     if(c.sus<.15)c.yaw=c.yaw0+Math.sin(clock*.55+c.ph)*c.sw;else{const t=Math.atan2(-(P.pos.x-c.x),-(P.pos.z-c.z));c.yaw+=Math.max(-dt*.9,Math.min(dt*.9,angD(t,c.yaw)))}
     c.g.rotation.set(0,0,0);c.g.rotation.order='YXZ';c.g.rotation.y=c.yaw;c.g.rotation.x=-.42;
     const dx=P.pos.x-c.x,dz=P.pos.z-c.z,d=Math.hypot(dx,dz),see=A.state==='fight'&&d<c.r&&Math.abs(P.pos.y-c.f)<1.6&&Math.abs(angD(Math.atan2(-dx,-dz),c.yaw))<c.half&&losClear(c.x,c.y,c.z,P.pos.x,P.pos.y+P.h*.7,P.pos.z);
-    const was=c.sus;c.sus=Math.max(0,c.sus+(see?dt*(d<6?.95:.5):-dt*.5));if(see&&was<.02)at(c.g.position,()=>sfx.click(AC.currentTime,2100),5);if(c.sus>1){c.sus=.6;if(!MS.alarm||!MS.alarm.on)raiseAlarm('A camera has you.')}
+    const was=c.sus;c.sus=Math.max(0,c.sus+(see?dt*DF.see*(d<6?.95:.5):-dt*.5));if(see&&was<.02)at(c.g.position,()=>sfx.click(AC.currentTime,2100),5);if(c.sus>1){c.sus=.6;if(!MS.alarm||!MS.alarm.on)raiseAlarm('A camera has you.')}
     c.w.material.color.setHex(c.sus>.5?0xff3a2a:c.sus>.05?0xff8a3a:0xffc23c);c.w.children[0].material.color.copy(c.w.material.color);
     if((c.n=(c.n+1)%3)===0){const a=c.w.geometry.attributes.position;a.setXYZ(0,c.x,c.f+.03,c.z);for(let i=0;i<CAM_N;i++){const y=c.yaw-c.half+2*c.half*i/(CAM_N-1),ux=-Math.sin(y),uz=-Math.cos(y),t=wallAt(c.x+ux*.3,c.z+uz*.3,ux,uz,c.f+1.1,c.r)+.3;a.setXYZ(i+1,c.x+ux*t,c.f+.03,c.z+uz*t)}a.needsUpdate=true}}}
 /* ---------- alarm panels ---------- */

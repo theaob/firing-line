@@ -69,6 +69,8 @@ b(-14,0,14.6,-6.4,PH,17.4,tm(plyT,4,1.2),{kind:'wood'});b(-2.4,0,14.6,-.2,PH,17.
 sign('JUMP',-3.4,.5,25.82,0,1.3,.4,'#1a0d04','#ffc23c');sign('CROUCH-JUMP',-3.4,.72,21.12,0,1.9,.4,'#1a0d04','#ffc23c');sign('CROUCH',-4.4,1.95,17.42,0,1.5,.4,'#1a0d04','#ffc23c');
 for(const[z1,z2]of[[22,24.6],[17.8,20.2]])d(-13.6,0,z1,-.6,.05,z2,tm(matT,8,1.6),{kind:'mat',hit:false});
 hang(-4,30.6,5);hang(-10,29,4.6);hang(-4.4,23,5);hang(-10.5,19.4,4.6);
+for(const[x,z,a]of[[11.3,24.6,0],[11.4,21.4,.4]])model(x,0,z,a,g=>{for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,8,18).rotateX(Math.PI/2),mt(0x2a2c44));q.position.set((i%2)*.04,.12+i*.22,0);g.add(q)}},'mat'),solid(x-.42,0,z-.42,x+.42,.9,z+.42),shade(x,.012,z,1.5,1.5);
+sign('LOOK AT THE HANDS',-13.96,1.9,12.4,Math.PI/2,2.4,.5,'#f3efe8','#b5453c');sign('SAFETY ON BETWEEN ROOMS',-13.96,3.9,0,Math.PI/2,4.2,.6,'#1a0d04','#ffc23c');sign('NO LIVE ROUNDS PAST THIS DOOR',-13.96,3.9,-22,Math.PI/2,5,.6,'#1a0d04','#ffc23c');sign('EVERY ROUND HAS YOUR NAME ON IT',11.95,3.4,31,-Math.PI/2,4.4,.5,'#f3efe8','#27346b');
 // the gallery where they stand and watch
 b(-14,0,31.6,-9.4,2.9,31.8,tm(plyT,2,1),{kind:'wood'});d(-13.9,1.2,31.8,-9.6,2.5,31.84,DK2);d(-13.94,3,21.6,-13.9,4.9,29.4,DK);d(-13.95,3.2,21.8,-13.88,4.7,29.2,mb(0xb88a52));for(let z=24.2;z<29;z+=2.5)d(-13.9,3.1,z-.05,-13.84,4.8,z+.05,DK);
 for(const[z,s]of[[25.4,1],[26.4,.94]]){d(-13.88,3.2,z-.24*s,-13.85,3.95*1,z+.24*s,mb(0x1a1830));model(-13.86,4.12,z,0,g=>{const q=new THREE.Mesh(new THREE.SphereGeometry(.17*s,12,10),mb(0x1a1830));q.scale.x=.12;g.add(q)})}glow(-12.6,25.4,3.2,0xffb870,.5);
@@ -92,6 +94,9 @@ ply(-8.1,-8,-7.9,-5.4,0,2.1);table(-11.4,-7.6,1.6,.8);table(-3,-8.6,1.6,.8);b(-1
 b(-9.4,0,-12.6,-8.2,1.2,-11.6,tm(matT,1,1),{kind:'mat'});shade(-8.8,.012,-12.1,2,1.7);
 // live room
 crate(-5.4,-19.2,-3.6,-18.1);crate(-11.6,-20.4,-9.8,-19.3);crate(-8,-24.2,-6.2,-23.1);crate(-2.6,-25,-1.2,-23.9);crate(-13.2,-26.4,-11.8,-25.3);ply(-7.1,-20.6,-6.9,-17.8,0,2.1);L.covers.TALL.push([-7.15,-20.65,-6.85,-17.75]);
+// barrels by the wall and a target board with last week's scores
+for(const[x,z,c]of[[-13.3,-29.6,0x2f7d85],[-13.35,-28.9,OR],[-1.1,-17.2,0x3f5a9c]]){model(x,0,z,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.88,14),mt(c));q.position.y=.44;g.add(q);for(const y of[.28,.6]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.305,.305,.04,14),mt(DK));r.position.y=y;g.add(r)}});solid(x-.27,0,z-.27,x+.27,.88,z+.27);shade(x,.012,z,1,1)}
+b(-3.6,1,-32,-1.4,2.5,-31.95,0xf3efe8);for(let i=0;i<5;i++)d(-3.4,1.2+i*.24,-31.96,-3.4+.7+((i*7)%5)*.22,1.26+i*.24,-31.94,i===1?OR:0x5f6c98);
 b(-8.2,0,-31.6,-5.8,.78,-30.8,0x7a4a38,{kind:'wood'});d(-8.3,.78,-31.7,-5.7,.85,-30.7,0x9a6248);model(-7,.85,-31.15,0,g=>{bm(.3,.1,.28,mt(0xb5453c),0,.05,0,g);bm(.34,.07,.09,mt(DK2),0,.15,-.02,g);bm(.4,.02,.3,mt(0xf3efe8),-.6,.02,0,g,0,.2)});sign('DUTY DESK',-7,2.1,-31.97,0,1.6,.4,'#f3efe8','#1f6f73');
 hang(-3.4,12.6,4.2,.95);hang(-7,7.2,5.2,1,3.7);hang(-10,0,4.6,1,3.7);hang(-3.6,.8,4.2,1,3.7);hang(-11,-6.4,4.4,1,3.7);hang(-4.2,-6.4,4.4,1,3.7);glow(-12.6,-11.6,2.2,0x8fb0ff,.35);hang(-2.8,-13,2.6,.7,3.4);hang(-10.2,-23,5,.95,3.7);hang(-4,-21.4,4.6,.95,3.7);hang(-7,-29.2,4.6,1.05,3.7);
 // cards: [set, x, z, facing, no-shoot, options]

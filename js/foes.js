@@ -1,6 +1,6 @@
 // Firing Line: enemy types. Each has its own body and gun, and numbers that change how it fights.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
-const G2={skin:sm(0xc98f6c),skin2:sm(0xa06a4c),steel:sm(0x565d7c),dark:sm(0x232436),plate:sm(0x3a3f55),plate2:sm(0x2a2d40),orange:sm(0xff7a2a),glow:sm(0xff5a3a),rain:sm(0xd9a62e),rain2:sm(0xb07f22),band:sm(0xf3efe8),red:sm(0xb5382f),jean:sm(0x3a4a78),jean2:sm(0x2e3a62),coat:sm(0x55604f),coat2:sm(0x434c40),lens:sm(0x5fe0ff),knit:sm(0x7a3a4a),wood:sm(0x8a5636)};
+const G2={skin:sm(0xc98f6c),skin2:sm(0xa06a4c),steel:sm(0x565d7c),dark:sm(0x232436),plate:sm(0x6b7596),plate2:sm(0x474f6c),orange:sm(0xff7a2a),glow:sm(0xff5a3a),rain:sm(0xd9a62e),rain2:sm(0xb07f22),band:sm(0xf3efe8),red:sm(0xb5382f),jean:sm(0x3a4a78),jean2:sm(0x2e3a62),coat:sm(0x7f9160),coat2:sm(0x647448),lens:sm(0x5fe0ff),knit:sm(0x7a3a4a),wood:sm(0x8a5636)};
 // arms holding a gun at the shoulder: upper and lower sleeve, glove; k thickens them
 const holdArms=(g,c1,c2,gl,k,gun)=>{seg(P3(.185,0,0),P3(.245,-.21,.07),.062*k,.05*k,c1,g);seg(P3(.245,-.21,.07),P3(.06,-.1,.24),.048*k,.038*k,c2,g);seg(P3(.075,-.11,.225),P3(.045,-.075,.27),.043,.04,gl,g);
   seg(P3(-.185,0,0),P3(-.215,-.19,.17),.062*k,.05*k,c1,g);seg(P3(-.215,-.19,.17),P3(0,-.075,.43),.048*k,.036*k,c2,g);seg(P3(-.01,-.08,.42),P3(.03,-.055,.475),.04,.038,gl,g);const q=new THREE.Group();q.position.x=.045;g.add(q);gun(q)};
@@ -10,8 +10,8 @@ const legParts=(c1,c2,boot,k,extra)=>({thigh:bakePart(g=>{seg(P3(0,-.02,0),P3(0,
 // heavy: slab armour, closed helmet with a lit slit, pump shotgun
 const FP_HEAVY={
  torso:bakePart(g=>{ell(.18,.12,.14,G2.plate2,0,0,0,g);seg(P3(0,.03,0),P3(0,.32,.01),.155,.18,G2.dark,g);
-  for(const s of[-1,1]){ell(.115,.09,.12,G2.plate,s*.215,.43,0,g);bm(.12,.03,.17,G2.orange,s*.225,.475,0,g,0,0,s*-.35)}
-  ext([[-.16,.08],[.165,.08],[.2,.27],[.16,.46],[-.13,.48],[-.18,.3]],.38,G2.plate,g,.03);bm(.3,.16,.05,G2.plate2,0,.33,-.2,g,-.12);bm(.3,.05,.05,G2.orange,0,.18,-.19,g);
+  for(const s of[-1,1]){ell(.125,.095,.13,G2.orange,s*.22,.435,0,g);bm(.13,.035,.19,G2.plate2,s*.235,.49,0,g,0,0,s*-.35)}
+  ext([[-.16,.08],[.165,.08],[.2,.27],[.16,.46],[-.13,.48],[-.18,.3]],.38,G2.plate,g,.03);bm(.3,.16,.05,G2.plate2,0,.33,-.2,g,-.12);bm(.32,.07,.05,G2.orange,0,.19,-.19,g);
   for(const s of[-1,1])bm(.1,.13,.07,G2.plate2,s*.11,.08,-.17,g);ext([[-.1,.44],[.1,.44],[.12,.53],[-.12,.55]],.27,G2.plate2,g,.02);bm(.3,.34,.13,G2.plate2,0,.28,.2,g);for(const s of[-1,1])cz(.045,.045,.3,G2.steel,0,0,g,0,12).position.set(s*.08,.3,.29);
   bm(.42,.07,.32,G2.dark,0,.02,0,g);bm(.2,.18,.03,G2.plate,0,-.1,-.15,g,.12)}),
  head:bakePart(g=>{ell(.125,.14,.14,G2.plate,0,.11,0,g);ext([[.02,-.03],[.12,-.01],[.15,.06],[.145,.16],[.05,.2]],.19,G2.plate2,g,.02);bm(.16,.024,.02,G2.glow,0,.115,-.158,g);for(const s of[-1,1]){bm(.02,.12,.12,G2.plate2,s*.128,.09,0,g);bm(.02,.03,.02,G2.steel,s*.045,.03,-.15,g)}bm(.05,.03,.2,G2.orange,0,.245,.02,g);seg(P3(0,-.05,0),P3(0,.02,0),.1,.1,G2.dark,g)},.008),

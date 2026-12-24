@@ -31,6 +31,12 @@ model(3,-2.6,83.4,Math.PI/2,g=>{ext([[-2.6,.1],[2.2,.1],[3,.75],[-2.6,.65]],1.5,
 for(const s of[1.8,4.2])post(s,-2.2,80.1,3.2,YE);for(let y=-1.8;y<.9;y+=.4)d(1.8,y,80.05,4.2,y+.06,80.15,YE);
 // winches and stores: first cover of the mission
 const winch=(x,z)=>{model(x,0,z,0,g=>{bm(2,.16,1.3,mt(DK2),0,.08,0,g);for(const s of[-1,1])bm(.16,1.05,1.0,mt(TE),s*.8,.6,0,g);const q=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.4,16).rotateZ(Math.PI/2),mt(0xd9a566));q.position.y=.68;g.add(q);for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.54,.54,.08,18).rotateZ(Math.PI/2),mt(OR));f.position.set(s*.66,.66,0);g.add(f)}});solid(x-1,0,z-.65,x+1,1.2,z+.65);shade(x,.012,z,2.8,2)};
+// what a mooring deck has lying about: painted walkway, vents, lifebuoys and a lamp by the wall
+for(const x of[3.9,6.9])d(x-.05,0,64.3,x+.05,.012,79.4,YE,{hit:false});for(let z=65;z<79;z+=1.2)d(3.95,0,z,6.85,.01,z+.28,0x7d89b8,{hit:false});sign('KEEP CLEAR',-3.4,1.7,64.23,0,2.2,.5,'#1a0d04','#ffc23c');
+for(const[x,z]of[[-7.6,66.4],[1.6,66.2]]){model(x,0,z,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.9,12),mt(W1));q.position.y=.45;g.add(q);const e=new THREE.Mesh(new THREE.CylinderGeometry(.2,.4,.26,14),mt(W1));e.position.y=1.0;g.add(e);const r=new THREE.Mesh(new THREE.CylinderGeometry(.41,.41,.05,14),mt(OR));r.position.y=.88;g.add(r)});solid(x-.3,0,z-.3,x+.3,1.12,z+.3);shade(x,.012,z,1.3,1.3)}
+for(const x of[-6.2,-.6])model(x,1.75,64.28,0,g=>{const q=new THREE.Mesh(new THREE.TorusGeometry(.32,.085,8,22),mt(OR));g.add(q);for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;bm(.1,.2,.19,mt(W1),Math.cos(a)*.32,Math.sin(a)*.32,0,g,0,0,a+Math.PI/2)}});
+for(const[x,z]of[[-1.2,76.6],[8,69.2]])model(x,0,z,0,g=>{for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.TorusGeometry(.42-i*.05,.06,6,20).rotateX(Math.PI/2),mt(i%2?0xc9a66a:0xd9b67a));q.position.y=.06+i*.1;g.add(q)}});
+lamp(-6.6,2.86,64.2,-5.8,3,64.5);flood(-6.2,2.9,64.45,-.3,0,0xffd9a0);glow(-6.2,65.8,0,3.8,0xffc98a,.8);
 winch(-5,56);winch(-5.6,75);winch(5.4,53.4);
 b(-1.1,0,57,1.1,1.15,58.1,crateM,{kind:'wood'});b(6.6,0,59,7.9,1.2,60.3,crateM,{kind:'wood'});b(6.8,1.2,59.2,7.7,2,60.1,crateM,{kind:'wood'});b(-8.2,0,50,-7,1.2,51.4,crateM,{kind:'wood'});
 for(const[x,z]of[[-7.6,61],[7.4,49.2],[-2.4,61.6],[-7.4,78.6],[6.6,78.4]])model(x,0,z,0,g=>{for(const s of[-.35,.35]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.5,12),mt(YE));q.position.set(s,.25,0);g.add(q)}bm(1.1,.08,.5,mt(DK2),0,.04,0,g)});
@@ -99,7 +105,7 @@ rail(9.5,-33.6,9.5,-11.9,Y);rail(9.5,-46.1,9.5,-37.4,Y);
 // torn edge of the gap
 for(const[z,s]of[[-34,1],[-37,-1]]){d(6.3,Y-.14,z-(s>0?0:.12),9.6,Y+.02,z+(s>0?.12:0),tm(T.haz,3,.2));for(let i=0;i<5;i++)model(6.7+i*.62,Y-.12,z,0,g=>bm(.3,.05,.5,mt(0x5a679c),0,-.08,-s*.12,g,s*(.5+(i%3)*.25),(i%2-.5)*.5,0))}
 model(9.5,Y+.6,-34.1,0,g=>{bm(.05,.05,1.2,mt(W1),0,0,0,g,.5,.4,0);bm(.05,.05,1,mt(W1),.1,-.35,.1,g,.9,.2,0)});
-sign('OUTER DECK CLOSED',7.95,8.35,-33.9,0,2.6,.46,'#1a0d04','#ffc23c');d(6.3,8.1,-34.05,9.6,8.62,-33.92,DK);post(6.4,Y,-34,2.2);post(9.45,Y,-34,2.2);
+sign('OUTER DECK CLOSED',7.95,8.35,-33.9,0,2.6,.46,'#1a0d04','#ffc23c');d(6.3,8.1,-34.05,9.6,8.62,-33.92,DK,{hit:false});post(6.4,Y,-34,2.2);post(9.45,Y,-34,2.2);
 const vent=(x,z)=>{model(x,Y,z,0,g=>{bm(1.1,1.0,1.1,mt(W1),0,.5,0,g);bm(1.2,.12,1.2,mt(OR),0,1.08,0,g);for(let i=0;i<4;i++)bm(.8,.08,.04,mt(DK),0,.25+i*.18,.56,g);for(let i=0;i<4;i++)bm(.8,.08,.04,mt(DK),0,.25+i*.18,-.56,g)});solid(x-.55,Y,z-.55,x+.55,Y+1.15,z+.55)};
 // life raft rack: a screen just forward of the door
 {b(6.3,Y,-21.2,8.35,Y+.25,-20.4,DK);b(6.3,Y+.25,-21.15,8.3,Y+2.2,-20.45,W1);d(6.3,Y+2.2,-21.25,8.4,Y+2.3,-20.35,DK);for(const y of[.75,1.7])for(const s of[-1,1])model(7.3,Y+y,-20.8+s*.36,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,1.7,14).rotateZ(Math.PI/2),mt(OR));q.scale.z=.5;g.add(q);for(const k of[-.5,.5])bm(.08,.72,.4,mt(DK),k,0,0,g)});shade(7.3,Y+.02,-20.8,3,1.6)}
@@ -122,7 +128,7 @@ b(-8,YB,-61.3,8,YB+1,-61,gw(5));solid(-8,YB+1,-61.3,8,HB,-61);d(-8,10.35,-61.3,8
 // helm console, chart table, radar
 b(-3.6,YB,-60.9,3.6,YB+.95,-60.0,DK);d(-3.7,YB+.95,-60.95,3.7,YB+1.02,-59.92,TE);for(const[x,c]of[[-2.9,0x7fe08a],[-1.9,0x9fd0ff],[1.9,0xffc23c],[2.9,0x7fe08a]])model(x,YB+1.02,-60.45,0,g=>{bm(.7,.42,.08,mt(DK2),0,.2,0,g,-.35);bm(.6,.32,.02,mb(c),0,.21,.05,g,-.35)});
 model(0,YB+1.12,-59.86,0,g=>{const q=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,24),mt(0xb9744a));g.add(q);for(let i=0;i<3;i++)bm(.62,.03,.03,mt(0xb9744a),0,0,0,g,0,0,i*Math.PI/3);bm(.1,.1,.16,mt(YE),0,0,-.04,g)});
-const BCV=[[-5.4,-55.6,-3.2,-54.4],[2.8,-56.2,5,-55],[-1.2,-53.4,1.2,-52.4],[-7.9,-59.4,-6.9,-57.6],[6.9,-59.4,7.9,-57.6]];for(const[x1,z1,x2,z2]of BCV){b(x1,YB,z1,x2,YB+1.12,z2,x2-x1>1.5?tm(T.wood,1.4,.6):TE,{kind:'wood'});d(x1-.05,YB+1.12,z1-.05,x2+.05,YB+1.18,z2+.05,0xf3efe8);shade((x1+x2)/2,YB+.012,(z1+z2)/2,(x2-x1)*1.4,(z2-z1)*1.5)}
+const BCV=[[-5.4,-55.6,-3.2,-54.4],[2.8,-56.2,5,-55],[-1.2,-53.4,1.2,-52.4],[-7.9,-59.4,-6.9,-57.6],[6.9,-59.4,7.9,-57.6]];for(const[x1,z1,x2,z2]of BCV){b(x1,YB,z1,x2,YB+1.12,z2,tm(wallT,Math.max(.4,(x2-x1)/2.2),1));d(x1-.05,YB+1.12,z1-.05,x2+.05,YB+1.18,z2+.05,0xf3efe8);shade((x1+x2)/2,YB+.012,(z1+z2)/2,(x2-x1)*1.4,(z2-z1)*1.5)}
 d(-5.1,YB+1.185,-55.45,-3.5,YB+1.19,-54.55,0xbfe0ee);d(-4.6,YB+1.19,-55.2,-4.1,YB+1.2,-54.8,0xe8d9a0);d(3.2,YB+1.18,-55.95,4.6,YB+1.2,-55.25,DK2);d(3.3,YB+1.2,-55.88,4.5,YB+1.21,-55.32,mb(0x7fe08a));
 for(const x of[-4.6,4.6])lamp(x-.8,10.7,-56,x+.8,10.74,-55.6,0x9fc4ff);lamp(-.8,10.7,-51.6,.8,10.74,-51.2,0x9fc4ff);for(const[x,z]of[[-4.6,-55.8],[4.6,-55.8],[0,-51.4]])glow(x,z,1,4.4,0xa9c8ff,.6);for(const[x,c]of[[-2.4,0x7fe0b0],[2.4,0xffc860]])glow(x,-59.4,1,2.6,c,.7);glow(3.7,-47.8,1,3.4,0xffc98a,.8);for(const x of[-10,10])glow(x,-55,1,3.2,0xffb070,.5);lamp(5.6,9.9,-49,6.4,10,-48.8);
 sign('NO ENTRY',-5.7,10.4,-49.32,Math.PI,1.1,.32,'#f3efe8','#c8503a');
@@ -146,8 +152,8 @@ function ferryZones(L){const o=L.ox,c=L.cols,Z={deck:mkZone(o-9,6,o+9,64,0,c),lo
 /* ---------- the script ---------- */
 // Each stage: obj (what the HUD says), goal (waypoint), enter(m) once, tick(m,dt) every frame, returning true to move on.
 // A stage with cp is a checkpoint: where you stand, and which doors are already open when you retry from it.
-const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, under 8 minutes. Silver: two deaths at most.',
- goldT:480,
+const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, under 6:30. Silver: two deaths at most.',
+ goldT:390,
  quiet:2,rock:true,key:'ferry',powerAt:i=>i<4,friend:'You hit the captain',
  brief:{text:'Black Tide has taken the car ferry Northern Lantern and set it on course for the harbour wall. You are Kestrel, first night on the response team. Wren is on the radio.',steps:['Board at the stern without waking the ship','Clear the car deck and find a way up','Get through the lounge to the outer deck','Free Captain Marr and hold the bridge'],go:'Board the ferry'},
  make(){const L=buildFerry(),w={L,Z:ferryZones(L)},o=L.ox;this.sky(w);
@@ -199,9 +205,12 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
    m.use(3.7,-48.4,7.8,'Breach the bridge',0,()=>{m.open('br');sfx.doorS();m.drop('outer');m.f.o=1;m.goal=null;m.obj('Take the bridge');for(const e of foes)e.off=false})},
   tick(m){if(!m.f.o)return false;m.count=m.alive()||null;if(!m.alive()&&!m.f.c){m.f.c=1;m.goal=[0,9.2,-58.6];m.obj('Free the captain');m.use(0,-58.6,7.8,'Cut the captain loose',1.6,()=>{m.f.go=1})}return m.f.go}},
  {name:'Hold the bridge',obj:'Hold until the ferry turns',cp:{pos:[1.4,7.8,-57.6],yaw:Math.PI},open:['hatch','star','br'],
-  enter(m){m.captain('helm');m.timer=60;m.f.q=[[52,'ba','bridge',[[-6.6,-47.6],[-8.4,-47.4,'runner']]],[40,'bp','bridge',[[-10,-55.4,'heavy'],[-10,-57.4]]],[24,'bs','bridge',[[10,-55.4,'runner'],[10,-57.4]]],[11,null,'bridge',[[-6.6,-47.6,'heavy']]]];
+  enter(m){m.captain('helm');m.timer=60;m.f.q=[[52,'ba','bridge',[[-6.6,-47.6],[-8.4,-47.4,'runner']]],[40,'bp','bridge',[[-10,-55.4,'heavy'],[-10,-57.4]]],[27,'bs','bridge',[[10,-55.4,'runner'],[10,-57.4]]],[14,null,'bridge',[[-6.6,-47.6,'heavy'],[-10,-57.4,'runner']]]];
    m.say('marr','They locked her on course for the harbour wall! Give me a minute at the wheel.');m.say('wren','Movement on both wings. Pick your cover, you have a few seconds.')},
-  tick(m,dt){m.timer=Math.max(0,m.timer-dt);const q=m.f.q[0];if(q&&m.timer<=q[0]&&m.alive()<=3){m.f.q.shift();if(q[1]){m.open(q[1]);sfx.doorS()}for(const[x,z,t]of q[3])m.foe(q[2],x,z,{awake:1,t})}
+  tick(m,dt){m.timer=Math.max(0,m.timer-dt);const q=m.f.q[0];m.f.idle=m.alive()?0:(m.f.idle||0)+dt;
+   // a cleared room does not stay quiet for long: the next lot come early, and if they run out two more try the wings
+   if(!q&&m.f.idle>3&&m.timer>9)m.f.q.push([99,null,'bridge',m.timer%2>1?[[10,-55.4],[10,-57.4,'runner']]:[[-10,-55.4],[-6.6,-47.6,'runner']]]);
+   if(q&&(m.timer<=q[0]||m.f.idle>3.5&&m.timer<53)&&m.alive()<=3){m.f.q.shift();if(q[1]){m.open(q[1]);sfx.doorS()}for(const[x,z,t]of q[3])m.foe(q[2],x,z,{awake:1,t})}
    for(const[t,w,l]of[[44,'marr','She is answering. Slowly!'],[28,'wren','Harbour wall, four hundred metres. Keep them off the captain.'],[12,'marr','Come on, old girl. Come on...']])if(m.timer<t&&!m.f['l'+t]){m.f['l'+t]=1;m.say(w,l)}
    if(m.timer<=0){sfx.horn();m.say('marr','She is clear! We are clear!');m.win();return false}}}],
  // who patrols the car deck, with the way each one looks when he stops; off = not listening yet, so the fight on the stern stays small

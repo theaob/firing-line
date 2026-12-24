@@ -15,7 +15,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
 - In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
 - Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
-- Four kinds of enemy: raiders, fast runners, armoured heavies with shotguns, and marksmen whose red sight line brightens before they fire
+- Four kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, and marksmen in green whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights

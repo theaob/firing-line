@@ -41,7 +41,7 @@ const T={
  concrete:ctex(256,256,(g,w,h)=>{speckle(g,w,h,'#9aa4c2',500,.04);g.strokeStyle='rgba(40,40,80,.25)';g.lineWidth=2;g.strokeRect(0,0,w,h)},1),
  block:ctex(256,256,(g,w,h)=>{speckle(g,w,h,'#f4ead6',300,.03);g.fillStyle='rgba(150,120,120,.55)';for(let r=0;r<4;r++){g.fillRect(0,r*64,w,3);const o=r%2?64:0;for(let x=o;x<w+128;x+=128)g.fillRect(x,r*64,3,64)}},1),
  mat:ctex(128,128,(g,w,h)=>{speckle(g,w,h,'#5b6488',200,.04);g.fillStyle='rgba(30,30,70,.3)';for(let i=0;i<w;i+=16)g.fillRect(i,0,2,h)},1),
- wood:ctex(512,256,(g,w,h)=>{const c=['#d99a5b','#cf8f52','#e0a565'];for(let r=0;r<4;r++){let x=-(r*97%200);let i=r;while(x<w){const l=200;g.fillStyle=c[i++%3];g.fillRect(x,r*64,l,64);g.strokeStyle='rgba(110,60,30,.35)';g.lineWidth=2;for(let k=0;k<3;k++){const y=r*64+14+k*17;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+60,y+8,x+130,y-7,x+l,y);g.stroke()}g.fillStyle='rgba(80,40,25,.6)';g.fillRect(x,r*64,3,64);x+=l}g.fillStyle='rgba(80,40,25,.6)';g.fillRect(0,r*64,w,3)}},1),
+ wood:ctex(512,256,(g,w,h)=>{const c=['#d99a5b','#cf8f52','#e0a565'];for(let r=0;r<4;r++){let x=-[90,350,210,460][r],i=r;while(x<w){const l=512;g.fillStyle=c[i++%3];g.fillRect(x,r*64,l,64);g.strokeStyle='rgba(110,60,30,.35)';g.lineWidth=2;for(let k=0;k<3;k++){const y=r*64+14+k*17;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.3,y+9,x+l*.65,y-8,x+l,y);g.stroke()}g.fillStyle='rgba(80,40,25,.6)';g.fillRect(x,r*64,3,64);x+=l}g.fillStyle='rgba(80,40,25,.6)';g.fillRect(0,r*64,w,3)}},1),
  crate:ctex(256,256,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=['#86b46a','#7aa95f','#8dbb70','#76a35c','#83b066'][i];g.fillRect(0,i*h/5,w,h/5+1);g.fillStyle='rgba(38,60,50,.55)';g.fillRect(0,i*h/5,w,3);g.strokeStyle='rgba(50,85,60,.35)';g.lineWidth=2;for(let k=0;k<2;k++){const y=(i+.3+k*.35)*h/5;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+7,w*.6,y-7,w,y);g.stroke()}}
   g.fillStyle='#4f7d58';for(const x of[0,w-34])g.fillRect(x,0,34,h);for(const y of[0,h-30])g.fillRect(0,y,w,30);g.strokeStyle='rgba(28,40,50,.6)';g.lineWidth=3;g.strokeRect(34,30,w-68,h-60);g.strokeRect(1,1,w-2,h-2);
   g.fillStyle='#e9efdc';for(const x of[17,w-17])for(const y of[15,h/2,h-15]){g.beginPath();g.arc(x,y,4.5,0,7);g.fill()}g.font='700 44px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillStyle='rgba(240,245,225,.8)';g.fillText('FL-17',w/2,h/2+15)},1),
@@ -127,7 +127,7 @@ for(const d of[10,20,30,40]){for(const s of[-1,1]){const p=new THREE.Mesh(new TH
 // lights
 const hemi=new THREE.HemisphereLight(0xb9c4f2,0x474c86,.34);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe9cc,.34);sun.position.set(3,10,6);scene.add(sun);
-const flashLight=new THREE.PointLight(0xffb060,0,8,2);scene.add(flashLight);
+const flashLight=new THREE.PointLight(0xffb060,0,9,2);scene.add(flashLight);let flashOwn=1;const FLASH_K=matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1; // lights the room for a moment; gentler if the system asks for less motion
 
 // start board
 const startBoard=new THREE.Mesh(new THREE.BoxGeometry(2.6,.98,.06),[0,0,0,0,0,0].map((_,i)=>i===4?new THREE.MeshBasicMaterial({map:T.start}):new THREE.MeshStandardMaterial({color:0x1b5f2f})));

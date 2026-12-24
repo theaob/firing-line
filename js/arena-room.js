@@ -14,6 +14,10 @@ for(const[x1,z1,x2,z2]of PILL){b(x1,0,z1,x2,HC,z2,pillM);b(x1-.04,0,z1-.04,x2+.0
 b(-14,0,-18,-13.97,1.05,AZ,trim,v);b(13.97,0,-18,14,1.05,AZ,trim,v);b(-14,0,AZ-.03,14,1.05,AZ,trim,v);
 for(const z of[-14,-6,2,10])for(const x of[-7,7]){b(x-1.6,HC-.1,z-.3,x+1.6,HC-.01,z+.3,trim,v);b(x-1.45,HC-.12,z-.18,x+1.45,HC-.09,z+.18,strip,v);LAMPS.push([AX+x,z,0,5.4,0xfff0d8,1.15])}
 for(const x of[-9,0,9])LAMPS.push([AX+x,-20,0,3.4,0xffb070,.7]);
+for(const[i,[x1,z1,x2,z2]]of PILL.entries()){const x=(x1+x2)/2,t='ABC'[i];sign(t,AX+x,2.05,z2+.012,0,.62,.62,'#1a0d04','#ffc23c');sign(t,AX+x,2.05,z1-.012,Math.PI,.62,.62,'#1a0d04','#ffc23c')}
+for(const[i,x]of[-9,0,9].entries()){sign(['WEST','CENTRE','EAST'][i],AX+x,2.86,-17.95,0,1.5,.4,'#f3efe8','#b5453c');for(let k=0;k<5;k++)b(x-.95+k*.4,.004,-17.6,x-.75+k*.4,.012,-16.9,g(0xffc23c),{collide:false,hit:false})}
+{const y=g(0xffc23c),l=g(0x9aa4cc),n={collide:false,hit:false};for(const x of[-3.9,3.9])b(x-.05,.003,-16.4,x+.05,.01,12.6,l,n);b(-12.6,.003,8.9,12.6,.01,9.02,y,n);for(const s of[-1,1])for(let k=0;k<4;k++){const z=-13+k*7;b(s*13.98-.02,1.05,z,s*13.98+.02,1.2,z+3.4,lip,v)}
+for(let i=0;i<6;i++){const x=-12.6+i*.6;b(x,0,13.55,x+.56,1.95,14,g(i%2?0x5f6c98:0x6b78a6));b(x+.42,.95,13.52,x+.48,1.15,13.55,g(0xf3efe8),v)}b(8.6,0,13.3,11.8,.46,13.85,g(0x7a4a38),{kind:'wood'})}
 sign('COMBAT TEST',AX,3.4,AZ-.05,Math.PI,2.6,.5,'#1a0d04','#ff6a1a');
 }
 

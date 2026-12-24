@@ -16,7 +16,7 @@ function litShader(sh){Object.assign(sh.uniforms,LT);
   sh.fragmentShader='varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   #ifdef RIM
   reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
-  {float rm=1.-abs(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=smoothstep(.55,.8,rm)*vec3(.035,.055,.13);}
+  {float rm=1.-abs(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=smoothstep(.5,.74,rm)*vec3(.085,.105,.19);}
   #else
   reflectedLight.indirectDiffuse*=ltDim.x;reflectedLight.directDiffuse*=ltDim.y;
   #endif

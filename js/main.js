@@ -18,7 +18,7 @@ function update(dt){
   updateFx(worldFx,dt);updateFx(gunFx,dt);
   for(const tr of tracers){if(tr.t>0){tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t/.05)*.7}}
   if(flashT>0){flashT-=dt;if(flashT<=0){for(const w of Object.values(WEP))w.flash.visible=false}}
-  flashLight.intensity*=Math.pow(.0005,dt);vmFlash.intensity=flashLight.intensity*.6;
+  flashLight.intensity*=Math.pow(.0005,dt);vmFlash.intensity=flashLight.intensity*.28*flashOwn;
   if(hmT>0){hmT-=dt;$('hm').style.opacity=Math.min(1,hmT/.08)}
   if(msgT>0){msgT-=dt;if(msgT<=0)msg('')}
   const aT=adsWant&&canAds()?1:0;ads+=Math.sign(aT-ads)*Math.min(Math.abs(aT-ads),dt*6);

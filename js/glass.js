@@ -6,7 +6,7 @@ const GLASS_X=900,GY=4.2;
 function leaf(len,w,up,droop,mat){const p=[],n=5,at=i=>{const t=i/n;return[w*Math.sin(Math.PI*Math.min(1,t*.92+.08))*.5,up*t-droop*t*t,-len*t]};
   for(let i=0;i<n;i++){const a=at(i),b=at(i+1),L0=[-a[0],a[1]-.03,a[2]],R0=[a[0],a[1]-.03,a[2]],C0=[0,a[1]+.02,a[2]],L1=[-b[0],b[1]-.03,b[2]],R1=[b[0],b[1]-.03,b[2]],C1=[0,b[1]+.02,b[2]];
     for(const[q,r,s]of[[L0,C0,C1],[L0,C1,L1],[C0,R0,R1],[C0,R1,C1]]){p.push(...q,...s,...r);p.push(...q,...r,...s)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.userData.noHit=true;return m} // leaves do not stop rounds
 function buildGlass(){return buildLevel(GLASS_X,B=>{const{b,d,solid,model,sign,rail,door,shade,L,X}=B,tm=(t,x,y)=>tmat(t,x,y),tx=(w,h,f)=>ctex(w,h,f,1),panes=[];
 const STONE=0xdfe3ee,TRIM=0xf3efe8,DK=0x2b3054,DK2=0x232a4c,IRON=0x39476f,OR=0xff7a2a,YE=0xffc23c,TE=0x1f6f73,RED=0x9c3a3f,WOOD=0x7a4a38,WOOD2=0x5e362c,G1=0x3f8f5a,G2c=0x2f7350,G3=0x63ad68;
 const marT=tx(256,256,(g,w,h)=>{for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#aeb8d2':'#c9d1e4';g.fillRect(x*128,y*128,128,128)}g.strokeStyle='rgba(110,122,165,.4)';g.lineWidth=2;for(let i=0;i<7;i++){let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++)g.lineTo(x+=Math.random()*40-10,y+=Math.random()*40-10);g.stroke()}g.strokeStyle='rgba(50,60,110,.35)';g.lineWidth=3;g.strokeRect(0,0,128,128);g.strokeRect(128,128,128,128)}),
@@ -54,7 +54,11 @@ for(const s of[-1,1]){model(s*2.1,0,21,0,g=>{const q=new THREE.Mesh(new THREE.Cy
 sign('SERVICE',11.7,2.72,20.42,0,1.3,.34,'#f3efe8','#1f6f73');glow(11.7,21.4,0,3.8,0xffb870,1);flood(11.7,3.6,20.6,.3,0,0xffd9a0);d(11.4,3.6,20.4,12,3.75,20.75,DK);glow(0,22.6,0,4,0xffd9a0,.8);
 door('front',-1.4,0,20,1.4,2.8,20.4,[2.75,0],WOOD);door('side',11,0,20,12.4,2.4,20.4,[1.4,0],0x3f6f8f);
 // response van that pulls up outside the gate for the way out
-{const keep=L.root.children.length;L.rescue=new THREE.Group();L.live.add(L.rescue);const g=L.rescue;g.position.set(X(0),0,44.4);g.rotation.y=Math.PI/2;ext([[-2.48,.38],[2.4,.38],[2.48,.66],[2.4,1.02],[1.66,1.14],[1.16,1.98],[-2.42,2.03],[-2.48,1.86]],2.0,mt(0x27346b),g,.05);ext([[1.72,1.14],[1.24,1.9],[1.14,1.9],[1.6,1.12]],1.7,mt(GLASS),g,.01);for(const k of[-1,1]){bm(.03,.34,4.2,mt(0xff7a2a),k*1.005,.92,.1,g);bm(.36,.14,.05,mb(0xfff0c0),k*.68,.72,-2.47,g);bm(.5,.12,.22,mb(k>0?0x5aa0ff:0xff5a3a),k*.4,2.1,-.7,g)}wheels(g,[1.55,-1.55],.94,.35);g.traverse(o=>{if(o.isMesh&&!o.userData.noInk&&!o.material.isMeshBasicMaterial)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),lineMat))});toonify(g);casts(g)}
+{const keep=L.root.children.length;L.rescue=new THREE.Group();L.live.add(L.rescue);const g=L.rescue;g.position.set(X(0),0,44.4);g.rotation.y=Math.PI/2;ext([[-2.48,.38],[2.4,.38],[2.48,.66],[2.4,1.02],[1.66,1.14],[1.16,1.98],[-2.42,2.03],[-2.48,1.86]],2.0,mt(0x27346b),g,.05);ext([[1.72,1.14],[1.24,1.9],[1.14,1.9],[1.6,1.12]],1.7,mt(GLASS),g,.01);for(const k of[-1,1]){bm(.03,.34,4.2,mt(0xff7a2a),k*1.005,.92,.1,g);bm(.36,.14,.05,mb(0xfff0c0),k*.68,.72,-2.47,g);bm(.5,.12,.22,mb(k>0?0x5aa0ff:0xff5a3a),k*.4,2.13,-.7,g);
+  // cab window and mirror, sliding side door, grille over the rear glass, bumpers and the unit's name
+  bm(.03,.46,.78,mt(GLASS),k*1.005,1.5,-.82,g);bm(.16,.24,.08,mt(0x3a4170),k*1.1,1.36,-1.3,g);for(const z of[-.32,.98])bm(.03,1.36,.03,mt(0x1c2450),k*1.012,1.22,z,g);bm(.04,.05,.2,mt(0xe9edf7),k*1.02,1.2,-.16,g);bm(.05,.06,1.5,mt(0x3a4170),k*1.02,1.86,.4,g);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.42),new THREE.MeshStandardMaterial({map:label('UNIT 7 · RESPONSE',640,116,'#f3efe8','#27346b',86)}));p.position.set(k*1.03,1.45,1.12);p.rotation.y=k*Math.PI/2;p.userData.noInk=true;g.add(p);bm(.16,.36,.05,mb(0xe0483a),k*.86,.9,2.48,g)}
+  bm(1.94,.18,.14,mt(0x3a4170),0,.42,-2.48,g);bm(1.94,.18,.14,mt(0x3a4170),0,.42,2.5,g);bm(1.3,.2,.04,mt(0x1c2450),0,.7,-2.5,g);bm(.03,1.4,.03,mt(0x1c2450),0,1.24,2.5,g);bm(1.6,.1,.5,mt(0x3a4170),0,2.07,-.7,g);wheels(g,[1.55,-1.55],.94,.35);g.traverse(o=>{if(o.isMesh&&!o.userData.noInk&&!o.material.isMeshBasicMaterial)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),lineMat))});toonify(g);casts(g)}
 b(-18,-.4,40.4,18,0,50,tm(paveT,14,4),{kind:'concrete'});d(-18,0,49.6,18,2.4,50,0x27304f);glow(0,42,0,4.4,0xffd9a0,.8);
 // iron gate: two leaves that slide away
 for(const s of[-1,1])door(s<0?'gl':'gr',s<0?-2.4:0,0,40.1,s<0?0:2.4,2.9,40.3,[s*2.35,0],0x2b3054);
@@ -82,7 +86,7 @@ for(const s of[-1,1]){solid(s*2.62-.14,0,-14,s*2.62+.14,3.4,-8,{clear:true,rail:
 /* ---- balustrades with glass, columns ---- */
 const bal=(x1,z1,x2,z2)=>{const ax=x1===x2,len=ax?z2-z1:x2-x1,n=Math.round(len/2),q=len/n;rail(x1,z1,x2,z2,GY,{block:false,c:IRON,see:true});solid(Math.min(x1,x2)-.05,GY,Math.min(z1,z2)-.05,Math.max(x1,x2)+.05,GY+3.4,Math.max(z1,z2)+.05,{clear:true,rail:true})};
 // slim rails, with a pane between each pair of posts
-const balG=(x1,z1,x2,z2)=>{const ax=x1===x2,len=ax?z2-z1:x2-x1,n=Math.max(1,Math.round(len/2)),q=len/n,t=.035;for(let i=0;i<=n;i++){const x=ax?x1:x1+q*i,z=ax?z1+q*i:z1;d(x-t,GY,z-t,x+t,GY+1.08,z+t,IRON);if(i<n)pane(ax?x1:x+q/2,GY+.56,ax?z+q/2:z1,ax?.025:q-.14,.86,ax?q-.14:.025,{tag:'rail'})}
+const balG=(x1,z1,x2,z2)=>{const ax=x1===x2,len=ax?z2-z1:x2-x1,n=Math.max(1,Math.round(len/2)),q=len/n,t=.035;for(let i=0;i<=n;i++){const x=ax?x1:x1+q*i,z=ax?z1+q*i:z1;d(x-t,GY,z-t,x+t,GY+1.08,z+t,IRON,{hit:false});if(i<n)pane(ax?x1:x+q/2,GY+.56,ax?z+q/2:z1,ax?.025:q-.14,.86,ax?q-.14:.025,{tag:'rail'})}
   d(Math.min(x1,x2)-t,GY+1.04,Math.min(z1,z2)-t,Math.max(x1,x2)+t,GY+1.11,Math.max(z1,z2)+t,YE);solid(Math.min(x1,x2)-.05,GY,Math.min(z1,z2)-.05,Math.max(x1,x2)+.05,GY+3.4,Math.max(z1,z2)+.05,{clear:true,rail:true})};
 balG(-5.2,-14,-5.2,14);balG(5.2,-14,5.2,14);balG(-5.2,14,5.2,14);balG(-5.2,-14,-2.6,-14);balG(2.6,-14,5.2,-14);
 const COL=[];for(const s of[-1,1])for(const z of[-9.5,-2.5,4.5,11.5]){const x=s*5.45;b(x-.22,0,z-.22,x+.22,3.9,z+.22,STONE,{kind:'concrete'});d(x-.3,0,z-.3,x+.3,.35,z+.3,IRON);d(x-.3,3.6,z-.3,x+.3,3.9,z+.3,TRIM);b(x-.13,GY,z-.13,x+.13,8.5,z+.13,IRON);COL.push([x-.22,z-.22,x+.22,z+.22])}
@@ -125,7 +129,7 @@ glow(11.8,1.2,0,4.6,0xffd090,1.2);glow(12.2,-3.8,0,3.4,0xffb870,.8);glow(12,7.4,
 /* ---- salon, west gallery: glass wall ---- */
 wl(-16.4,GY,-8.4,-8,7.8,-8,libT);wl(-16.4,GY,10,-8,7.8,10.4,libT);wl(-16.4,GY,-8,-16,7.8,10,libT);b(-16.4,7.7,-8.4,-8,8,10.4,DK);d(-16,GY,-8,-8.4,GY+.01,10,tm(T.wood,3,6),{kind:'wood'});
 d(-14.8,GY+.01,-5.4,-9.2,GY+.02,7.4,tm(rg,1.5,3),{kind:'mat'});
-for(let i=0;i<=4;i++)d(-8.3,GY,-2+i*2.5-.06,-8.1,7.4,-2+i*2.5+.06,IRON);b(-8.35,GY,-2,-8.05,GY+.3,8,IRON);d(-8.3,7.3,-2,-8.1,7.42,8,IRON);for(let i=0;i<4;i++)pane(-8.2,GY+1.7,-.75+i*2.5,.05,2.76,2.36,{tag:'wall',col:true});
+for(let i=0;i<=4;i++)d(-8.3,GY,-2+i*2.5-.06,-8.1,7.4,-2+i*2.5+.06,IRON,{hit:false});b(-8.35,GY,-2,-8.05,GY+.3,8,IRON);d(-8.3,7.3,-2,-8.1,7.42,8,IRON);for(let i=0;i<4;i++)pane(-8.2,GY+1.7,-.75+i*2.5,.05,2.76,2.36,{tag:'wall',col:true});
 const SAL=[sofa(-12.6,GY,-2.6,Math.PI,2.2,TE),table(-11.6,1.2,-10.4,3.8,GY),sofa(-14.2,GY,5.4,Math.PI/2,2.2,TE),table(-12.6,7,-10.2,8,GY)];for(const z of[-5.4,1.6,7.4])for(const x of[-15.96])d(x-.02,GY+1.1,z-.9,x+.06,GY+2.5,z+.9,mb(z===1.6?0xc98a4a:0x4a7a9a));for(const z of[-5.4,1.6,7.4])for(const[y1,y2,z1,z2]of[[1.02,1.12,-1,1],[2.48,2.58,-1,1],[1.02,2.58,-1,-.9],[1.02,2.58,.9,1]])d(-15.98,GY+y1,z+z1,-15.88,GY+y2,z+z2,YE);
 strip2(-12,7.62,-3.4,.9,.9,0xffe6b4);strip2(-12,7.62,4.6,.9,.9,0xffe6b4);glow(-12,-3.4,1,4.6,0xffd090,1.15);glow(-12,4.6,1,5,0xffd090,1.15);pot(-15.2,GY,-7.1,.42,.6);fern(-15.2,GY+.6,-7.1,1.2,9);pot(-15.2,GY,9.2,.42,.6);fern(-15.2,GY+.6,9.2,1.2,9);sign('SALON',-7.97,7.05,-5.3,Math.PI/2,1.1,.3,'#f7e6bd','#27346b');
 /* ---- ambassador's study ---- */
@@ -138,7 +142,7 @@ for(const s of[-1,1]){pot(s*2,GY,-21.3,.4,.6);fern(s*2,GY+.6,-21.3,1.1,8);solid(
 // landing furniture: cover for the fight under the broken roof
 const LAN=[[-7.2,-16.2,-4.4,-15.4],[4.4,-16.2,7.2,-15.4]];for(const q of LAN)planter(...q,GY);const GAL=[[-7.9,-1.4,-7,.6],[7,8,7.9,10],[-1.6,16.4,1.6,17.2]];planter(...GAL[2],GY);b(-7.95,GY,-1.4,-7.2,GY+1.05,.6,WOOD,{kind:'wood'});d(-7.96,GY+1.05,-1.45,-7.15,GY+1.12,.65,TRIM);b(7.2,GY,8,7.95,GY+1.05,10,WOOD,{kind:'wood'});d(7.15,GY+1.05,7.95,7.96,GY+1.12,10.05,TRIM);
 /* ---- pickups ---- */
-for(const[t,x,y,z,s]of[['ammo',-8.4,0,36.8,0],['flash',13.6,0,15.2,1],['ammo',9.4,0,19,1],['ammo',9.6,0,-4.8,2],['ammo',7.1,0,8.6,2],['flash',6.9,GY,-20.8,3],['ammo',-6.9,GY,-20.8,3],['flash',-5.6,GY,-31,4],['ammo',5.4,GY,-31,4],['ammo',3.2,GY,-21.2,5],['ammo',2.2,0,18.8,6],])pickup(B,t,x,y,z,s);
+for(const[t,x,y,z,s]of[['ammo',-8.4,0,36.8,0],['flash',13.6,0,15.2,1],['ammo',9.4,0,19,1],['ammo',9.6,0,-4.8,2],['ammo',7.1,0,8.6,2],['flash',6.9,GY,-20.8,3],['ammo',-6.9,GY,-20.8,3],['flash',-5.6,GY,-31,4],['ammo',5.4,GY,-31,4],['ammo',3.2,GY,-21.2,5],['ammo',2.2,0,18.8,6],['ammo',-7,0,13.2,6],['ammo',1.5,GY,-18.4,6],['ammo',2.9,0,23.2,6],])pickup(B,t,x,y,z,s);
 L.covers={HED,COL,PLA,LIB,LSH,SAL,STU,LAN,GAL};L.beamM=beams(L.beams);L.root.add(L.beamM);L.glass=makeGlass(L,panes);
 // lamps and chandeliers never move on their own, so they share draw calls
 {const list=L.live.children.filter(o=>o.isMesh);for(const o of list)o.updateMatrixWorld(true);const g=new THREE.Group();L.live.add(g);for(const o of list)g.add(o);mergeInto(g,list)}
@@ -154,7 +158,7 @@ const CIVS=[{id:'a',name:'Tomas',coat:0x8c3444,coat2:0x8c3444,shirt:0xf3efe8,ski
  {id:'d',name:'the ambassador',coat:0x1f6f73,coat2:0x195a5e,shirt:0xf3efe8,skin:0xa9714f,hair:0xd5d8e4,trouser:0x2b3054,style:'bun'}];
 
 /* ---------- the script (see ferry.js for how stages work) ---------- */
-const GLASSH={id:'glass',key:'glass',title:'Glasshouse',par:'Gold: no deaths, 50% accuracy, under 9 minutes. Silver: two deaths at most.',goldT:540,quiet:1,red:.5,powerAt:i=>i<5,friend:'You hit a hostage',
+const GLASSH={id:'glass',key:'glass',title:'Glasshouse',par:'Gold: no deaths, 50% accuracy, under 7 minutes. Silver: two deaths at most.',goldT:420,quiet:1,red:.5,powerAt:i=>i<5,friend:'You hit a hostage',
  brief:{text:'Black Tide walked into a reception at the Corvane embassy and shut the doors behind them. Four people are still inside. Kestrel goes in through the garden, and nobody leaves without them.',steps:['Cross the garden and slip in by the service door','Flash the library and free the first hostage','Take the atrium and the salon above it','Find the ambassador, then bring all four to the van'],go:'Enter the garden'},
  make(){const L=buildGlass(),w={L,Z:glassZones(L)},o=L.ox,E=new THREE.Group();E.position.set(o,0,4);L.root.add(E);const n=nightSky(E);n.moon.position.set(60,95,-105);n.moon.lookAt(0,0,0);const gd=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),mb(0x16213f));gd.position.y=-.45;E.add(gd);
   w.people=CIVS.map(c=>mkCiv(L,c));for(const c of w.people){scene.remove(c.root);scene.add(c.root)}

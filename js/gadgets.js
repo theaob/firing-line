@@ -29,7 +29,7 @@ function updateNades(dt){for(const n of nadeLive){if(!n.on)continue;n.t-=dt;cons
 function clearNades(){for(const n of nadeLive){n.on=false;n.g.visible=false}flashA=0;$('flash').style.opacity=0;throwT=0}
 let flashA=0,flashH=0,flashR=1;
 function goFlash(p){at(p,()=>sfx.bang(),14);const o=p.clone();o.y+=.12;emit(worldFx,T.star,o,new V3(),{s0:.5,s1:3.4,life:.12});for(let i=0;i<5;i++)emit(worldFx,T.puff,o,new V3(rnd(-1.6,1.6),rnd(.2,1.6),rnd(-1.6,1.6)),{s0:.3,s1:rnd(1,1.7),life:rnd(.7,1.3),drag:3,c:0xe6e9f6,a:.75});
-  flashLight.position.copy(o);flashLight.intensity=6;
+  flashLight.position.copy(o);flashLight.intensity=6;flashOwn=1;
   // the player: full strength in view and close, much less when looking away
   const e=cam.position,d=e.distanceTo(o);if(losClear(e.x,e.y,e.z,o.x,o.y,o.z)){const v=o.clone().sub(e).normalize(),f=cam.getWorldDirection(new V3()).dot(v),k=Math.max(0,Math.min(1,1.3-d/17))*(f>.55?1:f>0?.7:.28);if(k>.08){flashA=Math.max(flashA,Math.min(1,k*1.1));flashH=.15+k*1.0;flashR=1/(.5+k*1.3);sfx.ring(k)}}
   for(const q of foes){if(q.state==='dead'||q.off)continue;const y=q.pos.y+1.5-.5*q.c,r=q.pos.distanceTo(o);if(r>12||!losClear(q.pos.x,y,q.pos.z,o.x,o.y,o.z))continue;const away=Math.abs(angD(Math.atan2(-(o.x-q.pos.x),-(o.z-q.pos.z)),q.yaw))>1.9;

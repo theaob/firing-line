@@ -14,7 +14,7 @@ const mudT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#5d5a78',420,.07);for(let i=0;i<2
  offT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#c9c3b8',120,.03);g.fillStyle='#4a5a90';g.fillRect(0,h*.66,w,h*.34);g.fillStyle='rgba(40,40,80,.3)';for(let i=0;i<4;i++)g.fillRect(i*64,0,3,h)});
 const crateM=tm(crateT,1,1);
 L.lamps=[];L.beams=[];const glow=(x,z,st,r,c,s,sw)=>L.lamps.push([X(x),z,st,r,c,s,sw]),flood=(x,y,z,ax,az,c)=>L.beams.push([X(x),y,z,ax,az,c]);
-const lampB=(x1,y1,z1,x2,y2,z2,c=0xffe2b0)=>{d(x1-.06,y1-.02,z1-.06,x2+.06,y2+.05,z2+.06,DK);d(x1,y1-.05,z1,x2,y1,z2,mb(c))};
+const lampB=(x1,y1,z1,x2,y2,z2,c=0xffe2b0)=>{d(x1-.06,y1-.02,z1-.06,x2+.06,y2+.05,z2+.06,DK,{hit:false});d(x1,y1-.05,z1,x2,y1,z2,mb(c),{hit:false})};
 const pane=(x,y,z,w,h,dp)=>panes.push({p:[X(x),y,z],s:[w,h,dp],col:{min:new V3(X(x-w/2),y-h/2,z-dp/2),max:new V3(X(x+w/2),y+h/2,z+dp/2),clear:true}});
 // a lamp on a pole; it goes out with the power
 const mast=(x,z,ax,az,r=5,s=1.05,c=0xffc27a)=>{b(x-.09,QY,z-.09,x+.09,QY+4.3,z+.09,DK);d(x-.3,QY,z-.3,x+.3,QY+.16,z+.3,DK2);const lx=x+ax*.7,lz=z+az*.7;d(Math.min(x,lx)-.05,QY+4.2,Math.min(z,lz)-.05,Math.max(x,lx)+.05,QY+4.32,Math.max(z,lz)+.05,DK);lampB(lx-.26,QY+4.06,lz-.26,lx+.26,QY+4.16,lz+.26);flood(lx,QY+4.05,lz,0,0,0xffd29a);glow(lx,lz,0,r,c,s,1)};
@@ -34,7 +34,7 @@ for(const s of[-1,1]){b(s>0?16.4:-16.8,0,44,s>0?16.8:-16.4,4.6,66,tm(quayT,8,1.6
 const rock=(x,z,s,h=1)=>{model(x,0,z,x*3,g=>{ell(.95*s,.8*s*h,.75*s,mt(0x5a5f86),0,.3*s,0,g);ell(.6*s,.55*s*h,.6*s,mt(0x474c74),.6*s,.2*s,.25*s,g);ell(.5*s,.4*s,.55*s,mt(0x3b6a5c),-.55*s,.18*s,-.2*s,g)},'concrete');solid(x-.8*s,0,z-.62*s,x+.8*s,1.02*s*h,z+.62*s);shade(x,.012,z,3*s,2.4*s)};
 rock(-12.6,59,1.2);rock(11.5,62.5,1.4);cont(-1.7,59.8,'z','rd','',0,false);shade(-1.7,.012,59.8,3.6,8);rock(12.6,53,1.3);rock(-14.6,50.6,1.1);rock(.9,52,1.1);
 // a barge left lying on the mud: the big screen between you and the steps
-model(-5.8,0,54.6,0,g=>{const h=ext([[-3.6,.05],[3.2,.05],[4.3,1.75],[4.1,2.0],[-3.9,2.0],[-4,.6]],2.7,mt(0x7a3f3a),g,.08);h.rotation.set(0,0,0);g.rotation.set(0,Math.PI/2,0);bm(2.9,.16,8,mt(0x4a2a30),0,2.03,0,g);bm(2.1,1.0,1.9,mt(W1),0,2.55,2.4,g);bm(2.14,.4,1.4,mt(0x27346b),0,2.75,2.4,g);bm(2.3,.1,2.1,mt(OR),0,3.1,2.4,g);bm(.1,2.4,.1,mt(DK),0,3.2,-1.4,g)});solid(-9.9,0,53.2,-1.8,2.1,56);shade(-5.8,.012,54.6,10,4.6);L.covers.BAR=[-9.9,53.2,-1.8,56];
+model(-5.8,0,54.6,0,g=>{const h=ext([[-3.6,.05],[3.2,.05],[4.3,1.75],[4.1,2.0],[-3.9,2.0],[-4,.6]],2.7,mt(0x7a3f3a),g,.08);h.rotation.set(0,0,0);g.rotation.set(0,Math.PI/2,0);bm(2.9,.16,8,mt(0x4a2a30),0,2.03,0,g);bm(2.1,1.0,1.9,mt(W1),0,2.55,2.4,g);bm(2.14,.4,1.4,mt(0x27346b),0,2.75,2.4,g);bm(2.3,.1,2.1,mt(OR),0,3.1,2.4,g);bm(.1,2.4,.1,mt(DK),0,3.2,-1.4,g)});solid(-9.9,0,53.2,-1.8,2.1,56);solid(-4.56,2.1,53.44,-2.24,3.16,55.76);shade(-5.8,.012,54.6,10,4.6);L.covers.BAR=[-9.9,53.2,-1.8,56];
 // the boat that dropped you
 model(-10.6,0,63.4,.5,g=>{ext([[-1.5,.05],[1.3,.05],[1.9,.5],[-1.5,.42]],1.1,mt(DK),g,.08);for(const s of[-1,1]){const t=cz(.2,.2,3,mt(0x3f4a86),-1.6,.48,g,s*.62,12);t.userData.noInk=true}bm(.4,.4,.3,mt(OR),0,.7,1.6,g)});solid(-11.9,0,61.9,-9.3,.6,64.9);
 // steps up the quay wall
@@ -43,7 +43,7 @@ for(const x of[-13.25,-10.5])b(x,0,44,x+.25,1.1,48.2,ST,{kind:'concrete'});for(c
 /* ---- the jetty, on its piles ---- */
 b(4,2.1,44,9,QY,62,tm(T.wood,3,12),{kind:'wood'});for(const s of[4,8.8])d(s,1.95,44,s+.2,2.12,62,WOOD);for(let z=46.5;z<62;z+=5)for(const x of[4.5,8.5]){model(x,0,z,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.2,.23,2.1,10),mt(0x5e4a4a));q.position.y=1.05;g.add(q);const w=new THREE.Mesh(new THREE.CylinderGeometry(.235,.25,.9,10),mt(0x3b6a5c));w.position.y=.45;g.add(w)},'wood');solid(x-.22,0,z-.22,x+.22,2.1,z+.22);shade(x,.012,z,1,1)}
 rail(4.08,44.2,4.08,61.9,QY,{see:true});rail(8.92,44.2,8.92,61.9,QY,{see:true});rail(4.1,61.9,8.9,61.9,QY,{see:true});
-for(const z of[48.5,58.5]){d(4.02,QY,z-.05,4.12,QY+3,z+.05,DK);d(4.02,QY+2.9,z-.05,5,QY+3,z+.05,DK);lampB(4.7,QY+2.78,z-.2,5.1,QY+2.9,z+.2);flood(4.9,QY+2.76,z,0,0,0xffd29a);glow(5.4,z,0,4,0xffc27a,1)}
+for(const z of[48.5,58.5]){d(4.02,QY,z-.05,4.12,QY+3,z+.05,DK,{hit:false});d(4.02,QY+2.9,z-.05,5,QY+3,z+.05,DK);lampB(4.7,QY+2.78,z-.2,5.1,QY+2.9,z+.2);flood(4.9,QY+2.76,z,0,0,0xffd29a);glow(5.4,z,0,4,0xffc27a,1)}
 /* ---- the quay and the container yard ---- */
 b(-16.4,0,10.4,16.4,QY,44,tm(tarT,12,12),{kind:'concrete'});d(-16.4,0,44,16.4,QY-.02,44.05,tm(quayT,8,1));d(-16.4,QY,43.3,16.4,QY+.02,43.55,YE);d(-16.4,QY-.25,43.95,16.4,QY+.04,44.12,ST);
 for(const[a,c]of[[-16.3,-13.3],[-10.2,4],[9,16.3]])rail(a,43.85,c,43.85,QY,{see:true});for(const x of[-15,-8,-2,2.6,11,15])model(x,QY,43,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,.42,12),mt(DK2));q.position.y=.21;g.add(q);const e=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.1,12),mt(DK));e.position.y=.45;g.add(e)});
@@ -60,7 +60,7 @@ for(const[x,z]of[[-15.4,42.6],[-15.2,36.2],[7,31.8],[-3.2,24],[14.6,18.6]])model
 for(let i=0;i<12;i++){b(-15.95,QY,31.5,-14.55,QY+.3*(i+1),37.5-i*.5,0x9aa4c4);d(-15.95,QY+.3*(i+1),37.42-i*.5,-14.55,QY+.3*(i+1)+.012,37.51-i*.5,YE)}
 b(-15.95,OY-.2,27.6,-12.4,OY,31.5,tm(T.wood,2,2),{kind:'wood'});for(const[x,z]of[[-15.8,27.8],[-12.6,27.8],[-13.8,31.3]])d(x-.08,QY,z-.08,x+.08,OY-.2,z+.08,DK);rail(-14.5,31.7,-14.5,37.4,QY+1.9,{block:false});solid(-14.6,QY,31.6,-14.45,OY+2.6,37.5,{clear:true,rail:true});
 for(const[x1,z1,x2,z2]of[[-12.5,27.6,-12.4,31.5],[-15.95,27.6,-12.4,27.7],[-14.5,31.4,-12.4,31.5]]){b(x1,OY,z1,x2,OY+.88,z2,0x5f6c98);d(x1-.03,OY+.88,z1-.03,x2+.03,OY+.95,z2+.03,OR);solid(x1-.03,OY+.8,z1-.03,x2+.03,OY+.95,z2+.03);solid(x1,OY+1,z1,x2,OY+3.2,z2,{clear:true,rail:true})}
-d(-15.95,OY+2.4,27.6,-12.4,OY+2.5,31.5,DK);for(const[x,z]of[[-15.85,27.7],[-12.5,27.7],[-12.5,31.4]])d(x-.05,OY,z-.05,x+.05,OY+2.4,z+.05,DK);glow(-13.4,29.4,1,2.2,0xffc27a,.4);
+d(-15.95,OY+2.4,27.6,-12.4,OY+2.5,31.5,DK);for(const[x,z]of[[-15.85,27.7],[-12.5,27.7],[-12.5,31.4]])d(x-.05,OY,z-.05,x+.05,OY+2.4,z+.05,DK,{hit:false});glow(-13.4,29.4,1,2.2,0xffc27a,.4);
 mast(-7.6,39.3,0,-1,5);mast(3.2,34.2,-1,0,4.6);mast(10.9,26.8,-1,0,5);mast(-3,28.9,0,-1,4.4);mast(-9.6,21.8,1,0,4.6);mast(5.8,14.4,-1,0,5.4,1.1);glow(14.6,24.7,0,3,0xffb870,.8,1);lampB(15.7,QY+2.95,24.4,15.95,QY+3.05,25);
 // gantry crane over the yard, with a box still on the hook
 for(const s of[-1,1])for(const z of[21.4,27.8]){d(s*15.7-.22,QY,z-.22,s*15.7+.22,14,z+.22,YE)}for(const z of[21.4,27.8])d(-16,13.4,z-.35,16,14.3,z+.35,YE);for(const x of[-15.7,15.7])d(x-.2,13.5,21.4,x+.2,14.1,27.8,YE);d(3.4,13.2,21,6.6,14.8,28.2,DK);for(const z of[23.2,26])d(4.95,11.4,z-.03,5.05,13.3,z+.03,DK2);cont(5,24.6,'z','kt','',8.7,false);
@@ -84,6 +84,13 @@ const rack=(x1,z1,x2,z2)=>{solid(x1-.05,QY,z1-.05,x2+.05,QY+4.7,z2+.05);L.covers
   for(let k=0;k<3;k++){const y=QY+.12+k*1.52;d(x1,y-.1,z1,x2,y,z2,0x3a4a80);let z=z1+.12,n=Math.round(x1*3+z1+k*5);while(z<z2-.6){n++;const l=.7+(Math.abs(n*37)%5)*.19,h=.85+(Math.abs(n*53)%4)*.17,e=Math.min(z2-.08,z+l);d(x1+.08,y,z,x2-.08,y+h,e,cs[Math.abs(n)%6],{kind:'wood'});z=e+.06}}shade((x1+x2)/2,QY+.012,(z1+z2)/2,2.4,(z2-z1)*1.2)};
 for(const x of[-9.6,-3.8,2.6,8.4])for(const[a,c]of[[-11,-4.2],[-2.2,5]])rack(x,a,x+1.2,c);
 for(const q of[[-7,6.4,-5.2,7.6],[-.9,-4,.9,-2.8],[5.2,-13.6,6.9,-12.4],[-1.4,-14.4,.4,-13.2],[12,-8.2,13.6,-7],[11.2,1.6,12.8,2.8],[-13.6,-2.4,-12.2,-1.2],[-6.4,-19,-5,-17.8],[.6,6.6,2.2,7.7]])crate(...q);crate(12.2,-8,13.2,-7.2,.8,QY+1.15,false);
+// the long west wall: pipes, bay numbers, high windows with the moon in them, a switch cabinet and pallets
+for(const[y,c]of[[5.1,0xb5453c],[5.36,ST]])model(-15.86,y,-2.6,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,24.6,10,1).rotateX(Math.PI/2),mt(c));q.userData.noInk=true;g.add(q)},'metal');
+for(let z=-8;z<9;z+=4)d(-16,5,z-.05,-15.74,5.5,z+.05,DK2);for(const z of[-5.6,.6,6.6]){d(-15.99,7.6,z-1.1,-15.94,8.9,z+1.1,mb(0x3a5296));for(const e of[-1.14,-.03,1.08])d(-15.99,7.55,z+e,-15.9,8.95,z+e+.06,DK);d(-15.99,7.5,z-1.16,-15.88,7.6,z+1.16,DK)}
+sign('BAY 1',-15.97,4.2,5.6,Math.PI/2,1.9,.6,'#f3efe8','#27346b');sign('BAY 2',-15.97,4.2,-3.6,Math.PI/2,1.9,.6,'#f3efe8','#27346b');sign('KEEP DOORS SHUT · 4 C',-15.97,4.25,.4,Math.PI/2,2.4,.46,'#1a0d04','#ffc23c');
+b(-16,QY,1.9,-15.62,QY+1.9,3.1,0x5f6c98);d(-15.62,QY+.15,1.98,-15.59,QY+1.75,2.48,0x7583b4);d(-15.62,QY+.15,2.52,-15.59,QY+1.75,3.02,0x7583b4);d(-15.6,QY+1.45,2.1,-15.57,QY+1.62,2.36,mb(0x7dffb0));
+for(let i=0;i<5;i++)for(let k=0;k<4;k++)d(-15.95,QY+i*.15+.03,-6.9+k*.3,-14.95,QY+i*.15+.14,-6.68+k*.3,i%2?0xa9744e:0x9a6845,{kind:'wood'});solid(-15.97,QY,-6.95,-14.93,QY+.76,-5.75);shade(-15.4,QY+.012,-6.35,1.7,1.9);
+d(-15.99,QY+1.05,-1.35,-15.8,QY+1.6,-1.15,0xb5453c);d(-15.99,QY+1.85,-1.45,-15.96,QY+2.1,-1.05,mb(0xf3efe8));
 // loading floor
 cont(3,-20,'x','kt','KTL 4471');cont(-3,-26.6,'x','gr','NORSA LINE');cont(12.8,-17,'z','bl','PORT ASTER');cont(11.4,-26.4,'x','te');for(const z of[-16.4,-23.4])d(-8,QY,z,10,QY+.012,z+.14,YE,{hit:false});
 model(-7.4,QY,-14,.5,g=>{bm(1.05,.75,1.7,mt(YE),0,.62,.2,g);bm(.95,.5,.6,mt(DK),0,1.2,.75,g);for(const s of[-1,1]){bm(.06,1.5,.06,mt(DK),s*.45,1.5,-.35,g);bm(.06,1.4,.06,mt(DK),s*.45,1.5,.85,g);bm(.07,2.2,.09,mt(DK2),s*.28,1.15,-.86,g);bm(.12,.05,1.1,mt(ST),s*.28,.12,-1.45,g);for(const z of[-.45,.75]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.2,14).rotateZ(Math.PI/2),mt(TYRE));w.position.set(s*.52,.27,z);g.add(w)}}bm(1.1,.07,1.4,mt(DK),0,2.26,.25,g)});solid(-8.2,QY,-14.9,-6.5,QY+2.1,-12.8);L.covers.LOW.push([-8.2,-14.9,-6.5,-12.8]);
@@ -121,7 +128,7 @@ function tideZones(L){const o=L.ox,c=L.cols,Z={mud:mkZone(o-16,44,o+16,65.5,0,c)
   cv(Z.yard,V.CON.filter(inY),false);cv(Z.yard,V.LOW.filter(inY),true);cv(Z.ware,V.CON.filter(q=>!inY(q)),false);cv(Z.ware,V.RACK,false);cv(Z.ware,V.LOW.filter(q=>!inY(q)),true);cv(Z.up,V.OFF,true);return Z}
 
 /* ---------- the script (see ferry.js for how stages work) ---------- */
-const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alarm never raised, under 10 minutes. Silver: two deaths at most.',goldT:600,quiet:4,sneak:true,red:.35,powerAt:i=>i<4,friend:'You hit Captain Marr',
+const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alarm never raised, under 9 minutes. Silver: two deaths at most.',goldT:540,quiet:4,sneak:true,red:.35,powerAt:i=>i<4,friend:'You hit Captain Marr',
  brief:{text:'The plans that got four people taken at the embassy came from inside the city. Black Tide is moving something out of Pier 9 on the morning tide, and the unit wants to know where it goes. Go in across the mud, put a tracker on container KTL 4471, and leave the way you came. Nobody should know you were there.',steps:['Cross the mud and climb the quay steps','Slip through the container yard into the warehouse','Plant the tracker on container KTL 4471','Search the shift office, then get out'],go:'Go in across the mud'},
  make(){const L=buildTide(),w={L,Z:tideZones(L)},o=L.ox,E=new THREE.Group();E.position.set(o,0,10);L.root.add(E);const n=nightSky(E);n.moon.position.set(-70,80,100);n.moon.lookAt(0,0,0);
   w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:waveT()}));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-.22,0);L.root.add(w.sea);
@@ -135,9 +142,11 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
   const L=w.L,b=L.boat;b.visible=up;if(up){b.position.set(L.ox-11.7,w.sea.position.y-.35+Math.sin(clock*1.1)*.05,48.6+(m.f.boat?0:15)*(1-(m.f.bk||0)));b.rotation.z=Math.sin(clock*.9)*.025;b.rotation.y=-Math.PI/2;if(m.f.boat)m.f.bk=Math.min(1,(m.f.bk||0)+dt*.3);w.marr.yaw=Math.PI/2+.2;poseFoe(w.marr,0);w.marr.head.rotation.y=Math.sin(clock*.7)*.4}
   L.tracker.visible=m.i>=3||!!m.f.tr;if(L.tracker.visible)L.tracker.children[1].visible=(clock%1)<.55},
  // what is wired up in the yard: the alarm panel and the fuse box
- yardKit(m){setAlarm(m,15.86,QY,22.4,'yard',[15.2,22.4],()=>{m.open('gh');sfx.doorS();for(const[x,z,t]of[[17.6,24.2],[18.4,25.4,'runner'],[17.6,26],[18.8,23.6,'heavy']])m.foe('shut',x,z,{awake:1,slow:.4,t}).z=m.Z.yard,TIDE.floor(m)});
+ yardKit(m){setAlarm(m,15.86,QY,22.4,'yard',[15.2,22.4],()=>{m.open('gh');sfx.doorS();for(const[x,z,t]of[[17.6,24.2],[18.4,25.4,'runner'],[17.6,26],[18.8,23.6,'heavy']].slice(-TIDE.room(m)))m.foe('shut',x,z,{awake:1,slow:.4,t}).z=m.Z.yard,TIDE.floor(m)});
   if(m.power)m.extra.push({id:'fuse',x:m.L.ox-15.3,y:QY,z:13.6,hold:.9,label:'Cut the power',fn:()=>{m.power=false;sfx.powerDown();m.say('wren','Lights are out, and the cameras with them. Someone will come to look at that box. Do not be next to it.');const e=foes.filter(e=>e.state==='patrol'&&e.z===m.Z.yard&&!e.off).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];if(e)curious(e,new V3(m.L.ox-14.4,QY,14))}})},
- wareKit(m){setAlarm(m,15.86,QY,-12,'ware',[15.2,-12],()=>{m.open('bk');sfx.doorS();for(const[x,z,t]of[[6,-32],[7.4,-32.4,'runner'],[6.6,-33.4],[5.2,-33,'heavy']])m.foe('shut',x,z,{awake:1,slow:.4,t}).z=m.Z.ware,TIDE.floor(m)})},
+ wareKit(m){setAlarm(m,15.86,QY,-12,'ware',[15.2,-12],()=>{m.open('bk');sfx.doorS();for(const[x,z,t]of[[6,-32],[7.4,-32.4,'runner'],[6.6,-33.4],[5.2,-33,'heavy']].slice(-TIDE.room(m)))m.foe('shut',x,z,{awake:1,slow:.4,t}).z=m.Z.ware,TIDE.floor(m)})},
+ // how many the alarm brings: four, or fewer if plenty are already up and about
+ room(m){return Math.max(2,Math.min(4,10-m.alive()))},
  floor(m){for(const e of foes)if(e.pos.y<-20){e.pos.y=e.z.y;poseFoe(e,0)}},
  yardCrew(m){m.foe('yard',-9,30,{yaw:0,look:0,route:[[-9,28.6],[-9,35.2]]});m.foe('yard',2.9,30,{t:'runner',yaw:0,look:.5,route:[[2.9,28.4],[2.7,36]]});m.foe('yard',8.8,27,{t:'heavy',yaw:.4,look:.4,route:[[8.6,27.4],[8.2,23.2]]});m.foe('yard',-4.6,21.4,{yaw:-1.2,look:-1.4,route:[[-3,21],[-9,20]]});m.foe('nest',-13.4,29.4,{t:'marksman',yaw:-1.5,look:-1.4});m.foe('yard',2,13,{yaw:Math.PI/2,look:.2,route:[[5,12.8],[-6.6,12.6]]})},
  wareCrew(m){m.foe('ware',-6.1,-1,{yaw:0,look:0,route:[[-6.1,-10],[-6.1,3.6]]});m.foe('ware',6.1,-7,{t:'runner',yaw:0,look:.4,route:[[6.1,-10.4],[6.1,2.6]]});m.foe('ware',11.6,-4,{yaw:0,look:.3,route:[[11,-10.4],[11.2,-.4]]});m.foe('ware',0,-16.4,{t:'heavy',yaw:-1.4,look:-1.2,route:[[-3,-16.4],[7.4,-15.6]]});m.foe('ware',5,-23.6,{yaw:1.5,look:1.3,route:[[7.4,-23.6],[-2.6,-23.2]]})},
@@ -154,7 +163,8 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
  {name:'Warehouse',obj:'Plant the tracker on KTL 4471',goal:[3,3.6,-18.6],cp:{pos:[-13.4,QY,8.4],yaw:-.3},open:['ww'],
   enter(m,r){m.drop('mud');m.drop('jetty');for(const e of foes)if(e.state==='patrol'&&(e.z===m.Z.yard||e.z===m.Z.nest))e.off=true;m.extra=[];TIDE.wareCrew(m);TIDE.wareKit(m);m.say('wren','You are in. Five on the floor and a camera down the middle aisle. KTL 4471 is the orange one at the back.');
    m.use(3,-18.2,QY,'Plant the tracker',2.2,()=>{m.f.tr=1;sfx.twist();sfx.magIn()})},
-  tick(m){return!!m.f.tr}},
+  // whoever is still outside stays outside: a fight in the yard must not follow you through a shut wall
+  tick(m){if(!m.f.dr&&m.lz<4){m.f.dr=1;m.drop('yard');m.drop('nest')}return!!m.f.tr}},
  {name:'Shift office',obj:'Search the shift office',goal:[-12.5,7.4,-17.3],cp:{pos:[-7.6,QY,-20.6],yaw:.6},open:['ww'],
   enter(m,r){m.f.tr=1;TIDE.wareKit(m);m.foe('up',-10.6,-16.2,{yaw:-1.5,look:-1.5});m.foe('up',-13.2,-27.4,{yaw:.2,look:.2,off:1});m.say('wren','The tracker is talking. That is what we came for, but there is a shift office up those stairs, and I would like to know who they answer to.');
    m.use(-12.5,-16.9,OY,'Open the office',0,()=>{m.open('of');sfx.doorS();for(const e of foes)if(e.z===m.Z.up)e.off=false;m.goal=[-12.4,7.3,-24.4];m.obj('Answer the phone');

@@ -96,7 +96,7 @@ function fire(){
   const end=h?h.point:eye.clone().addScaledVector(dir,120);
   tracer(muzzle,end);
   w.flash.visible=!w.sil;w.flash.rotation.z=Math.random()*6;w.flash.scale.setScalar(rnd(.85,1.15));{const k=Math.random()*3|0;w.flash.userData.front.map=T.flash[k];w.flash.userData.side.map=T.jet[k]}muzzleSmoke(w);if(!w.BT)ejectBrass(w);else if(w.ammo>0)startBolt(w);flashT=.035;kick=w.sil?.75:1;slideKick=1;
-  flashLight.position.copy(muzzle);flashLight.intensity=w.sil?0:2.2;
+  flashLight.position.copy(muzzle);flashLight.intensity=w.sil?0:5*FLASH_K;flashOwn=1;
   sfx.shot(w.snd,w.sil);hudAmmo();
   if(!h)return;
   if(w.sil&&A.on)whiz(h.point);

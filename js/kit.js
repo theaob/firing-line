@@ -12,17 +12,17 @@ function buildLevel(ox,fn){
   const X=x=>x+ox,B={L,X,
     // solid box you can see, bump into and shoot
     b:(x1,y1,z1,x2,y2,z2,m,o={})=>box(X(x1),y1,z1,X(x2),y2,z2,typeof m==='number'?mt(m):m,{kind:'metal',...o}),
-    // the same without collision
-    d:(x1,y1,z1,x2,y2,z2,m,o={})=>box(X(x1),y1,z1,X(x2),y2,z2,typeof m==='number'?mt(m):m,{kind:'metal',collide:false,...o}),
+    // the same without collision; hit:false also lets rounds through (paint, rails)
+    d:(x1,y1,z1,x2,y2,z2,m,o={})=>{const q=box(X(x1),y1,z1,X(x2),y2,z2,typeof m==='number'?mt(m):m,{kind:'metal',collide:false,...o});if(o.hit===false){L.deco.push(q);if(y2-y1<.06)q.userData.noInk=true}return q},
     // invisible blocker
     solid:(x1,y1,z1,x2,y2,z2,o={})=>{colliders.push({min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2),...o})},
     // a small model made with the ext/bm/cz helpers
-    model:(x,y,z,ry,make,kind='metal')=>{const g=new THREE.Group();g.position.set(X(x),y,z);g.rotation.y=ry;make(g);L.root.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){o.userData.kind=o.userData.kind||kind;statics.push(o)}});return g},
+    model:(x,y,z,ry,make,kind='metal')=>{const g=new THREE.Group();g.position.set(X(x),y,z);g.rotation.y=ry;make(g);L.root.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){o.userData.kind=o.userData.kind||kind;(o.userData.noHit?L.deco:statics).push(o)}});return g},
     sign:(t,x,y,z,ry,w,h,fg,bg)=>sign(t,X(x),y,z,ry,w,h,fg,bg),
     shade:(x,y,z,w,d)=>L.root.add(shadowBlob(X(x),y,z,w,d)),
     rail:(x1,z1,x2,z2,y,o={})=>{const len=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.round(len/1.6)),t=.03,c=o.c||0xe9edf7,ax=x1===x2;
-      for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;B.d(x-t,y,z-t,x+t,y+1.05,z+t,c)}
-      for(const h of[.45,.75,1.05])B.d(Math.min(x1,x2)-(ax?t:0),y+h-.025,Math.min(z1,z2)-(ax?0:t),Math.max(x1,x2)+(ax?t:0),y+h+.025,Math.max(z1,z2)+(ax?0:t),c);
+      for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;B.d(x-t,y,z-t,x+t,y+1.05,z+t,c,{hit:false})}
+      for(const h of[.45,.75,1.05])B.d(Math.min(x1,x2)-(ax?t:0),y+h-.025,Math.min(z1,z2)-(ax?0:t),Math.max(x1,x2)+(ax?t:0),y+h+.025,Math.max(z1,z2)+(ax?0:t),c,{hit:false});
       if(o.block!==false)B.solid(Math.min(x1,x2)-.05,y,Math.min(z1,z2)-.05,Math.max(x1,x2)+.05,y+(o.top||3.4),Math.max(z1,z2)+.05,o.see?{clear:true,rail:true}:{})},
     // sliding door: not baked, its collider comes and goes
     door:(id,x1,y1,z1,x2,y2,z2,slide,c=0xc8503a)=>{const g=new THREE.Group(),w=x2-x1,h=y2-y1,dp=z2-z1,thin=w<dp;g.position.set(X((x1+x2)/2),(y1+y2)/2,(z1+z2)/2);

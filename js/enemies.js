@@ -6,7 +6,7 @@ function bakePart(build,t=.009){const g=new THREE.Group();build(g);ink(g,t);cons
   for(const hull of[false,true]){const P0=[],N0=[],C0=[];g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||(o.material===inkMat)!==hull)return;const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),a=q.attributes,c=hull?null:o.material.color.clone().convertSRGBToLinear();
     for(let i=0;i<a.position.count;i++){P0.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N0.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));if(c)C0.push(c.r,c.g,c.b)}});
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N0,3));if(!hull)q.setAttribute('color',new THREE.Float32BufferAttribute(C0,3));out.push(q)}return out}
-const LEG=.45,FC={cloth:sm(0x5a3f63),cloth2:sm(0x48324f),vest:sm(0x2b2c40),pouch:sm(0x3b3d57),strap:sm(0x1c1c2c),pant:sm(0x4b5068),pant2:sm(0x3b4058),boot:sm(0x201f2e),hood:sm(0x34293f),mask:sm(0xe8e2ee),eye:sm(0xffb52e),acc:sm(0x2fc4b2),glove:sm(0x232434),gun:sm(0x2d3044),gun2:sm(0x4c526e)};
+const LEG=.45,FC={cloth:sm(0xa8433f),cloth2:sm(0x8a3638),vest:sm(0x2b2c40),pouch:sm(0x3b3d57),strap:sm(0x1c1c2c),pant:sm(0x4b5068),pant2:sm(0x3b4058),boot:sm(0x201f2e),hood:sm(0x4a2a36),mask:sm(0xe8e2ee),eye:sm(0xffb52e),acc:sm(0x2fc4b2),glove:sm(0x232434),gun:sm(0x2d3044),gun2:sm(0x4c526e)};
 const FP={
  torso:bakePart(g=>{ell(.155,.105,.115,FC.pant2,0,.0,0,g);seg(P3(0,.04,0),P3(0,.3,.01),.128,.15,FC.cloth,g);
   for(const x of[-1,1]){ell(.075,.07,.08,FC.cloth,x*.175,.415,0,g);bm(.045,.2,.02,FC.strap,x*.09,.42,-.115,g,-.12)}
@@ -24,7 +24,7 @@ const FP={
   ext([[.26,-.03],[.33,-.03],[.37,-.17],[.3,-.185]],.034,FC.gun2,q,.004);ext([[.13,-.03],[.18,-.03],[.16,-.12],[.11,-.115]],.034,FC.gun,q,.004);ext([[-.02,.022],[-.1,.024],[-.11,-.07],[-.08,-.075],[-.02,-.025]],.04,FC.gun2,q,.005);cz(.02,.02,.07,FC.gun,.16,.055,q,0,12)},.0075),
  thigh:bakePart(g=>{seg(P3(0,-.02,0),P3(0,-LEG+.03,0),.088,.064,FC.pant,g);bm(.05,.11,.1,FC.pant2,.075,-.2,0,g)}),
  shin:bakePart(g=>{seg(P3(0,.0,0),P3(0,-LEG+.08,0),.063,.05,FC.pant,g);ell(.055,.075,.035,FC.strap,0,-.01,-.052,g);seg(P3(0,-LEG+.16,0),P3(0,-LEG+.05,0),.058,.056,FC.boot,g);ext([[-.075,-LEG-.0],[.155,-LEG-.0],[.16,-LEG+.045],[.06,-LEG+.095],[-.07,-LEG+.095]],.09,FC.boot,g,.014)})};
-const FOE_EM=0x030408; // a touch of their own light, so they never melt into a dark corner
+const FOE_EM=0x05060b; // a touch of their own light, so they never melt into a dark corner
 const hitM=new THREE.MeshBasicMaterial(),HG={head:new THREE.BoxGeometry(.24,.3,.27),torso:new THREE.BoxGeometry(.44,.58,.34),leg:new THREE.BoxGeometry(.19,.5,.2)};
 const bangT=ctex(64,64,g=>{g.font='700 60px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#1d1a30';g.strokeText('!',32,53);g.fillStyle='#ffcf3e';g.fillText('!',32,53)});
 function mkFoe(x,z,yaw,zone=arenaZone,kind='raider',FPx){const Kd=FOE[kind];FPx=FPx||Kd.P;const root=new THREE.Group(),mat=toonLit({vertexColors:true,defines:{RIM:1}}),hit=[],e={root,mat,hit,K:Kd,kind};scene.add(root);root.scale.setScalar(FPx===Kd.P?Kd.size:1);mat.emissive.setHex(FOE_EM);
@@ -92,13 +92,13 @@ function relocate(e,closer){const cv=pickCover(e,closer);if(cv){claim(e,cv);if(g
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
 // what a round from m towards p meets first, if anything (within len metres)
 function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;return ray.intersectObjects(statics,false)[0]}
-function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const kd=e.K,m=e.arms.localToWorld(new V3(.045,0,-kd.muz)),k=Math.random()*3|0;emit(worldFx,T.flash[k],m,new V3(),{s0:.34,s1:.42,life:.05});at(e.pos,()=>sfx.foeShot(kd.pitch),9);e.kick=1;
+function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const kd=e.K,m=e.arms.localToWorld(new V3(.045,0,-kd.muz)),k=Math.random()*3|0;emit(worldFx,T.flash[k],m,new V3(),{s0:.34,s1:.42,life:.05});at(e.pos,()=>sfx.foeShot(kd.pitch),9);e.kick=1;if(flashLight.intensity<1.5){flashLight.position.copy(m);flashLight.intensity=4*FLASH_K;flashOwn=0}
   const d=e.pos.distanceTo(P.pos),spd=Math.hypot(P.vel.x,P.vel.z),chest=new V3(P.pos.x,P.pos.y+P.h*.62,P.pos.z),eye=new V3(P.pos.x,eyeY(),P.pos.z);
   const sy=e.pos.y+1.55-.62*e.c,seeC=losClear(e.pos.x,sy,e.pos.z,chest.x,chest.y,chest.z),seeH=losClear(e.pos.x,sy,e.pos.z,eye.x,eye.y,eye.z);
   const far=kd.near?Math.max(.12,Math.min(1,1.5-d/kd.near*.75)):1;let pr=kd.acc*Math.max(.2,.86-d*(kd.laser?.008:.022))*(e.first?.45:1)*(1-.5*Math.min(1,spd/5))*(P.h<1.6?.8:1)*(P.ground?1:.6)*(seeC?1:.45);e.first=false;
   const tgt=(seeC?chest:eye).clone();
   if(A.mode==='mission'&&MS.L.glass){ray.set(m,tgt.clone().sub(m).normalize());ray.far=m.distanceTo(tgt);const g=ray.intersectObject(MS.L.glass.mesh)[0];if(g)MS.L.glass.hit(g.instanceId)}
-  // a round only reaches you if nothing you can see is in its way: lamps, rails and leaves stop it too
+  // a round only reaches you if nothing you can see is in its way: the same things that stop yours
   let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
   if(!h){const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),aim=tgt.add(off);h=foeRay(m,aim,60);end=h?h.point:m.clone().addScaledVector(aim.sub(m).normalize(),40)}tracer(m,end);
   if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);addDecal(h.point,n,.12,h.object.userData.kind);impact(h.object.userData.kind,h.point,n)}if(seeC||seeH)sfx.whizz();

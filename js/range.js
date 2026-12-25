@@ -3,14 +3,17 @@
 /* ---------- targets ---------- */
 const LANES=[...Array(8)].map((_,i)=>-8.75+i*2.5), ROWS=[-9,-15,-22,-30,-39];
 // joins many small meshes that share a material into one draw call; geometry is baked into root's space
-function mergeInto(root,list){root.updateWorldMatrix(true,true);const inv=root.matrixWorld.clone().invert(),by=new Map();
+function mergeInto(root,list){const made=[];root.updateWorldMatrix(true,true);const inv=root.matrixWorld.clone().invert(),by=new Map();
   for(const o of list){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o)}
   for(const[mat,os]of by){const P0=[],N0=[],U0=[];
     for(const o of os){o.updateWorldMatrix(true,false);let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(m);
       const a=g.attributes,c=a.position.count,flip=m.determinant()<0;for(let i=0;i<c;i++){const k=flip?i-i%3+[0,2,1][i%3]:i;P0.push(a.position.getX(k),a.position.getY(k),a.position.getZ(k));N0.push(a.normal.getX(k),a.normal.getY(k),a.normal.getZ(k));U0.push(a.uv?a.uv.getX(k):0,a.uv?a.uv.getY(k):0)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N0,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U0,2));
-    const m=new THREE.Mesh(g,mat);m.userData.noInk=true;root.add(m)}
-  for(const o of list)o.parent.remove(o)}
+    const m=new THREE.Mesh(g,mat);m.userData.noInk=true;root.add(m);made.push(m)}
+  for(const o of list)o.parent.remove(o);return made}
+// the solid surfaces of a place once more, depth only and drawn first: whatever they hide is then never shaded. Phones sort this out in hardware
+function depthFirst(root,list){if(IS_TOUCH)return;const p=[];for(const m of list){const a=m.isMesh&&!m.isInstancedMesh&&!Array.isArray(m.material)&&m.material;if(!a||a.transparent||a.alphaTest||!(a.isMeshToonMaterial||a.isMeshBasicMaterial)||a.side!==THREE.FrontSide||!m.visible)continue;m.updateMatrix();const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix).attributes.position.array;for(let i=0;i<g.length;i++)p.push(g[i])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const q=new THREE.Mesh(g,new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,fog:false}));q.renderOrder=-1e3;q.frustumCulled=false;q.userData.noInk=true;root.add(q)}
 const cardM=new THREE.MeshStandardMaterial({color:0xc99a62}),lathM=new THREE.MeshStandardMaterial({color:0xd9a566}),postM=new THREE.MeshStandardMaterial({color:0x39406a}),capM=new THREE.MeshStandardMaterial({color:0xff7a2a});
 function fitTex(t,x0,x1,y0,y1){t.repeat.set(1/(x1-x0),1/(y1-y0));t.offset.set(-x0/(x1-x0),-y0/(y1-y0));return new THREE.MeshStandardMaterial({map:t})}
 const bodyMats=[fitTex(T.body,-.3,.3,.58,1.42),cardM],headMats=[fitTex(T.head,-.15,.15,1.36,1.74),cardM];

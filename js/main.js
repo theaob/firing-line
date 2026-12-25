@@ -16,7 +16,8 @@ function update(dt){
   updateTargets(dt);updateCourse(dt);updateDrops(dt);MS.ambience();
   // particles & effects
   updateFx(worldFx,dt);updateFx(gunFx,dt);
-  for(const tr of tracers){if(tr.t>0){tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t/.05)*.7}}
+  for(const tr of tracers){if(tr.t>0){tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t/.05)*.7}tr.l.visible=tr.t>0}
+  for(const q of pools)for(const m of q.meshes)m.visible=m.count>0;for(const k in decalKinds)decalKinds[k].m.visible=decalKinds[k].m.count>0;
   if(flashT>0){flashT-=dt;if(flashT<=0){for(const w of Object.values(WEP))w.flash.visible=false}}
   flashLight.intensity*=Math.pow(.0005,dt);vmFlash.intensity=flashLight.intensity*.28*flashOwn;
   if(hmT>0){hmT-=dt;$('hm').style.opacity=Math.min(1,hmT/.08)}
@@ -53,7 +54,8 @@ function update(dt){
   // hud
   hudCross();$('spdv').textContent=Math.round(Math.hypot(P.vel.x,P.vel.z)/.0254);
 }
-function frame(now){gfxWatch(now-lastT);const dt=Math.min(.033,(now-lastT)/1000);lastT=now;update(dt);draw();requestAnimationFrame(frame)}
+function frame(now){if(!locked&&now-lastT<30){requestAnimationFrame(frame);return} // menus are drawn at half pace
+  gfxWatch(now-lastT);const dt=Math.min(.033,(now-lastT)/1000);lastT=now;update(dt);draw();requestAnimationFrame(frame)}
 function start(d){if(d&&DIFF[d.diff]){S.diff=d.diff;DF=DIFF[S.diff]}if(d&&+d.sens)S.sens=+d.sens;if(d&&'adsToggle'in d)S.adsToggle=!!d.adsToggle;if(d&&+d.best>S.best)S.best=+d.best;if(d&&+d.bestCourse&&(!S.bestCourse||+d.bestCourse<S.bestCourse))S.bestCourse=+d.bestCourse;if(d&&d.ferry&&typeof d.ferry==='object'&&!Object.keys(S.ferry).length)S.ferry=d.ferry;if(d&&d.glass&&typeof d.glass==='object'&&!Object.keys(S.glass).length)S.glass=d.glass;if(d&&d.tide&&typeof d.tide==='object'&&!Object.keys(S.tide).length)S.tide=d.tide;if(d&&d.qual&&typeof d.qual==='object'&&!Object.keys(S.qual).length)S.qual=d.qual;if(d&&d.touch&&typeof d.touch==='object')Object.assign(S.touch,d.touch);if(d&&d.gfx&&typeof d.gfx==='object')S.gfx=d.gfx;gfxApply();showSens();hudAmmo();hudTop();if(IS_TOUCH){touchSettings();layoutPads();menuUI()}requestAnimationFrame(frame)}
 W.claude?.hot?.ready?W.claude.hot.ready(start):start(W.claude?.hot?.data??{});
 W.__fl={A,MS,mkZone,K,S,update,moveP:movePlayer,get colliders(){return colliders},kill:hurtFoe,step:dt=>updateArena(dt),foes,arenaEnter,arenaStart,arenaLeave,losClear,navPath,P,R,C,CT,startRound,targets,cam,scene,vmScene,vmCam,vmRoot,rifleM,pistolM,renderer,WEP,pools,cur:()=>cur};

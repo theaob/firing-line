@@ -29,10 +29,26 @@ function buildLevel(ox,fn){
       const p=(a,b,e,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,e),m);q.position.set(x,y,z);q.userData.kind='metal';g.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat));return q};
       const t=.12,parts=[thin?p(t,h,dp,0,0,0,mt(c)):p(w,h,t,0,0,0,mt(c))];
       for(const s of[-1,1]){thin?p(.03,.5,dp*.5,s*.075,h*.22,0,mb(0x27346b)):p(w*.5,.5,.03,0,h*.22,s*.075,mb(0x27346b));thin?p(.06,.05,.3,s*.09,-.1,dp*.28,mt(0xe9edf7)):p(.3,.05,.06,w*.28,-.1,s*.09,mt(0xe9edf7))}
-      toonify(g);casts(g);L.live.add(g);const D={id,g,parts,slide,home:g.position.clone(),k:0,open:false,col:{min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2)}};L.doors[id]=D;return D}};
+      fuse(g);toonify(g);casts(g);L.live.add(g);const D={id,g,parts,slide,home:g.position.clone(),k:0,open:false,col:{min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2)}};L.doors[id]=D;return D}};
   fn(B);
   bakeLevel(L);L.root.add(L.live);L.root.visible=false;scene.add(L.root);
   [colliders,statics,buildRoot]=keep;return L}
+// a moving object made of plain parts is drawn as one painted mesh, one lit mesh and one set of lines; the parts stay as bullet shapes
+let fuseM=null,fuseB=null;
+function fuse(root){fuseM=fuseM||toonLit({vertexColors:true});fuseB=fuseB||new THREE.MeshBasicMaterial({vertexColors:true});root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),A=[[],[],[]],Z=[[],[],[]],E=[],gone=[];
+  root.traverse(o=>{const m=o.material;if(o.isLineSegments&&m===lineMat){const a=o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)).attributes.position.array;for(const q of a)E.push(q);gone.push(o);return}
+    if(!o.isMesh||Array.isArray(m)||m.map||m.transparent||m===inkMat||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))return;const[P0,N0,C0]=m.isMeshBasicMaterial?Z:A,g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld)).attributes,c=m.isMeshBasicMaterial?m.color:m.color.clone().convertSRGBToLinear();
+    for(let i=0;i<g.position.count;i++){P0.push(g.position.getX(i),g.position.getY(i),g.position.getZ(i));N0.push(g.normal.getX(i),g.normal.getY(i),g.normal.getZ(i));C0.push(c.r,c.g,c.b)}gone.push(o)});
+  for(const o of gone)o.isMesh?o.material=NODRAW:o.parent.remove(o);
+  const mk=(P0,at)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));for(const[k,v]of at)g.setAttribute(k,new THREE.Float32BufferAttribute(v,3));return g};
+  for(const[[P0,N0,C0],m]of[[A,fuseM],[Z,fuseB]])if(P0.length){const q=new THREE.Mesh(mk(P0,[['normal',N0],['color',C0]]),m);q.userData.noInk=true;root.add(q)}
+  if(E.length)root.add(new THREE.LineSegments(mk(E,[]),lineMat))}
+const NODRAW=new THREE.MeshBasicMaterial({transparent:true,visible:false});
+// surfaces drawn from the same picture at different scales share one material: the scale moves into the mesh
+function shareTex(list){const by=new Map();for(const m of list){const a=m.material,t=!Array.isArray(a)&&a.map;if(!t||!t.image||!m.geometry.attributes.uv||Object.prototype.hasOwnProperty.call(a,'customProgramCacheKey')||!(a.isMeshStandardMaterial||a.isMeshBasicMaterial))continue;
+    if(!by.has(t.image))by.set(t.image,[]);const L=by.get(t.image);let q=L.find(({a:b,t:s})=>b.type===a.type&&b.side===a.side&&b.transparent===a.transparent&&b.opacity===a.opacity&&b.alphaTest===a.alphaTest&&b.depthWrite===a.depthWrite&&b.blending===a.blending&&b.polygonOffset===a.polygonOffset&&b.fog===a.fog&&b.color.equals(a.color)&&s.wrapS===t.wrapS&&s.wrapT===t.wrapT&&s.magFilter===t.magFilter&&s.minFilter===t.minFilter&&s.encoding===t.encoding);
+    if(!q){const c=t.clone();c.repeat.set(1,1);c.offset.set(0,0);c.rotation=0;c.needsUpdate=true;const b=a.clone();b.map=c;L.push(q={a,t,b})}
+    t.updateMatrix();m.geometry=m.geometry.clone();m.geometry.attributes.uv.applyMatrix3(t.matrix);m.material=q.b}}
 const MATTE=new Set([0x8c3444,0x7a2c3c]); // carpet: takes no polish
 function bakeLevel(L){L.root.updateMatrixWorld(true);
   const all=L.statics.concat(L.deco);inkLevel(L.root,all.filter(m=>!m.userData.noInk));
@@ -45,7 +61,7 @@ function bakeLevel(L){L.root.updateMatrixWorld(true);
   L.shapes=all;
   // originals leave the scene but keep their world matrix, which is all the bullet raycasts need
   for(const m of all){let r=m;while(r.parent&&r.parent!==L.root)r=r.parent;if(r.parent)L.root.remove(r)}
-  mergeInto(L.root,tex);toonify(L.root);shadowy(L.root)}
+  shareTex(tex);mergeInto(L.root,tex);{const s=L.root.children.filter(o=>o.isMesh&&o.material===shadowM);if(s.length>1)mergeInto(L.root,s)}toonify(L.root);shadowy(L.root);depthFirst(L.root,L.root.children.filter(o=>o!==L.live&&(o.material&&(o.material.isMeshToonMaterial||o.material.vertexColors))))}
 
 /* ---------- vehicles: length runs along z, the front points to -z ---------- */
 const GLASS=0x27346b,TYRE=0x23243a;
@@ -86,7 +102,7 @@ function pickup(B,type,x,y,z,stage){const k=new THREE.Group();k.position.set(B.X
   const a=(w,h,d,m,y1,x1=0,z1=0)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt(m));q.position.set(x1,y1,z1);k.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat))};
   if(type==='flash'){a(.44,.2,.3,0x3a4170,.3);a(.46,.04,.32,0xff7a2a,.4);for(const s of[-1,1]){const g=nadeModel(new THREE.Group(),2.2);g.position.set(s*.1,.5,0);k.add(g)}}
   else{a(.5,.26,.3,0x5f8f5a,.33);a(.53,.05,.33,0x47704a,.47);a(.51,.07,.31,0xff7a2a,.33);for(const s of[-1,0,1])a(.05,.05,.16,0xd9a441,.52,s*.12)}
-  toonify(k);casts(k);B.L.live.add(k);const it={type,g:k,pos:k.position,stage};B.L.items.push(it);return it}
+  fuse(k);toonify(k);casts(k);B.L.live.add(k);const it={type,g:k,pos:k.position,stage};B.L.items.push(it);return it}
 
 /* ---------- weather and horizon ---------- */
 // falling streaks in a box that follows the camera; anything inside a roofed box is moved off screen

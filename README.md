@@ -10,7 +10,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
 - **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
 - **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back
-- Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break
+- Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
 - In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
@@ -18,7 +18,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
 - Four kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, and marksmen in green whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
-- Graphics on Low, Medium or High, or effect by effect: procedural noise, normal mapping, roughness, ambient occlusion, soft shadows, subsurface scattering, planar reflections, water caustics, rim light, volumetric fog, bloom and ACES filmic tone mapping. Phones start on Medium and computers on High, and the game steps down by itself if it runs slowly
+- Graphics on Auto, Lowest, Low, Medium or High, or effect by effect: procedural noise, normal mapping, roughness, ambient occlusion, soft shadows, subsurface scattering, planar reflections, water caustics, rim light, volumetric fog, bloom and ACES filmic tone mapping. Auto picks a level for the device, then steps down and draws fewer pixels if the game runs slowly
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Bolt-action sniper rifle with a scope: hold your breath or crouch to steady it

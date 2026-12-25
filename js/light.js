@@ -13,7 +13,7 @@ function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
   lq=instanceMatrix*lq;ln=mat3(instanceMatrix)*ln;
   #endif
   vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`+gxVert);
-  sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_begin>',gxSunOnly).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   #ifdef RIM
   reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
   #ifndef GX_RIM
@@ -47,7 +47,8 @@ function bakeLamps(lamps,cols,x0,z0,x1,z1,split=1e9,probe=[1.9,7.95]){const R=5,
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 const SH={half:IS_TOUCH?17:23,size:IS_TOUCH?1024:2048};
 sun.castShadow=true;sun.shadow.mapSize.set(SH.size,SH.size);sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun.target);
-{const c=sun.shadow.camera;c.left=c.bottom=-SH.half;c.right=c.top=SH.half;c.near=1;c.far=90;c.updateProjectionMatrix()}
+function shArea(half,size){SH.half=half;SH.size=size;const c=sun.shadow.camera;c.left=c.bottom=-half;c.right=c.top=half;c.near=1;c.far=90;c.updateProjectionMatrix();if(sun.shadow.mapSize.x!==size){sun.shadow.mapSize.set(size,size);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
+shArea(SH.half,SH.size);
 // everything still in a level casts from one positions-only copy, which leaves out ceilings and what hangs from them
 const castM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthFunc:THREE.NeverDepth});
 function casterFrom(list,keep){const p=[],bb=new THREE.Box3(),v=new V3();for(const m of list){m.updateWorldMatrix(true,false);bb.setFromObject(m);if(!keep(bb))continue;const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrixWorld).attributes.position;for(let i=0;i<g.count;i++)p.push(g.getX(i),g.getY(i),g.getZ(i))}

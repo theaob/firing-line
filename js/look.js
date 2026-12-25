@@ -11,11 +11,11 @@ function inkLevel(root,list){const pts=[];for(const m of list){m.updateWorldMatr
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));root.add(new THREE.LineSegments(g,lineMat))}
 inkLevel(scene,statics);
 // draw the level from merged copies; the originals stay as invisible bullet-collision shapes
-mergeInto(scene,statics.map(m=>{const c=m.clone();scene.add(c);m.visible=false;return c}));
+const rangeMs=mergeInto(scene,statics.map(m=>{const c=m.clone();scene.add(c);m.visible=false;return c}));
 for(const m of gongs.map(g=>g.d).concat([startBoard]))m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),lineMat));
 const tInk=new THREE.LineBasicMaterial({color:0x1d1a30});
 for(const t of targets.concat(CT))for(const m of[t.body,t.head])m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),tInk));
-toonify(scene);toonify(vmScene,false);
+toonify(scene);toonify(vmScene,false);depthFirst(scene,rangeMs);
 for(const m of[inkMat,lineMat,tInk])m.color.convertSRGBToLinear();
 
 

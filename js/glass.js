@@ -43,7 +43,7 @@ for(const s of[-1,1])b(s>0?14.6:-16,0,32.6,s>0?16:-14.6,2.5,39.9,tm(hedT,2,2),{k
 const cone=(x,y,z,s)=>model(x,y,z,0,g=>{for(let i=0;i<3;i++){const q=new THREE.Mesh(new THREE.ConeGeometry((.62-i*.13)*s,.95*s,9),mt([G2c,G1,G3][i]));q.userData.ss=.5;q.position.y=(.5+i*.55)*s;g.add(q)}},'mat');
 for(const[x,z]of[[-3.4,38],[3.4,38],[-3.4,22],[3.4,22],[-14.7,22],[8.9,22]]){pot(x,0,z,.42,.6);cone(x,.55,z,.9);solid(x-.4,0,z-.4,x+.4,2.2,z+.4)}
 // fountain: cover in the middle of the garden
-model(0,0,30,0,g=>{const c=(r1,r2,h,y,m,s=16)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s),m);q.position.y=y;g.add(q);return q};c(1.75,1.85,.66,.33,mt(STONE));c(1.85,1.85,.1,.66,mt(TRIM));c(1.6,1.6,.02,.72,mb(0x3a6cc0));c(.28,.4,1.1,1.2,mt(STONE),10);c(.95,.4,.25,1.8,mt(TRIM));c(.86,.86,.02,1.93,mb(0x4a84d8));c(.12,.2,.6,2.2,mt(STONE),8);ell(.22,.22,.22,mt(YE),0,2.6,0,g)},'concrete');pool(L.root,X(0),.745,30,1.58,1.58);pool(L.root,X(0),1.945,30,.85,.85);solid(-1.6,0,28.4,1.6,.74,31.6);solid(-.45,.7,29.55,.45,2.7,30.45);shade(0,.02,30,5.4,5.4);
+model(0,0,30,0,g=>{const c=(r1,r2,h,y,m,s=16)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s),m);q.position.y=y;g.add(q);return q};c(1.75,1.85,.66,.33,mt(STONE));c(1.85,1.85,.1,.66,mt(TRIM));c(1.6,1.6,.02,.72,mb(0x3a6cc0));c(.28,.4,1.1,1.2,mt(STONE),10);c(.95,.4,.25,1.8,mt(TRIM));c(.86,.86,.02,1.93,mb(0x4a84d8));c(.12,.2,.6,2.2,mt(STONE),8);ell(.22,.22,.22,mt(YE),0,2.6,0,g)},'concrete');pool(L.root,X(0),.745,30,1.58,1.58);pool(L.root,X(0),1.945,30,.85,.85);L.leaks=makeLeaks(L.root,X(0),30);solid(-1.6,0,28.4,1.6,.74,31.6);solid(-.45,.7,29.55,.45,2.7,30.45);shade(0,.02,30,5.4,5.4);
 for(const[x,z]of[[-6.8,29.6],[7.4,30.6],[-12.4,36.6],[14.9,31]]){d(x-.06,0,z-.06,x+.06,2.7,z+.06,DK);d(x-.22,2.7,z-.22,x+.22,3.1,z+.22,mb(0xffe9b0));d(x-.28,3.1,z-.28,x+.28,3.18,z+.28,DK);solid(x-.12,0,z-.12,x+.12,2.7,z+.12);glow(x,z,0,4.8,0xffcf90,1)}
 // their van, left on the lawn
 van(B,-11.6,24.6,true,0x3a4060);
@@ -165,7 +165,7 @@ const GLASSH={id:'glass',key:'glass',title:'Glasshouse',par:'Gold: no deaths, 50
   w.people=CIVS.map(c=>mkCiv(L,c));for(const c of w.people){scene.remove(c.root);scene.add(c.root)}
   w.light={lamps:bakeLamps(L.lamps,L.cols.filter(c=>!c.clear),o-17,-33,o+17,50,3.98,[1.9,6]),dir:new V3(.36,1,-.46).normalize(),casters:[casterFrom(L.shapes,b=>b.min.y<3.4&&b.max.y>.05),casterFrom(L.shapes,b=>b.max.y>4.3&&b.min.y<6.6&&b.max.y<8.7)]};L.root.traverse(q=>{if(q.isMesh)q.updateMatrixWorld()});return w},
  look(m){const x=m.lx,y=m.ly,z=m.lz;if(z>20.2)return'garden';if((y<3&&x>8.2)||(y>3.5&&(x<-8.2||z<-22.2)))return'hall';return m.power?'atrium':'blackout'},
- scenery(m,dt,w){m.L.rescue.visible=m.i>=6},
+ scenery(m,dt,w){m.L.rescue.visible=m.i>=6;m.L.leaks.step(dt)},
  canFree:m=>!foes.some(e=>e.state!=='dead'&&e.z===(m.i<2?m.Z.lib:m.i<4?m.Z.salon:m.Z.study)),
  // who is where when a stage starts: tied up, following, or still to come
  seat(m,i,retry){const[a,b,c,d]=m.people,cp=this.stages[i].cp;

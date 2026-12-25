@@ -26,9 +26,17 @@ sensEl.addEventListener('input',()=>{S.sens=+sensEl.value;$('sensv').textContent
 
 /* ---------- renderer ---------- */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart'in window&&!matchMedia('(pointer:fine)').matches);
-renderer.setPixelRatio(Math.min(devicePixelRatio,IS_TOUCH?1.5:2));
+// what draws the picture, as far as the browser tells; empty when it does not
+const GPU=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),s=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)).toLowerCase(),x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return s}catch(e){return''}})();
+const softG=g=>/swiftshader|llvmpipe|softpipe|basic render|software/.test(g),NO_GPU=softG(GPU); // no graphics chip in use: hardware acceleration is off or missing
+// the level a device starts on. Anything not known to be quick starts low: a smooth plain picture beats a pretty slideshow
+const gfxGuess=(g=GPU)=>softG(g)?'min':(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||8)<=2?'low':IS_TOUCH?(/apple|adreno[^\d]*[78]\d\d|immortalis|mali-g(7[1-9]|[67]1\d)|xclipse/.test(g)?'mid':'low'):/\brtx\b|radeon(\(tm\))? rx|arc\(tm\)|\barc a\d|apple m\d/.test(g)?'high':/gtx 1[06]\d\d|apple/.test(g)?'mid':'low';
+const gfxLevel=()=>S.gfx.q||S.gfx.lv||(S.gfx.lv=gfxGuess());
+// smoothed edges come with the canvas on Low; the higher levels smooth their own picture and the lowest goes without
+const renderer=new THREE.WebGLRenderer({canvas,antialias:['low','own'].includes(gfxLevel()),powerPreference:'high-performance'});
+const gfxRes=()=>{const q=gfxLevel(),t=IS_TOUCH?1.5:q==='high'||q==='own'?2:1.5;return Math.min(devicePixelRatio,q==='min'?1:t)*(S.gfx.rs||1)};
+renderer.setPixelRatio(gfxRes());
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.NoToneMapping;
 renderer.autoClear=false;

@@ -22,7 +22,7 @@ function gxCells(seed,c){const n=GXN,R=gxRand(seed),P0=Array.from({length:c*c},(
 function gxNormal(H,w,h,k){const D=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=y*w,r=(x+1)%w,q=(x+w-1)%w,u=(y+1)%h*w,d=(y+h-1)%h*w,X=(H[l+q]-H[l+r])*k,Y=(H[d+x]-H[u+x])*k,s=1/Math.hypot(X,Y,1),o=(l+x)*4;D[o]=(X*s*.5+.5)*255;D[o+1]=(Y*s*.5+.5)*255;D[o+2]=(s*.5+.5)*255;D[o+3]=255}return gxTex(D,w,h)}
 const gxBlack=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat);gxBlack.needsUpdate=true;
 const GU={gxNz:{value:gxBlack},gxNd:{value:gxBlack},gxCa:{value:gxBlack},gxRT:{value:gxBlack},gxRM:{value:new THREE.Matrix4()},gxRY:{value:-99},gxWet:{value:.3},gxTm:{value:0},gxVL:{value:new THREE.Color(.3,.35,.5)},
- gxCR:{value:new THREE.Vector4(0,0,1,1)},gxCY:{value:0},gxCK:{value:0},gxSky:{value:new THREE.Color()},gxMoon:{value:new V3(0,1,0)}};
+ gxCR:{value:new THREE.Vector4(0,0,1,1)},gxCS:{value:2.5},gxCY:{value:0},gxCK:{value:0},gxSky:{value:new THREE.Color()},gxMoon:{value:new V3(0,1,0)}};
 let gxMade=false;
 function gxMake(){if(gxMade)return;gxMade=true;const n=GXN,A=gxFbm(11,4,4,6),B=gxFbm(23,48,48,2,.7),C=gxFbm(37,5,5,5,.55),S=gxFbm(51,22,2,3,.6),D=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){D[i*4]=A[i]*255;D[i*4+1]=B[i]*255;D[i*4+2]=C[i]*255;D[i*4+3]=S[i]*255}GU.gxNz.value=gxTex(D,n,n);
   const g=gxCells(7,9),H=new Float32Array(n*n);for(let i=0;i<n*n;i++)H[i]=A[i]*1.5+B[i]*.13+Math.min(.1,g[i])*.45;GU.gxNd.value=gxNormal(H,n,n,3.2);
@@ -46,7 +46,7 @@ varying vec3 vNP;varying vec3 vNN;varying float vSS;
 `;
 const gxFragHead=`
 #ifdef GX_SURF
-uniform sampler2D gxNz;uniform sampler2D gxNd;uniform sampler2D gxNm;uniform sampler2D gxCa;uniform sampler2D gxRT;uniform mat4 gxRM;uniform float gxRY;uniform float gxWet;uniform float gxTm;uniform vec4 gxCR;uniform float gxCY;uniform float gxCK;uniform vec3 gxMat;
+uniform sampler2D gxNz;uniform sampler2D gxNd;uniform sampler2D gxNm;uniform sampler2D gxCa;uniform sampler2D gxRT;uniform mat4 gxRM;uniform float gxRY;uniform float gxWet;uniform float gxTm;uniform vec4 gxCR;uniform float gxCS;uniform float gxCY;uniform float gxCK;uniform vec3 gxMat;
 float gxCaus(vec2 p){float a=texture2D(gxCa,p*.19+vec2(gxTm*.021,gxTm*.013)).r,b=texture2D(gxCa,p*.16+vec2(-gxTm*.017,gxTm*.019)+.4).g;return min(a,b);}
 #endif
 `;
@@ -96,7 +96,7 @@ const gxLamp=`
   reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,rf,fr);reflectedLight.indirectDiffuse*=1.-fr;}
   #endif
   #ifdef GX_CAUSTIC
-  if(gxCK>0.){float h=vLP.y-gxCY;vec2 q=abs(vLP.xz-gxCR.xy)-gxCR.zw;float near=1.-smoothstep(0.,2.5,length(max(q,0.)));if(near>0.&&h<2.8&&h>-3.){vec2 p=gA.y>.7?vLP.xz:vec2(gA.x>gA.z?vLP.z:vLP.x,vLP.y*.55-gxTm*.05);
+  if(gxCK>0.){float h=vLP.y-gxCY;vec2 q=abs(vLP.xz-gxCR.xy)-gxCR.zw;float near=1.-smoothstep(0.,gxCS,length(max(q,0.)));if(near>0.&&h<2.8&&h>-3.){vec2 p=gA.y>.7?vLP.xz:vec2(gA.x>gA.z?vLP.z:vLP.x,vLP.y*.55-gxTm*.05);
   float up=h>.02?exp(-h*.75)*(1.-smoothstep(.3,.8,ln.y)*.85):1.;float c=gxCaus(p*2.3);reflectedLight.directDiffuse+=(diffuseColor.rgb*.6+.05)*vec3(.35,.72,1.)*(smoothstep(.3,.95,c)*.75+smoothstep(.62,.9,c)*.45)*near*up*gxCK;}}
   #endif
   #endif
@@ -115,11 +115,20 @@ const gxSoft=()=>THREE.ShaderChunk.shadowmap_pars_fragment.replace('float getSha
   float gxShadow(sampler2D m,vec2 size,vec4 c){vec2 tx=1./size;float a=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float cs=cos(a),sn=sin(a);mat2 r=mat2(cs,sn,-sn,cs);float hit=0.,sum=0.;
     vec3 dx=dFdx(c.xyz),dy=dFdy(c.xyz);float dt=dx.x*dy.y-dx.y*dy.x;vec2 g=abs(dt)<1e-12?vec2(0.):vec2(dx.z*dy.y-dy.z*dx.y,dy.z*dx.x-dx.z*dy.x)/dt; // the receiver's own slope, so wide blurs do not shade it
     for(int i=0;i<GX_TAPS;i++){float k=(float(i)+.5)/float(GX_TAPS);float t=float(i)*2.39996;vec2 o=r*vec2(cos(t),sin(t))*sqrt(k)*10.*tx;float d=unpackRGBAToDepth(texture2D(m,c.xy+o));if(d<c.z+clamp(dot(g,o),-.003,.003)-.0003){hit+=1.;sum+=d;}}
-    if(hit<.5)return 1.;float w=clamp((c.z-sum/hit)*89.*.1/GX_TEXEL,1.,10.),lit=0.;
+    if(hit<.5)return 1.;if(hit>float(GX_TAPS)-.5)return 0.;float w=clamp((c.z-sum/hit)*89.*.1/GX_TEXEL,1.,10.),lit=0.;
     for(int i=0;i<GX_TAPS;i++){float k=(float(i)+.5)/float(GX_TAPS);float t=float(i)*2.39996+1.3;vec2 o=r*vec2(cos(t),sin(t))*sqrt(k)*w*tx;lit+=step(c.z+clamp(dot(g,o),-.003,.003)-.0001,unpackRGBAToDepth(texture2D(m,c.xy+o)));}
     return lit/float(GX_TAPS);}
 #endif
-  float getShadow(`).replace('#if defined( SHADOWMAP_TYPE_PCF )','#ifdef GX_SOFT\n\t\t\tshadow=gxShadow(shadowMap,shadowMapSize,shadowCoord);\n\t\t#elif defined( SHADOWMAP_TYPE_PCF )');
+  float getShadow(`).replace('#if defined( SHADOWMAP_TYPE_PCF )',`#ifdef GX_SOFT
+			shadow=gxShadow(shadowMap,shadowMapSize,shadowCoord);
+		#elif defined( GX_MIN )
+			shadow=texture2DCompare(shadowMap,shadowCoord.xy,shadowCoord.z);
+		#elif defined( SHADOWMAP_TYPE_PCF )`).replace('float dx2 = dx0 / 2.0;',`// the four corners and the middle first: where they agree there is no edge here, and the other twelve would agree too
+			float q0=texture2DCompare(shadowMap,shadowCoord.xy+vec2(dx0,dy0),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+vec2(dx1,dy0),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+vec2(dx0,dy1),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+vec2(dx1,dy1),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy,shadowCoord.z);
+			if(q0<.5)return 0.;if(q0>4.5)return 1.;
+			float dx2 = dx0 / 2.0;`);
+// a surface turned away from the key light is dark whatever the shadow map says, so it is not looked up
+const gxSunOnly=THREE.ShaderChunk.lights_fragment_begin.replace('all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap','receiveShadow ? dot( geometry.normal, directLight.direction ) <= 0.0 ? 0.0 : getShadow( directionalShadowMap');
 
 /* ---------- the gun and arms (their own small scene) ---------- */
 function gunShader(sh){gxUniforms(this,sh);
@@ -230,15 +239,15 @@ const GXF={ferry:[0,3.3,6,7.8],glass:[0,4.2],tide:[0,2.4,6],qual:[0,3]};
 const gxNow={wet:.4,mist:.35,moon:.2,world:null};
 function gxPlace(){const mis=A.on&&A.mode==='mission'&&MS.def,k=mis?MS.mix||'out':'range',t=GXL[k]||GXL.range,f=gxNow.world===LW?.06:1;gxNow.world=LW;gxNow.wet+=(t[0]-gxNow.wet)*f;gxNow.mist+=(t[1]-gxNow.mist)*f;gxNow.moon+=(t[2]-gxNow.moon)*f;
   GU.gxWet.value=gxNow.wet;GU.gxTm.value=clock%4000;GU.gxMoon.value.copy(LW.dir);GU.gxSky.value.copy(scene.background).convertSRGBToLinear();GU.gxVL.value.setRGB(.10+lampHere.r*.8,.12+lampHere.g*.8,.17+lampHere.b*.8).multiplyScalar(.45+vmLevel*.5);
-  let ry=0,w=MS.def&&MS.def.w;if(mis){const F=GXF[MS.def.key]||[0];ry=F[0];for(const y of F)if(P.pos.y>=y-.3)ry=y}GU.gxCK.value=0;
+  let ry=0,w=MS.def&&MS.def.w;if(mis){const F=GXF[MS.def.key]||[0];ry=F[0];for(const y of F)if(P.pos.y>=y-.3)ry=y}GU.gxCK.value=0;GU.gxCS.value=2.5;
   if(mis&&MS.def.key==='tide'&&w){const y=w.sea.position.y,o=w.L.ox;if(MS.i>=5&&P.pos.z>34)ry=y;GU.gxCK.value=.75;GU.gxCY.value=y;MS.i>=5?GU.gxCR.value.set(o,57,16.5,13.5):GU.gxCR.value.set(o,70,18,4.4)}
-  if(mis&&MS.def.key==='glass'&&w){GU.gxCK.value=.8;GU.gxCY.value=.7;GU.gxCR.value.set(w.L.ox,30,1.2,1.2)}
+  if(mis&&MS.def.key==='glass'&&w){GU.gxCK.value=.5;GU.gxCY.value=.7;GU.gxCR.value.set(w.L.ox,30,.5,.5);GU.gxCS.value=.45} // only the column and the bowl above the water: on the outside it looked like a leak
   if(mis&&MS.def.key==='ferry'&&w){GU.gxCK.value=.6;GU.gxCY.value=-3.7;GU.gxCR.value.set(w.L.ox,20,10,60)}
   GU.gxRY.value=ry;GB.u.fY.value=mis?ry<0?0:ry:0}
 
 /* ---------- one picture ---------- */
 const _gs=new THREE.Vector2();
-function draw(){renderer.getDrawingBufferSize(_gs);const w=_gs.x,h=_gs.y;if(GX.key)gxPlace();gxReflect(w,h);
+function draw(){renderer.getDrawingBufferSize(_gs);const w=_gs.x,h=_gs.y;if(GX.min)renderer.shadowMap.needsUpdate=(GX.fr=(GX.fr||0)+1)%2===0||!sun.shadow.map;else if(GX.key)gxPlace();gxReflect(w,h);
   if(!GX.post){renderer.clear();renderer.render(scene,cam);renderer.clearDepth();renderer.render(vmScene,vmCam);return}
   gxSize(w,h);const U=GB.u,half=GX.on.ao||GX.on.fog,Q=GB.A;renderer.setRenderTarget(Q);renderer.clear();renderer.render(scene,cam);
   gxLayMesh.visible=half;if(half){const t=Math.tan(cam.fov*Math.PI/360);U.tD.value=Q.depthTexture;U.zn.value=cam.near;U.zf.value=cam.far;U.pv.value.set(t*cam.aspect,t);U.px.value.set(1/GB.H[0].width,1/GB.H[0].height);U.fs.value.set(w,h);U.cw.value.copy(cam.matrixWorld);U.cp.value.setFromMatrixPosition(cam.matrixWorld);
@@ -251,19 +260,28 @@ function draw(){renderer.getDrawingBufferSize(_gs);const w=_gs.x,h=_gs.y;if(GX.k
 
 /* ---------- switches ---------- */
 // turning a surface effect on or off rebuilds the shaders, so this happens in menus, not in play
-function gxSet(on){for(const k of FXK)GX.on[k]=!!on[k]&&GX.gl2;const O=GX.on,sf=FXK.filter(k=>O[k]&&!PASSK.includes(k)),key=sf.join('')+(GX.lite?'l':'');GX.post=PASSK.some(k=>O[k]);for(const m of gxPools)m.visible=O.planar||O.caustic;if(sf.length||GX.post)gxMake();if(key===GX.key)return;GX.key=key;
-  GX.defs=sf.length?'#define GX_SURF\n'+sf.map(k=>'#define GX_'+k.toUpperCase()+'\n').join('')+`#define GX_TAPS ${GX.lite?9:16}\n#define GX_TEXEL ${(SH.half*2/SH.size).toFixed(4)}\n`:'';
+function gxSet(on){for(const k of FXK)GX.on[k]=!!on[k]&&GX.gl2;const O=GX.on,sf=FXK.filter(k=>O[k]&&!PASSK.includes(k)),lite=IS_TOUCH||gfxLevel()==='mid',mn=gfxLevel()==='min'&&!FXK.some(k=>O[k]),key=sf.length?sf.join('')+(lite?'l':''):mn?'min':'';GX.lite=lite;GX.post=PASSK.some(k=>O[k]);for(const m of gxPools)m.visible=O.planar||O.caustic;if(sf.length||GX.post)gxMake();shArea(IS_TOUCH||mn?17:23,IS_TOUCH||mn?1024:2048);renderer.shadowMap.autoUpdate=!mn;GX.min=mn;if(key===GX.key)return;GX.key=key;
+  GX.defs=mn&&!sf.length?'#define GX_MIN\n':sf.length?'#define GX_SURF\n'+sf.map(k=>'#define GX_'+k.toUpperCase()+'\n').join('')+`#define GX_TAPS ${GX.lite?9:16}\n#define GX_TEXEL ${(SH.half*2/SH.size).toFixed(4)}\n`:'';
   const f=m=>{if(m&&(m.isMeshToonMaterial||m.isMeshBasicMaterial&&m.customProgramCacheKey!==THREE.Material.prototype.customProgramCacheKey))m.needsUpdate=true};for(const r of[scene,vmScene])r.traverse(o=>{if(o.isMesh)Array.isArray(o.material)?o.material.forEach(f):f(o.material)})}
 
 /* ---------- the Graphics setting ---------- */
-// S.gfx: q = 'low' | 'mid' | 'high' | 'own' once somebody chooses; until then auto holds the level this device settled on. own = the effects picked one by one
-const GXT={low:'The plain drawn look, and the fastest.',mid:'Textured surfaces, soft shadows, glow and film colours.',high:'All twelve effects. Needs a good graphics chip.',own:'Your own mix of effects.'};
-const gfxLevel=()=>S.gfx.q||S.gfx.auto||(IS_TOUCH?'mid':'high');
+// S.gfx: q = a level or 'own' once somebody chooses; until then lv holds the one this device settled on. own = the effects picked one by one, rs = how sharp (1 = full)
+const GXT={min:'For weak computers: fewer pixels and hard shadows.',low:'The plain drawn look.',mid:'Textured surfaces, soft shadows, glow and film colours.',high:'All twelve effects. Needs a strong graphics card.',own:'Your own mix of effects.'};
 function gfxOn(){const q=gfxLevel();return q==='own'?Object.fromEntries(FXK.map(k=>[k,!!(S.gfx.own&&S.gfx.own[k])])):Object.fromEntries(FXK.map(k=>[k,(GXP[q]||[]).includes(k)]))}
-function gfxApply(){if(!GX.gl2){$('gfxs').style.display='none';return}const on=gfxOn(),q=gfxLevel();gxSet(on);for(const r of $('gfxs').querySelectorAll('input[type=radio]'))r.checked=r.value===q;for(const k of FXK)$('fx-'+k).checked=on[k];
-  $('gfxp').textContent=GXT[q]+(S.gfx.q?'':' Chosen for this device; it steps down by itself if the game runs slowly.')}
-{const f=$('gfxs');f.innerHTML='<legend>Graphics</legend><div class="seg">'+[['low','Low'],['mid','Medium'],['high','High']].map(([v,n])=>`<label><input type="radio" name="gfxq" value="${v}"><span>${n}</span></label>`).join('')+'</div><p id="gfxp"></p><details class="fxl"><summary>Choose effects one by one</summary>'+FXL.map(([k,n,t])=>`<label class="chk"><input id="fx-${k}" type="checkbox"><span>${n}<small>${t}</small></span></label>`).join('')+'</details>';
-  f.addEventListener('change',e=>{if(e.target.name==='gfxq')S.gfx.q=e.target.value;else{const own=gfxOn();own[e.target.id.slice(3)]=e.target.checked;S.gfx.own=own;S.gfx.q='own'}gfxApply();save()})}
-// until somebody chooses, a device that cannot keep up is moved one level down: two slow stretches of three seconds in a row
-const GW={n:0,t:0,slow:0,rest:4000};
-function gfxWatch(ms){if(S.gfx.q||!locked||document.hidden||ms>400){GW.n=GW.t=0;return}if(GW.rest>0){GW.rest-=ms;return}GW.n++;GW.t+=ms;if(GW.t<3000)return;const avg=GW.t/GW.n;GW.n=GW.t=0;if(avg<27){GW.slow=0;return}if(++GW.slow<2)return;GW.slow=0;GW.rest=4000;const q=gfxLevel();if(q==='low')return;S.gfx.auto=q==='high'?'mid':'low';gfxApply();save()}
+function gfxApply(){const on=gfxOn(),q=gfxLevel();gxSet(on);if(Math.abs(renderer.getPixelRatio()-gfxRes())>.001){renderer.setPixelRatio(gfxRes())}for(const r of $('gfxs').querySelectorAll('input[type=radio]'))r.checked=r.value===(S.gfx.q||'auto');for(const k of FXK)$('fx-'+k).checked=on[k];
+  const nm={min:'Lowest',low:'Low',mid:'Medium',high:'High'};$('gfxp').textContent=(S.gfx.q?GXT[q]:`Now on ${nm[q]}, and changes by itself to keep the game smooth.`)+(NO_GPU?' Your browser is not using a graphics chip. Turn on hardware acceleration in its settings for a much faster game.':'')}
+{const f=$('gfxs');f.innerHTML='<legend>Graphics</legend><div class="seg">'+[['auto','Auto'],['min','Lowest'],['low','Low'],['mid','Medium'],['high','High']].filter(v=>GX.gl2||!['mid','high'].includes(v[0])).map(([v,n])=>`<label><input type="radio" name="gfxq" value="${v}"><span>${n}</span></label>`).join('')+'</div><p id="gfxp"></p><details class="fxl"><summary>Choose effects one by one</summary>'+FXL.map(([k,n,t])=>`<label class="chk"><input id="fx-${k}" type="checkbox"><span>${n}<small>${t}</small></span></label>`).join('')+'</details>';
+  f.addEventListener('change',e=>{S.gfx.rs=1;gfxWatch.reset();if(e.target.name==='gfxq'){const v=e.target.value;if(v==='auto'){delete S.gfx.q;S.gfx.lv=gfxGuess()}else S.gfx.q=v}else{const own=gfxOn();own[e.target.id.slice(3)]=e.target.checked;S.gfx.own=own;S.gfx.q='own'}gfxApply();save()})}
+// keeps play smooth. On Auto a slow device goes down the levels, then draws fewer pixels; on a level somebody chose only the pixels change
+const GW={},GRS=[1,.85,.7,.6,.5];
+function gfxDown(){const g=S.gfx,q=gfxLevel(),i=GRS.findIndex(r=>r<=(g.rs||1)+.001);
+  if(!g.q&&(q==='high'||q==='mid'))g.lv=q==='high'?'mid':'low';else if(!g.q&&q==='low'&&i>=1){g.lv='min';g.rs=.85}else if(i<GRS.length-1)g.rs=GRS[i+1];else return false;return true}
+function gfxWatch(ms){if(!locked||document.hidden){GW.n=GW.t=GW.top=0;GW.rest=Math.max(GW.rest,1200);return}if(ms>3000)return;if(GW.rest>0){GW.rest-=ms;return}
+  GW.n++;GW.t+=ms;GW.top=Math.max(GW.top,ms);if(GW.t<1200||GW.n<4)return;const avg=(GW.t-GW.top)/(GW.n-1);GW.n=GW.t=GW.top=0; // one hitch does not count
+  if(avg<=25){GW.slow=0;GW.flat=0;if(GW.up&&GW.good>=5)GW.up=false;if(avg<18.5&&(S.gfx.rs||1)<1&&!GW.cap){if(++GW.good>=8){GW.good=0;GW.up=true;S.gfx.rs=GRS[Math.max(0,GRS.findIndex(r=>r<=S.gfx.rs+.001)-1)];gfxApply();GW.rest=1200}}else GW.good=0;return}
+  GW.good=0;if(GW.off||++GW.slow<2&&avg<45)return;GW.slow=0;
+  if(GW.up){GW.up=false;GW.cap=true;S.gfx.rs=GRS[Math.min(GRS.length-1,GRS.findIndex(r=>r<=S.gfx.rs+.001)+1)];gfxApply();save();GW.rest=1200;return} // sharper was too much for it: back, and do not try again
+  // a screen or battery saver that holds the game at 30 a second gains nothing from a plainer picture: put it back
+  if(GW.was&&avg>31&&avg<36&&avg>GW.was.avg*.94&&GW.was.avg<36){if(++GW.flat>=2){Object.assign(S.gfx,{lv:GW.first.lv,rs:GW.first.rs});GW.off=true;gfxApply();save();return}}else GW.flat=0;
+  if(!GW.first)GW.first={lv:S.gfx.lv,rs:S.gfx.rs||1};GW.was={avg};let done=false;for(let k=avg>90?4:avg>45?2:1;k>0;k--)done=gfxDown()||done;if(done){gfxApply();save();GW.rest=1200}}
+gfxWatch.reset=()=>Object.assign(GW,{n:0,t:0,top:0,slow:0,good:0,flat:0,rest:2500,first:null,was:null,up:false,cap:false,off:false});gfxWatch.reset();

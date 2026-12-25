@@ -82,7 +82,7 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
  goCp(i){clearFoes();resetSneak();const s=this.def.stages[i],sn=this.snap,c=s.cp;Object.assign(A,{state:'fight',hp:100,calm:9,told:0,hurtA:0,flinch:0,queue:0,camp:0,blind:0,anchor:null});
   P.pos.set(this.L.ox+c.pos[0],c.pos[1],c.pos[2]);P.vel.set(0,0,0);P.yaw=c.yaw;P.pitch=0;P.h=1.8;P.eye=0;
   for(const[k,w]of Object.entries(WEP)){w.ammo=w.mag;w.reserve=Math.max(sn?sn[k]:w.res,w.least);w.rl=0;w.recoil=0;w.silT=0;w.sil=!!w.SL&&(i<this.def.quiet||w.sil);w.cyc=0}
-  for(const q of this.ropes)scene.remove(q.r);this.ropes=[];clearNades();nades=Math.max(sn?sn.nades:0,c.nades||0);hudNade();this.crumbs=[];if(this.L.glass)this.L.glass.reset()
+  for(const q of this.ropes)scene.remove(q.r);this.ropes=[];clearNades();nades=Math.max(sn?sn.nades:0,c.nades||0);hudNade();this.crumbs=[];if(this.L.glass)this.L.glass.reset();if(this.L.leaks)this.L.leaks.reset()
   for(const D of Object.values(this.L.doors)){D.open=(s.open||[]).includes(D.id);D.k=D.open?1:0}this.cols();
   for(const it of this.L.items)it.g.visible=it.stage>=Math.min(i,6);
   this.power=this.def.sneak&&sn&&sn.power!=null&&i===this.cp?sn.power:this.def.powerAt(i);this.capHits=0;if(this.cap)this.captain(null);this.turn=0;this.lines=[];this.line=null;this.lineT=0;$('radio').style.display='none';this.tipT=0;document.body.classList.remove('over');$('res').style.display='none';msg('');

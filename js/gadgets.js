@@ -46,3 +46,26 @@ function makeGlass(L,list){const mesh=new THREE.InstancedMesh(new THREE.BoxGeome
     hit(i,quiet){const q=list[i];if(q.gone)return;G.set(q,false);if(q.col&&A.on)MS.cols();const p=new V3(...q.p);if(!quiet)at(p,()=>sfx.shatter(),10);
       for(let n=0;n<11;n++){const v=new V3(p.x+rnd(-.5,.5)*q.s[0],p.y+rnd(-.5,.5)*q.s[1],p.z+rnd(-.5,.5)*q.s[2]);emit(worldFx,T.chip,v,new V3(rnd(-1,1),rnd(-.6,1),rnd(-1,1)),{s0:rnd(.06,.17),life:rnd(.5,.95),g:9,c:n%3?0xcfe8ff:0xffffff,spin:rnd(-9,9)})}}};
   list.forEach((q,i)=>{q.i=i;G.set(q,true)});return G}
+
+/* ---------- the garden fountain: every bullet hole below the water line lets out a jet, until the checkpoint starts again ---------- */
+function makeLeaks(root,cx,cz){const g=new THREE.Group(),list=[],MAX=14,out=new V3(),v=new V3();root.add(g);let mat=null,wet=null,snd=0;
+  const mats=()=>{const t=ctex(32,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(120,170,232,.8)';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=i%3?'rgba(214,234,255,.95)':'rgba(70,112,190,.9)';const y=i*8+(i*5)%7,x=(i*11)%24;for(const o of[0,-h])c.fillRect(x,y+o,5+i%4*2,14+i%5*5)}},1);
+    mat=new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(.62,.68,.8),transparent:true,opacity:.86,depthWrite:false});wet=new THREE.MeshBasicMaterial({color:0x04060f,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})};
+  // what the falling water lands on: the basin, its rim, or the ground
+  const floor=(x,z,low)=>{const r=Math.hypot(x-cx,z-cz);return low?.03:r<1.6?.735:r<1.86?.71:.03};
+  const drops=(p,n,k)=>{for(let i=0;i<n;i++)emit(worldFx,T.chip,p,v.set(rnd(-.7,.7),rnd(.6,1.7),rnd(-.7,.7)).multiplyScalar(k),{s0:rnd(.012,.026),life:rnd(.18,.34),g:9.8,c:0x9fc4ee,a:.85,spin:rnd(-6,6)})};
+  return{list,reset(){for(const l of list){g.remove(l.m,l.w);l.m.geometry.dispose()}list.length=0},
+   // 'leak' = water comes out here, 'splash' = the shot went into the water, '' = nothing to do with the fountain
+   hit(p,n){const dx=p.x-cx,dz=p.z-cz,r=Math.hypot(dx,dz);if(r>1.95||p.y>2.5||p.y<.04)return'';
+     if(n.y>.9&&(r<1.6&&Math.abs(p.y-.73)<.04||r<.87&&Math.abs(p.y-1.94)<.04)){const q=p.clone().setY(p.y+.03);drops(q,9,1.5);emit(worldFx,T.puff,q,v.set(0,.5,0),{s0:.05,s1:.24,life:.35,drag:3,c:0xbcd6f4,a:.7});if(AC)nz(AC.currentTime,.3,'lowpass',1700,.7,.3,.25);return'splash'}
+     const top=r>1.7?.72:p.y>1.66&&r>.38?1.93:r<.45?2.7:0,head=top-p.y;if(head<.02||Math.abs(n.y)>.93)return'';
+     if(!mat)mats();if(list.length>=MAX){const o=list.shift();g.remove(o.m,o.w);o.m.geometry.dispose()}
+     out.set(dx,0,dz).normalize();const sp=.45+Math.sqrt(19.6*Math.min(head,.8))*.72,pts=[];let x=p.x,y=p.y,z=p.z,vy=0;
+     for(let i=0;i<60;i++){pts.push(new V3(x,y,z));if(i&&y<=floor(x,z,top<1))break;x+=out.x*sp*.02;z+=out.z*sp*.02;y+=vy*.02;vy-=9.8*.02}
+     const end=pts[pts.length-1];end.y=floor(end.x,end.z,top<1);const ss=[];for(let i=0;i<=12;i++)ss.push(pts[Math.round(i/12*(pts.length-1))]);
+     const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ss),14,.017,5),mat),a=m.geometry.attributes.uv,q=m.geometry.attributes.position,c=m.geometry.parameters.path;
+     for(let i=0;i<a.count;i++){const k=a.getX(i),o=c.getPointAt(Math.min(1,k)),w=.75+k*.95;q.setXYZ(i,o.x+(q.getX(i)-o.x)*w,o.y+(q.getY(i)-o.y)*w,o.z+(q.getZ(i)-o.z)*w);a.setXY(i,a.getY(i),k*c.getLength()*1.1)}
+     m.frustumCulled=true;const w=new THREE.Mesh(new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),wet);w.position.set(end.x,.027+list.length*.0004,end.z);w.scale.setScalar(.01);w.visible=end.y<.1;g.add(m,w);
+     list.push({m,w,end:end.clone(),t:0,d:0,far:.45+Math.min(.5,head)});drops(p,7,1.3);return'leak'},
+   step(dt){if(!list.length)return;mat.map.offset.y-=dt*2.1;let near=99;for(const l of list){l.t+=dt;const d=l.end.distanceTo(cam.position);near=Math.min(near,d);if(l.w.visible){const k=l.far*(1-Math.exp(-l.t/14));l.w.scale.set(k*1.15,1,k)}l.d-=dt;if(l.d<=0&&d<20){l.d=rnd(.1,.2);drops(l.end,1,.8)}}
+     snd-=dt;if(AC&&locked&&near<13&&snd<=0){snd=.26;const k=1-near/13;nz(AC.currentTime,.5,'bandpass',2300+Math.random()*700,.6,.06*k*k*Math.min(2,.8+list.length*.2),.45)}}}}

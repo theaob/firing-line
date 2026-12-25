@@ -110,7 +110,7 @@ function fire(){
   else if(k==='friend'){impact('cloth',h.point,n);MS.friendHit()}
   else if(k==='steel'){const g=h.object.userData.gong;g.v+=2.5+Math.random();sfx.ding(h.distance,g.r);impact('steel',h.point,n);{const hm=new THREE.Mesh(holeGeo,steelMat);hm.scale.setScalar(.1);h.object.add(hm);hm.position.copy(h.object.worldToLocal(h.point.clone().addScaledVector(n,.004)));hm.quaternion.setFromUnitVectors(new V3(0,0,1),h.face.normal);g.marks=g.marks||[];g.marks.push(hm);if(g.marks.length>10)h.object.remove(g.marks.shift())}flashHit(false)}
   else if(k==='start'){impact('start',h.point,n);startRound()}
-  else{addDecal(h.point,n,k==='wood'?.13:.12,k);impact(k,h.point,n)}
+  else{const lk=A.on&&A.mode==='mission'&&MS.L.leaks?MS.L.leaks.hit(h.point,n):'';if(lk==='splash')return;addDecal(h.point,n,k==='wood'?.13:.12,k);impact(k,h.point,n)}
 }
 
 /* ---------- round & scoring ---------- */

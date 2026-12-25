@@ -84,6 +84,7 @@ input[type=range]{flex:1;accent-color:var(--or);height:44px}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
 #warn{color:#ffb38a}
 body.arena #spd{display:none}
+.fxl{margin:2px 0 0;max-width:36em}.fxl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.fxl summary::before{content:'+';width:1.1em;font-weight:700}.fxl[open] summary::before{content:'–'}.fxl .chk{margin:0;align-items:flex-start;padding:7px 0}.fxl .chk small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 .dif{border:0;padding:0;margin:20px 0 0;min-width:0}.dif legend{font-weight:600;padding:0;margin:0 0 6px}.dif p{font-size:14px;color:var(--mut);margin:6px 0 0;min-height:2.6em;max-width:34em}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px;border:2px solid #4a4236}.seg label{margin:0;position:relative;cursor:pointer}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .seg span{display:grid;place-items:center;min-height:44px;font:700 19px/1 'Barlow Condensed',sans-serif;color:var(--ink)}.seg label+label span{border-left:2px solid #4a4236}.seg label:hover span{background:rgba(255,255,255,.08)}.seg input:checked+span{background:var(--or);color:#1a0d04}.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
@@ -151,6 +152,7 @@ body.arena #spd{display:none}
       <div class="sens"><input id="sens" type="range" min="0.3" max="6" step="0.05"><output id="sensv">2.00</output></div>
       <label class="chk"><input id="adst" type="checkbox"> Toggle aim instead of hold</label>
       <p class="note">Same scale as the classic Source engine yaw (0.022°/count). <span id="warn"></span></p>
+      <fieldset id="gfxs" class="dif"></fieldset>
     </div>
     <div id="keys" class="keys">
       <kbd>W A S D</kbd><span>Move · tap the opposite key to stop</span>
@@ -170,6 +172,7 @@ body.arena #spd{display:none}
 <script src="three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/light.js"></script>
+<script src="js/gfx.js"></script>
 <script src="js/range.js"></script>
 <script src="js/arena-room.js"></script>
 <script src="js/fx.js"></script>

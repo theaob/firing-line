@@ -12,6 +12,7 @@ const mudT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#5d5a78',420,.07);for(let i=0;i<2
  wallT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#aab2ce',200,.03);g.fillStyle='rgba(30,36,90,.24)';for(let i=0;i<16;i++)g.fillRect(i*16,0,5,h);g.fillStyle='#3a4a80';g.fillRect(0,h*.74,w,h*.26);g.fillStyle='#ff7a2a';g.fillRect(0,h*.72,w,h*.02)}),
  crateT=tx(128,128,(g,w,h)=>{speckle(g,w,h,'#a9744e',90,.05);g.strokeStyle='#6a4030';g.lineWidth=11;g.strokeRect(5,5,w-10,h-10);g.lineWidth=5;for(const y of[42,84]){g.beginPath();g.moveTo(8,y);g.lineTo(w-8,y);g.stroke()}g.lineWidth=9;g.beginPath();g.moveTo(10,h-10);g.lineTo(w-10,10);g.stroke()}),
  offT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#c9c3b8',120,.03);g.fillStyle='#4a5a90';g.fillRect(0,h*.66,w,h*.34);g.fillStyle='rgba(40,40,80,.3)';for(let i=0;i<4;i++)g.fillRect(i*64,0,3,h)});
+surf(mudT,{g:.75,n:.8});
 const crateM=tm(crateT,1,1);
 L.lamps=[];L.beams=[];const glow=(x,z,st,r,c,s,sw)=>L.lamps.push([X(x),z,st,r,c,s,sw]),flood=(x,y,z,ax,az,c)=>L.beams.push([X(x),y,z,ax,az,c]);
 const lampB=(x1,y1,z1,x2,y2,z2,c=0xffe2b0)=>{d(x1-.06,y1-.02,z1-.06,x2+.06,y2+.05,z2+.06,DK,{hit:false});d(x1,y1-.05,z1,x2,y1,z2,mb(c),{hit:false})};
@@ -29,7 +30,7 @@ const cont=(x,z,ax,k,lab,y=QY,cover=true)=>{const hx=ax==='x'?3.05:1.22,hz=ax===
 const crate=(x1,z1,x2,z2,h=1.15,y=QY,cov=true)=>{b(x1,y,z1,x2,y+h,z2,crateM,{kind:'wood'});shade((x1+x2)/2,y+.012,(z1+z2)/2,(x2-x1)*1.6,(z2-z1)*1.6);if(cov)L.covers.LOW.push([x1,z1,x2,z2])};
 /* ---- the foreshore: mud at low tide ---- */
 b(-16.4,-.4,44,16.4,0,66,tm(mudT,8,6),{kind:'mat'});solid(-16.4,0,65.7,16.4,8,66);
-for(const[x,z,r]of[[-6,60,1.7],[2,62.6,2.2],[11.6,58,1.9],[-13,54.6,1.3],[1.2,48.4,1.6],[13,48.6,1.4],[-7.4,50.4,1.2]])model(x,.006,z,z,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.01,18),mb(0x2b3f80));q.scale.set(1.3,1,.62);q.userData.noInk=true;g.add(q);const e=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r*.7,.012,16),mb(0x3d58a4));e.scale.set(1.2,1,.4);e.position.x=r*.2;e.userData.noInk=true;g.add(e)},'mat');
+for(const[x,z,r]of[[-6,60,1.7],[2,62.6,2.2],[11.6,58,1.9],[-13,54.6,1.3],[1.2,48.4,1.6],[13,48.6,1.4],[-7.4,50.4,1.2]]){pool(L.root,X(x),.02,z,r*1.32,r*.64,z);model(x,.006,z,z,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.01,18),mb(0x2b3f80));q.scale.set(1.3,1,.62);q.userData.noInk=true;g.add(q);const e=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r*.7,.012,16),mb(0x3d58a4));e.scale.set(1.2,1,.4);e.position.x=r*.2;e.userData.noInk=true;g.add(e)},'mat')}
 for(const s of[-1,1]){b(s>0?16.4:-16.8,0,44,s>0?16.8:-16.4,4.6,66,tm(quayT,8,1.6),{kind:'concrete'});solid(s>0?16.4:-16.8,4.6,10,s>0?16.8:-16.4,14,66,{clear:true})}
 const rock=(x,z,s,h=1)=>{model(x,0,z,x*3,g=>{ell(.95*s,.8*s*h,.75*s,mt(0x5a5f86),0,.3*s,0,g);ell(.6*s,.55*s*h,.6*s,mt(0x474c74),.6*s,.2*s,.25*s,g);ell(.5*s,.4*s,.55*s,mt(0x3b6a5c),-.55*s,.18*s,-.2*s,g)},'concrete');solid(x-.8*s,0,z-.62*s,x+.8*s,1.02*s*h,z+.62*s);shade(x,.012,z,3*s,2.4*s)};
 rock(-12.6,59,1.2);rock(11.5,62.5,1.4);cont(-1.7,59.8,'z','rd','',0,false);shade(-1.7,.012,59.8,3.6,8);rock(12.6,53,1.3);rock(-14.6,50.6,1.1);rock(.9,52,1.1);
@@ -130,8 +131,8 @@ function tideZones(L){const o=L.ox,c=L.cols,Z={mud:mkZone(o-16,44,o+16,65.5,0,c)
 /* ---------- the script (see ferry.js for how stages work) ---------- */
 const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alarm never raised, under 9 minutes. Silver: two deaths at most.',goldT:540,quiet:4,sneak:true,red:.35,powerAt:i=>i<4,friend:'You hit Captain Marr',
  brief:{text:'The plans that got four people taken at the embassy came from inside the city. Black Tide is moving something out of Pier 9 on the morning tide, and the unit wants to know where it goes. Go in across the mud, put a tracker on container KTL 4471, and leave the way you came. Nobody should know you were there.',steps:['Cross the mud and climb the quay steps','Slip through the container yard into the warehouse','Plant the tracker on container KTL 4471','Search the shift office, then get out'],go:'Go in across the mud'},
- make(){const L=buildTide(),w={L,Z:tideZones(L)},o=L.ox,E=new THREE.Group();E.position.set(o,0,10);L.root.add(E);const n=nightSky(E);n.moon.position.set(-70,80,100);n.moon.lookAt(0,0,0);
-  w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:waveT()}));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-.22,0);L.root.add(w.sea);
+ make(){const L=buildTide(),w={L,Z:tideZones(L)},o=L.ox,E=new THREE.Group();E.position.set(o,0,10);L.root.add(E);const n=nightSky(E);n.moon.position.set(-70,80,100);n.moon.lookAt(E.position);
+  w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),seaMat(waveT()));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-.22,0);L.root.add(w.sea);
   // cranes and ships across the water
   const far=(a,b1,c,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a,b1,c),mb(m));q.position.set(x,y,z);E.add(q)};for(const[x,z]of[[-70,92],[-46,104],[58,96]]){for(const s of[-5,5])far(1,26,1,x+s,12,z,0x222c5c);far(40,1.6,1.6,x+6,25,z,0x222c5c);far(1,10,1,x,30,z,0x222c5c);far(.7,.7,.7,x,35.4,z,0xff5a4a)}far(54,8,8,10,2,118,0x1c2550);far(9,9,7,30,9,118,0x222c5c);for(let i=0;i<9;i++)far(4.6,3.4,5,-12+i*4.9,7.5,118,[0x5a3440,0x2f4a78,0x2c5a5c][i%3]);for(let i=0;i<4;i++)far(.9,.9,.4,27+i*1.9,11,114.3,0xffe2a8);
   const c=w.marr=mkFoe(0,0,Math.PI,arenaZone,'raider',CAP());L.boat.add(c.root);c.pos.set(.05,.9,1);c.yaw=-Math.PI/2;poseFoe(c,0);

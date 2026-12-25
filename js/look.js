@@ -3,7 +3,7 @@
 /* ---------- anime look: cel shading + ink lines ---------- */
 const grad=new THREE.DataTexture(new Uint8Array([105,105,105,255,190,190,190,255,255,255,255,255]),3,1,THREE.RGBAFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
 // lit = part of the world (lamp map and shadows); the gun and arms have lights of their own
-function toonify(root,lit=true){const k=lit?'__t':'__v';root.traverse(o=>{if(!o.isMesh)return;const f=m=>m&&m.isMeshStandardMaterial?(m[k]||(m[k]=(lit?toonLit:q=>new THREE.MeshToonMaterial({gradientMap:grad,...q}))({color:m.color.clone().convertSRGBToLinear(),map:m.map,side:m.side}))):m;o.material=Array.isArray(o.material)?o.material.map(f):f(o.material);
+function toonify(root,lit=true){const k=lit?'__t':'__v';root.traverse(o=>{if(!o.isMesh)return;const f=m=>m&&m.isMeshStandardMaterial?(m[k]||(m[k]=(lit?toonLit:toonGun)({color:m.color.clone().convertSRGBToLinear(),map:m.map,side:m.side}))):m;o.material=Array.isArray(o.material)?o.material.map(f):f(o.material);
   if(lit&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.isMeshToonMaterial))o.receiveShadow=true})}
 const lineMat=new THREE.LineBasicMaterial({color:0x2a2645,transparent:true,opacity:.75});
 // all ink lines of a level as one object, in world space

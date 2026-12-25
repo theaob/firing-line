@@ -6,24 +6,30 @@ const LT={ltMap:{value:null},ltRect:{value:new THREE.Vector4(0,0,1,1)},ltSplit:{
   ltDim:{value:new V3(.22,.3,.5)}}; // how much gets through of: sky and bounce, the key light, the lamps
 // shade begins exactly where a surface turns away from the light, so it matches the cast shadows
 const wGrad=new THREE.DataTexture(new Uint8Array([0,0,0,255,0,0,0,255,150,150,150,255,255,255,255,255]),4,1,THREE.RGBAFormat);wGrad.minFilter=wGrad.magFilter=THREE.NearestFilter;wGrad.generateMipmaps=false;wGrad.needsUpdate=true;
-function litShader(sh){Object.assign(sh.uniforms,LT);
-  sh.vertexShader='varying vec3 vLP;varying vec3 vLN;\n'+sh.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
+function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
+  sh.vertexShader=gxHead()+(GX.key?'attribute float gxs;':'')+'varying vec3 vLP;varying vec3 vLN;\n'+sh.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
   {vec4 lq=vec4(transformed,1.);vec3 ln=objectNormal;
   #ifdef USE_INSTANCING
   lq=instanceMatrix*lq;ln=mat3(instanceMatrix)*ln;
   #endif
-  vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`);
-  sh.fragmentShader='varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`+gxVert);
+  sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   #ifdef RIM
   reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
+  #ifndef GX_RIM
   {float rm=1.-abs(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=smoothstep(.5,.74,rm)*vec3(.085,.105,.19);}
+  #endif
   #else
   reflectedLight.indirectDiffuse*=ltDim.x;reflectedLight.directDiffuse*=ltDim.y;
   #endif
   {vec3 ln=normalize(vLN);vec2 uv=clamp((vLP.xz+ln.xz*.45-ltRect.xy)/ltRect.zw,.004,.996);uv.y=(uv.y+step(ltSplit,vLP.y))*.5;
   vec4 lm=texture2D(ltMap,uv);vec3 lc=lm.rgb*1.5*ltDim.z;float lw=ln.y>0.?mix(.7,1.,ln.y):mix(.7,.13,-ln.y);
-  reflectedLight.directDiffuse+=diffuseColor.rgb*lw*(lc*mix(1.,ltK,lm.a)+ltEm*lm.a*dot(lc,vec3(.4)));}`)}
-const toonLit=o=>{const m=new THREE.MeshToonMaterial({gradientMap:wGrad,...o});m.onBeforeCompile=litShader;return m};
+  #ifdef GX_SURF${gxLamp}
+  #else
+  float gRel=1.;
+  #endif
+  reflectedLight.directDiffuse+=diffuseColor.rgb*lw*gRel*(lc*mix(1.,ltK,lm.a)+ltEm*lm.a*dot(lc,vec3(.4)));}`)}
+const toonLit=o=>{const m=new THREE.MeshToonMaterial({gradientMap:wGrad,...o});m.onBeforeCompile=litShader;m.customProgramCacheKey=()=>'lit'+GX.key;return m};
 
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 // walls (anything tall) stop lamp light; probe = the heights at which each storey is tested

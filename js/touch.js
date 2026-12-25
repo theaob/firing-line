@@ -128,6 +128,7 @@ function buildMenu(){
   $('setA').append($('dif1'));$('setA').insertAdjacentHTML('beforeend',`<label for="sens">Look speed<output id="sens2v"></output></label>`);$('setA').append($('sens'));
   $('setA').insertAdjacentHTML('beforeend',range('tsAds','Look speed while aiming',.4,1.6,.05));
   $('setB').innerHTML=range('tsSize','Button size',.8,1.25,.05)+range('tsOp','Button visibility',.3,1,.05)+chk('tsL','Left-handed layout')+chk('tsF','Second fire button')+(navigator.vibrate?chk('tsV','Vibrate on touch'):'');$('setA').insertAdjacentHTML('beforeend','<button id="tarr" class="ghost">Move the buttons</button>');
+  $('setB').prepend($('gfxs'));
   const pct=v=>Math.round(v*100)+'%',show=()=>{const t=S.touch;$('sens2v').textContent=S.sens.toFixed(1);$('tsAds').value=t.ads;$('tsAdsv').textContent=pct(t.ads);$('tsSize').value=t.size;$('tsSizev').textContent=pct(t.size);$('tsOp').value=t.op;$('tsOpv').textContent=pct(t.op);$('tsL').checked=t.lefty;$('tsF').checked=t.fire2;if($('tsV'))$('tsV').checked=t.vib};
   W.touchSettings=show;show();
   $('sens').addEventListener('input',show);

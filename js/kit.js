@@ -33,14 +33,15 @@ function buildLevel(ox,fn){
   fn(B);
   bakeLevel(L);L.root.add(L.live);L.root.visible=false;scene.add(L.root);
   [colliders,statics,buildRoot]=keep;return L}
+const MATTE=new Set([0x8c3444,0x7a2c3c]); // carpet: takes no polish
 function bakeLevel(L){L.root.updateMatrixWorld(true);
   const all=L.statics.concat(L.deco);inkLevel(L.root,all.filter(m=>!m.userData.noInk));
-  const plain=[[],[],[]],lit=[[],[],[]],tex=[];
+  const plain=[[],[],[],[]],lit=[[],[],[]],tex=[];
   for(const m of all){if(Array.isArray(m.material)||m.material.map){const c=m.clone(false);c.matrix.copy(m.matrixWorld);c.matrix.decompose(c.position,c.quaternion,c.scale);L.root.add(c);tex.push(c);continue}
-    const[P0,N0,C0]=m.material.isMeshBasicMaterial?lit:plain,g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrixWorld),a=g.attributes,c=m.material.isMeshBasicMaterial?m.material.color:m.material.color.clone().convertSRGBToLinear();
-    for(let i=0;i<a.position.count;i++){P0.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N0.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));C0.push(c.r,c.g,c.b)}}
-  for(const[[P0,N0,C0],mat]of[[plain,toonLit({vertexColors:true})],[lit,new THREE.MeshBasicMaterial({vertexColors:true})]]){if(!P0.length)continue;const g=new THREE.BufferGeometry();
-    for(const[k,v]of[['position',P0],['normal',N0],['color',C0]])g.setAttribute(k,new THREE.Float32BufferAttribute(v,3));L.root.add(new THREE.Mesh(g,mat))}
+    const ss=m.userData.ss??(m.userData.kind==='mat'||MATTE.has(m.material.color.getHex())?-1:0);const[P0,N0,C0,S0]=m.material.isMeshBasicMaterial?lit:plain,g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrixWorld),a=g.attributes,c=m.material.isMeshBasicMaterial?m.material.color:m.material.color.clone().convertSRGBToLinear();
+    for(let i=0;i<a.position.count;i++){P0.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N0.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));C0.push(c.r,c.g,c.b);if(S0)S0.push(ss)}}
+  for(const[[P0,N0,C0,S0],mat]of[[plain,toonLit({vertexColors:true})],[lit,new THREE.MeshBasicMaterial({vertexColors:true})]]){if(!P0.length)continue;const g=new THREE.BufferGeometry();
+    for(const[k,v]of[['position',P0],['normal',N0],['color',C0]])g.setAttribute(k,new THREE.Float32BufferAttribute(v,3));if(S0)g.setAttribute('gxs',new THREE.Float32BufferAttribute(S0,1));L.root.add(new THREE.Mesh(g,mat))}
   L.shapes=all;
   // originals leave the scene but keep their world matrix, which is all the bullet raycasts need
   for(const m of all){let r=m;while(r.parent&&r.parent!==L.root)r=r.parent;if(r.parent)L.root.remove(r)}

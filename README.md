@@ -18,6 +18,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
 - Four kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, and marksmen in green whose red sight line brightens before they fire
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
+- Graphics on Low, Medium or High, or effect by effect: procedural noise, normal mapping, roughness, ambient occlusion, soft shadows, subsurface scattering, planar reflections, water caustics, rim light, volumetric fog, bloom and ACES filmic tone mapping. Phones start on Medium and computers on High, and the game steps down by itself if it runs slowly
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Bolt-action sniper rifle with a scope: hold your breath or crouch to steady it

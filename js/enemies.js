@@ -3,9 +3,9 @@
 /* ---------- enemies ---------- */
 // one draw call per body part: colours are baked into vertices, ink hulls into a second mesh
 function bakePart(build,t=.009){const g=new THREE.Group();build(g);ink(g,t);const out=[];
-  for(const hull of[false,true]){const P0=[],N0=[],C0=[];g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||(o.material===inkMat)!==hull)return;const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),a=q.attributes,c=hull?null:o.material.color.clone().convertSRGBToLinear();
-    for(let i=0;i<a.position.count;i++){P0.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N0.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));if(c)C0.push(c.r,c.g,c.b)}});
-    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N0,3));if(!hull)q.setAttribute('color',new THREE.Float32BufferAttribute(C0,3));out.push(q)}return out}
+  for(const hull of[false,true]){const P0=[],N0=[],C0=[],S0=[];g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||(o.material===inkMat)!==hull)return;const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),a=q.attributes,c=hull?null:o.material.color.clone().convertSRGBToLinear();
+    for(let i=0;i<a.position.count;i++){P0.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N0.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));if(c){C0.push(c.r,c.g,c.b);S0.push(o.material.userData.ss||0)}}});
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N0,3));if(!hull){q.setAttribute('color',new THREE.Float32BufferAttribute(C0,3));q.setAttribute('gxs',new THREE.Float32BufferAttribute(S0,1))}out.push(q)}return out}
 const LEG=.45,FC={cloth:sm(0xa8433f),cloth2:sm(0x8a3638),vest:sm(0x2b2c40),pouch:sm(0x3b3d57),strap:sm(0x1c1c2c),pant:sm(0x4b5068),pant2:sm(0x3b4058),boot:sm(0x201f2e),hood:sm(0x4a2a36),mask:sm(0xe8e2ee),eye:sm(0xffb52e),acc:sm(0x2fc4b2),glove:sm(0x232434),gun:sm(0x2d3044),gun2:sm(0x4c526e)};
 const FP={
  torso:bakePart(g=>{ell(.155,.105,.115,FC.pant2,0,.0,0,g);seg(P3(0,.04,0),P3(0,.3,.01),.128,.15,FC.cloth,g);

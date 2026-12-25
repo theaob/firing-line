@@ -1,7 +1,7 @@
 // Firing Line: hostages. Models, and following the player along the exact path the player walked.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 // o: coat, coat2 (sleeves, trim), shirt, skin, hair, trouser, style ('bun','short','curly','cap'), gown
-function CIV(o){const c=Object.fromEntries(['coat','coat2','shirt','skin','hair','trouser'].map(k=>[k,sm(o[k])])),dk=sm(0x1c1c2c),eye=sm(0x2a2338),go=sm(0xffc23c);
+function CIV(o){const c=Object.fromEntries(['coat','coat2','shirt','skin','hair','trouser'].map(k=>[k,k==='skin'?skinM(o[k]):sm(o[k])])),dk=sm(0x1c1c2c),eye=sm(0x2a2338),go=sm(0xffc23c);
  const arm=(g,s,el,ha)=>{seg(P3(s*.17,0,0),P3(...el),.055,.044,c.coat2,g);seg(P3(...el),P3(...ha),.043,.034,c.coat2,g);ell(.034,.042,.042,c.skin,...P3(...ha).toArray(),g);const q=P3(...el).lerp(P3(...ha),.88);ell(.041,.026,.041,c.shirt,q.x,q.y,q.z,g)};return{
  torso:bakePart(g=>{ell(.145,.1,.11,c.coat,0,0,0,g);seg(P3(0,.02,0),P3(0,.3,0),.13,.142,c.coat,g);for(const s of[-1,1])ell(.07,.062,.074,c.coat,s*.158,.415,0,g);ext([[-.1,.27],[.118,.27],[.104,.43],[-.085,.45]],.27,c.coat,g,.03);bm(.075,.22,.02,c.shirt,0,.35,-.128,g,-.1);seg(P3(0,.42,0),P3(0,.51,0),.046,.046,c.skin,g);
    if(o.gown){const q=new THREE.Mesh(new THREE.CylinderGeometry(.135,.25,.62,18),c.coat);q.position.y=-.3;q.scale.z=.85;g.add(q);const r=new THREE.Mesh(new THREE.CylinderGeometry(.252,.256,.03,18),go);r.position.y=-.6;r.scale.z=.85;g.add(r)}

@@ -48,6 +48,7 @@ const DK=0x2b3054,DK2=0x232a4c,OR=0xff7a2a,YE=0xffc23c,TE=0x1f6f73,W1=0xdfe3ee,S
 const plyT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#d3a56c',160,.04);g.strokeStyle='rgba(120,72,34,.3)';for(let i=0;i<16;i++){g.lineWidth=1.5+Math.random()*2;const y=Math.random()*h,a=6+Math.random()*16;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y-a,w*.6,y+a,w,y);g.stroke()}g.fillStyle='rgba(90,50,24,.55)';g.fillRect(0,0,3,h);g.fillRect(0,0,w,3);for(const x of[12,128,244])for(let y=16;y<h;y+=44){g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}}),
  matT=tx(128,128,(g,w,h)=>{speckle(g,w,h,'#3a4a80',120,.05);g.strokeStyle='rgba(20,24,60,.6)';g.lineWidth=4;g.strokeRect(0,0,w,h)}),
  sofaC=0x5a6fb0;
+surf(matT,{g:.12});
 L.lamps=[];L.beams=[];const glow=(x,z,r,c,s)=>L.lamps.push([X(x),z,0,r,c,s,1]);
 const hang=(x,z,r=5,s=1,y=4.2)=>{d(x-.02,y+.2,z-.02,x+.02,H,z+.02,DK2);model(x,y,z,0,g=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.12,.44,.28,16,1,true),mt(TE));q.material.side=THREE.DoubleSide;g.add(q);const e=new THREE.Mesh(new THREE.CircleGeometry(.36,16).rotateX(Math.PI/2),mb(0xffe8bc));e.position.y=-.09;g.add(e)});L.beams.push([X(x),y-.1,z,0,0,0xffe0b0]);glow(x,z,r,0xffdcae,s)};
 /* shell */

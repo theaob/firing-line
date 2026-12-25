@@ -10,6 +10,7 @@ const tx=(w,h,f)=>ctex(w,h,f,1),
  carpT=tx(128,128,(g,w,h)=>{g.fillStyle='#37417c';g.fillRect(0,0,w,h);g.fillStyle='#424e92';for(let y=0;y<4;y++)for(let x=0;x<4;x++)if((x+y)%2){g.beginPath();g.moveTo(x*32+16,y*32+3);g.lineTo(x*32+29,y*32+16);g.lineTo(x*32+16,y*32+29);g.lineTo(x*32+3,y*32+16);g.fill()}}),
  panT=tx(256,256,(g,w,h)=>{speckle(g,w,h,'#f0e4cc',160,.03);g.fillStyle='rgba(130,90,80,.3)';for(let i=0;i<4;i++)g.fillRect(i*64,0,3,h);g.fillStyle='#b9744a';g.fillRect(0,h*.68,w,h*.32);g.fillStyle='rgba(80,40,40,.35)';for(let i=0;i<8;i++)g.fillRect(i*32,h*.68,3,h);g.fillStyle='#8a4f36';g.fillRect(0,h*.66,w,h*.03)}),
  seaWin=tx(256,128,(g,w,h)=>{g.fillStyle='#1b2558';g.fillRect(0,0,w,h);g.fillStyle='#26337a';g.fillRect(0,h*.6,w,h*.4);g.fillStyle='rgba(160,185,255,.28)';for(const x of[30,60]){g.beginPath();g.moveTo(x+60,0);g.lineTo(x+(x<40?85:70),0);g.lineTo(x-20+(x<40?25:10),h);g.lineTo(x-20,h);g.fill()}g.fillStyle='rgba(190,210,255,.6)';for(let i=0;i<34;i++)g.fillRect(Math.random()*w,Math.random()*h,2,5+Math.random()*9)});
+surf(carpT,{g:.04,n:.4});surf(wetT,{g:1.15});
 const tm=(t,x,y)=>tmat(t,x,y),W1=0xeceaf2,DK=0x3a4170,DK2=0x262c55,OR=0xff7a2a,YE=0xffc23c,TE=0x2f7d85,RE=0xc8503a,ST=0x8f98ba;
 const lamp=(x1,y1,z1,x2,y2,z2,c=0xfff0cc)=>{d(x1-.06,y1-.02,z1-.06,x2+.06,y2+.05,z2+.06,DK);d(x1,y1-.05,z1,x2,y1,z2,mb(c))};
 // lamp pools on the floor: x, z, storey (0 car deck, 1 above), radius, colour, strength, switched off with the lounge power
@@ -162,7 +163,7 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
  // off the side: back to the last safe spot, a little worse for it
  fall(m){if(m.ly>=-2.2)return;sfx.splash();const gap=m.lx>5&&m.lz<0,q=gap?[7.9,6,-32]:this.stages[m.cp].cp.pos;P.pos.set(m.L.ox+q[0],q[1],q[2]);P.vel.set(0,0,0);P.yaw=gap?0:P.yaw;hurtPlayer(20,P.pos.clone().add(new V3(0,0,1)));if(A.state==='fight')pop('Missed the jump',true)},
  sky(w){const L=w.L,o=L.ox;
-  w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:waveT()}));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-3.7,0);L.root.add(w.sea);
+  w.sea=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-Math.PI/2),seaMat(waveT()));w.sea.material.map.repeat.set(42,42);w.sea.position.set(o,-3.7,0);L.root.add(w.sea);
   w.rain=makeRain(IS_TOUCH?420:800,[[o-9.6,-1,10,o+9.6,5.9,45.7],[o-9.5,2,-25.3,o+6.2,9.3,10],[o-12.2,7,-61.5,o+12.2,10.9,-46.7]]);L.root.add(w.rain);
   // everything that turns when the ship does
   const E=w.env=new THREE.Group();E.position.set(o,0,-55);L.root.add(E);

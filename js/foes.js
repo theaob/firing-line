@@ -1,6 +1,6 @@
 // Firing Line: enemy types. Each has its own body and gun, and numbers that change how it fights.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
-const G2={skin:sm(0xc98f6c),skin2:sm(0xa06a4c),steel:sm(0x565d7c),dark:sm(0x232436),plate:sm(0x6b7596),plate2:sm(0x474f6c),orange:sm(0xff7a2a),glow:sm(0xff5a3a),rain:sm(0xd9a62e),rain2:sm(0xb07f22),band:sm(0xf3efe8),red:sm(0xb5382f),jean:sm(0x3a4a78),jean2:sm(0x2e3a62),coat:sm(0x7f9160),coat2:sm(0x647448),lens:sm(0x5fe0ff),knit:sm(0x7a3a4a),wood:sm(0x8a5636)};
+const skinM=c=>{const m=sm(c);m.userData.ss=1;return m},G2={skin:skinM(0xc98f6c),skin2:skinM(0xa06a4c),steel:sm(0x565d7c),dark:sm(0x232436),plate:sm(0x6b7596),plate2:sm(0x474f6c),orange:sm(0xff7a2a),glow:sm(0xff5a3a),rain:sm(0xd9a62e),rain2:sm(0xb07f22),band:sm(0xf3efe8),red:sm(0xb5382f),jean:sm(0x3a4a78),jean2:sm(0x2e3a62),coat:sm(0x7f9160),coat2:sm(0x647448),lens:sm(0x5fe0ff),knit:sm(0x7a3a4a),wood:sm(0x8a5636)};
 // arms holding a gun at the shoulder: upper and lower sleeve, glove; k thickens them
 const holdArms=(g,c1,c2,gl,k,gun)=>{seg(P3(.185,0,0),P3(.245,-.21,.07),.062*k,.05*k,c1,g);seg(P3(.245,-.21,.07),P3(.06,-.1,.24),.048*k,.038*k,c2,g);seg(P3(.075,-.11,.225),P3(.045,-.075,.27),.043,.04,gl,g);
   seg(P3(-.185,0,0),P3(-.215,-.19,.17),.062*k,.05*k,c1,g);seg(P3(-.215,-.19,.17),P3(0,-.075,.43),.048*k,.036*k,c2,g);seg(P3(-.01,-.08,.42),P3(.03,-.055,.475),.04,.038,gl,g);const q=new THREE.Group();q.position.x=.045;g.add(q);gun(q)};

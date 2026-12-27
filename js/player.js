@@ -187,21 +187,32 @@ function hudCross(){const sp=spreadNow(cur)+(drawT>0?.01:0);const f=innerHeight/
   xs[0].style.top=(-gap-7)+'px';xs[1].style.top=gap+'px';xs[2].style.left=(-gap-7)+'px';xs[3].style.left=gap+'px'}
 
 /* ---------- input ---------- */
-function lock(){initAudio();try{const p=canvas.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(()=>{try{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(()=>lockFail())}catch(e){lockFail()}})}catch(e){try{canvas.requestPointerLock()}catch(e2){lockFail()}}}
+// In a window the browser keeps Ctrl+W (close), Ctrl+T, Ctrl+N and Ctrl+Tab to itself and a page cannot stop them, so holding Ctrl to crouch and
+// walking forward closed the game. Full screen hands those keys to the page. Elsewhere Ctrl does not crouch; C always does
+const IS_MAC=/mac/i.test(navigator.platform||'');
+const ctrlSafe=()=>IS_MAC||!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches;
+function goFull(){if(!S.full||document.fullscreenElement||!document.fullscreenEnabled)return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+if(IS_TOUCH||!document.fullscreenEnabled)$('fsl').style.display='none';
+if(!IS_TOUCH)addEventListener('beforeunload',e=>{if(locked){e.preventDefault();e.returnValue=''}}); // closing in mid-game asks first
+let ctrlT=-1e9,lockTry=false;
+// Mouse first, full screen once it is caught: one click is good for both only in that order. Right after Esc the browser refuses
+// the mouse for about a second, so a refusal is tried once more before the player is told
+function lock(){initAudio();const ask=o=>{try{return Promise.resolve(canvas.requestPointerLock(o))}catch(e){return Promise.reject(e)}};
+  lockTry=true;ask({unadjustedMovement:true}).catch(()=>ask()).catch(()=>new Promise(r=>setTimeout(r,1300)).then(()=>locked||ask())).then(()=>{lockTry=false},()=>{lockTry=false;lockFail()})}
 function lockFail(){$('warn').textContent='The browser blocked mouse capture here. Open the page on its own tab and try again.'}
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
 $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?touchStart():lock()});
 $('story0').addEventListener('click',()=>MS.brief(QUAL));$('story').addEventListener('click',()=>MS.brief(FERRY));$('story2').addEventListener('click',()=>MS.brief(GLASSH));$('story3').addEventListener('click',()=>MS.brief(TIDE));
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
-document.addEventListener('pointerlockerror',lockFail);
+document.addEventListener('pointerlockerror',()=>{if(!lockTry)lockFail()});
 function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('story0').style.display=$('story').style.display=$('story2').style.display=$('story3').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
-document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH)setLocked(document.pointerLockElement===canvas)});
+document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){setLocked(document.pointerLockElement===canvas);if(locked){$('warn').textContent='';goFull()}}});
 document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);P.yaw-=e.movementX*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-e.movementY*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
 document.addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0){mouseDown=true;shotThisPress=false}if(e.button===2){adsWant=S.adsToggle?!adsWant:true;if(cur.ads)sfx.aim()}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2&&!S.adsToggle)adsWant=false});
 document.addEventListener('contextmenu',e=>{if(locked)e.preventDefault()});
 document.addEventListener('wheel',e=>{if(locked)nextGun(e.deltaY<0?-1:1)},{passive:true});
-addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventDefault();if(e.repeat&&e.code==='Space')return;K[e.code]=true;
+addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventDefault();if(e.repeat&&e.code==='Space')return;if(e.key==='Control'&&!ctrlSafe()){if(clock-ctrlT>6){ctrlT=clock;msg('Crouch with C. In a window, Ctrl + W closes the tab',3)}return}K[e.code]=true;
   if(e.code==='Space')jumpQ=true;
   if(e.code==='KeyR')startReload();
   if(e.code==='KeyF'&&!e.repeat)toggleSil();

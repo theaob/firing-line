@@ -40,7 +40,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | Left click | Fire (two buttons) | Shoot |
 | Right mouse | Aim | Aim down sights |
 | Shift | — | Walk quietly; steady the scope |
-| C / Ctrl | Duck | Crouch |
+| C, or Ctrl in full screen | Duck | Crouch |
 | Space | Jump (hold to crouch-jump) | Jump |
 | R | Reload | Reload |
 | 1 · 2 · 3 · Q · Wheel | Tap the weapon, top right | Rifle, pistol, sniper rifle; Q for the last weapon |

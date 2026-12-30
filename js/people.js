@@ -29,11 +29,12 @@ function updatePeople(dt){const T0=MS.crumbs,l=T0[T0.length-1];
   if(P.ground&&(!l||Math.hypot(P.pos.x-l.x,P.pos.z-l.z)>.35||Math.abs(P.pos.y-l.y)>.6))T0.push(P.pos.clone());
   // shooting nearby: everyone gets down and stays down until it has been quiet for a moment
   MS.fearT=(MS.fearT||0)-dt;let near=false;for(const e of foes){if(e.state==='dead'||e.state==='patrol'||e.off)continue;if(e.see||e.burst>0||e.state==='rope'){for(const c of MS.people)if(c.mode==='follow'&&c.pos.distanceTo(e.pos)<26){near=true;break}}if(near)break}
-  if(near)MS.fearT=1.6;MS.danger=MS.fearT>0;
+  if(!near&&MS.def.escort)near=foes.some(e=>e.tg&&e.state!=='dead');if(near)MS.fearT=1.6;MS.danger=MS.fearT>0;
   let order=0;for(const c of MS.people){if(!c.mode||c.mode==='safe')continue;const e=c;e.flinch=0;
     if(c.mode==='tied'){c.head.rotation.x=.3+Math.sin(clock*1.3+c.pos.x)*.06;continue}
     let want=0,tx=0,tz=0,low=0;
-    if(c.mode==='follow'){order++;if(MS.danger){low=1}else{
+    const es=MS.def.escort&&c.mode==='follow'?ESC.move(c,dt):null;if(es){order++;want=es[0];low=es[1]}
+    else if(c.mode==='follow'){order++;if(MS.danger){low=1}else{
       // join the path at the point nearest to them, never by cutting across to where you are now
       if(c.ci==null){let b=0,bd=1e9;for(let i=0;i<T0.length;i++){const d=c.pos.distanceTo(T0[i])+(T0.length-i)*.002;if(d<bd){bd=d;b=i}}c.ci=b}
       const goal=T0.length-1-Math.round((1.1+order*1.0)/.35);
@@ -41,7 +42,7 @@ function updatePeople(dt){const T0=MS.crumbs,l=T0[T0.length-1];
       else{c.ty=Math.atan2(-(P.pos.x-c.pos.x),-(P.pos.z-c.pos.z));
         // make room when the player backs into them
         const dx=c.pos.x-P.pos.x,dz=c.pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d<.85&&d>.01&&Math.abs(c.pos.y-P.pos.y)<.5){const s=2.2*dt,nx=c.pos.x+dx/d*s,nz=c.pos.z+dz/d*s;if(spotFree(nx,c.pos.y,nz)&&groundAt(nx,nz,c.pos.y+.3)>c.pos.y-.35){c.pos.x=nx;c.pos.z=nz;want=1.2}}}}}
-    else c.ty=c.yaw;
+    else{c.ty=c.yaw;if(MS.def.escort&&MS.danger)low=1}
     c.fear+=((low||0)-c.fear)*Math.min(1,dt*7);c.c=c.fear*1.15;c.spd+=(want-c.spd)*Math.min(1,dt*9);c.ph+=c.spd*dt*2.9;c.yaw+=angD(c.ty,c.yaw)*Math.min(1,dt*9);poseFoe(c,dt);
     c.arms.rotation.x+=c.fear*2.1+Math.sin(c.ph)*.12*Math.min(1,c.spd/3);c.head.rotation.x-=c.fear*.35}
-  const n=MS.people.length,k=freed().length,e=$('ppl');e.textContent=k?`${k} of ${n} hostages freed`+(MS.people.some(c=>c.mode==='wait')?` · ${MS.people.filter(c=>c.mode==='wait').length} waiting`:''):''}
+  const n=MS.people.length,k=freed().length,e=$('ppl');if(MS.def.pplText){const t=MS.def.pplText(MS);if(e.textContent!==t)e.textContent=t;return}e.textContent=k?`${k} of ${n} hostages freed`+(MS.people.some(c=>c.mode==='wait')?` · ${MS.people.filter(c=>c.mode==='wait').length} waiting`:''):''}

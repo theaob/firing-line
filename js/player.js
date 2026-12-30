@@ -8,7 +8,7 @@ let sfxOut=null; // set while a positional sound is being built
 function nz(t,dur,type,f,q,g0,dec){const s=AC.createBufferSource();s.buffer=noiseB;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);s.connect(fl).connect(g).connect(sfxOut||master);s.start(t,Math.random()*.5,dur)}
 function osc(t,type,f1,f2,g0,dec){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dec);const g=AC.createGain();g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(sfxOut||master);o.start(t);o.stop(t+dec+.02)}
 const sfx={
- shot(k,sil){if(!AC)return;const t=AC.currentTime;if(sil){nz(t,.09,'bandpass',k==='rifle'?1500:1900,.7,.42,.07);nz(t,.12,'lowpass',620,1,.4,.09);this.click(t+.03,k==='rifle'?1300:1700)}else if(k==='rifle'){nz(t,.25,'lowpass',3800,.7,1,.16);osc(t,'sine',140,38,.9,.12);nz(t,.7,'bandpass',700,.8,.22,.6)}else if(k==='sniper'){nz(t,.34,'lowpass',3000,.7,1.25,.22);osc(t,'sine',120,28,1.1,.2);nz(t+.03,1.4,'bandpass',520,.7,.42,1.25);nz(t+.16,1.1,'bandpass',900,.8,.12,.9)}else{nz(t,.2,'lowpass',5200,.7,.8,.1);osc(t,'triangle',260,70,.5,.08);nz(t,.5,'bandpass',1200,.9,.15,.4)}},
+ shot(k,sil){if(!AC)return;const t=AC.currentTime;if(sil){nz(t,.09,'bandpass',k==='rifle'?1500:1900,.7,.42,.07);nz(t,.12,'lowpass',620,1,.4,.09);this.click(t+.03,k==='rifle'?1300:1700)}else if(k==='rifle'){nz(t,.25,'lowpass',3800,.7,1,.16);osc(t,'sine',140,38,.9,.12);nz(t,.7,'bandpass',700,.8,.22,.6)}else if(k==='sniper'){nz(t,.34,'lowpass',3000,.7,1.25,.22);osc(t,'sine',120,28,1.1,.2);nz(t+.03,1.4,'bandpass',520,.7,.42,1.25);nz(t+.16,1.1,'bandpass',900,.8,.12,.9)}else if(k==='shotgun'){nz(t,.3,'lowpass',2300,.7,1.35,.2);osc(t,'sine',112,26,1.15,.2);nz(t+.02,.8,'bandpass',430,.7,.34,.7)}else{nz(t,.2,'lowpass',5200,.7,.8,.1);osc(t,'triangle',260,70,.5,.08);nz(t,.5,'bandpass',1200,.9,.15,.4)}},
  dry(){if(!AC)return;const t=AC.currentTime;osc(t,'square',1800,900,.08,.03)},
  click(t,f){osc(t,'square',f,f*.5,.06,.04);nz(t,.05,'highpass',2500,.7,.15,.04)},
  magOut(){if(!AC)return;const t=AC.currentTime;this.click(t,700);nz(t+.02,.12,'bandpass',1500,1.5,.12,.1)},
@@ -70,7 +70,7 @@ function movePlayer(dt){
 const ray=new THREE.Raycaster();
 function spreadNow(w){const hs=Math.hypot(P.vel.x,P.vel.z);const mf=Math.min(1,Math.max(0,(hs-w.speed*(P.h<1.6?DUCK+.01:.34))/(w.speed*.6)));
   const a=w===cur&&w.ads?ads:0;
-  return w.base*(P.h<1.6?.6:1)*(1-(w.scope?.995:.65)*a)+mf*w.move*(1-.3*a)+(P.ground?0:w.air)+w.recoil*w.rs*(1-.35*a)}
+  return w.base*(P.h<1.6&&!w.pellets?.6:1)*(1-(w.scope?.995:w.adsT||.65)*a)+mf*w.move*(1-.3*a)+(P.ground?0:w.air)+w.recoil*w.rs*(1-.35*a)}
 function patAt(w,r){const i=Math.min(Math.floor(r),w.pat.length-1),j=Math.min(i+1,w.pat.length-1),f=r-Math.floor(r);return[w.pat[i][0]+(w.pat[j][0]-w.pat[i][0])*f,w.pat[i][1]+(w.pat[j][1]-w.pat[i][1])*f]}
 let clock=0,flashT=0,kick=0;
 function fire(){
@@ -90,16 +90,18 @@ function fire(){
   if(startBoard.visible&&!A.on)list.push(startBoard);
   for(const t of targets.concat(CT))if(t.state==='up'||t.state==='rise')list.push(t.body,t.head);
   ray.set(eye,dir);ray.far=150;
-  // glass breaks and the round carries on
-  let h=ray.intersectObjects(list,false)[0];for(let i=0;i<4&&h&&h.object.userData.kind==='glass';i++){MS.L.glass.hit(h.instanceId);h.object.updateMatrixWorld();h=ray.intersectObjects(list,false)[0]}
+  const h=w.pellets?null:rayGlass(list);
   const muzzle=new V3(.14*(1-ads),-.12+.07*ads,-.6).applyMatrix4(cam.matrixWorld);
-  const end=h?h.point:eye.clone().addScaledVector(dir,120);
-  tracer(muzzle,end);
+  if(w.pellets)firePellets(w,eye,P.yaw+p[0]-swayV.x,P.pitch+p[1]+swayV.y,sp,list,muzzle);else tracer(muzzle,h?h.point:eye.clone().addScaledVector(dir,120));
   w.flash.visible=!w.sil;w.flash.rotation.z=Math.random()*6;w.flash.scale.setScalar(rnd(.85,1.15));{const k=Math.random()*3|0;w.flash.userData.front.map=T.flash[k];w.flash.userData.side.map=T.jet[k]}muzzleSmoke(w);if(!w.BT)ejectBrass(w);else if(w.ammo>0)startBolt(w);flashT=.035;kick=w.sil?.75:1;slideKick=1;
   flashLight.position.copy(muzzle);flashLight.intensity=w.sil?0:5*FLASH_K;flashOwn=1;
   sfx.shot(w.snd,w.sil);hudAmmo();
   if(!h)return;
-  if(w.sil&&A.on)whiz(h.point);
+  if(w.sil&&A.on)whiz(h.point);landed(h,dir,w)}
+// glass breaks and the round carries on
+function rayGlass(list){let h=ray.intersectObjects(list,false)[0];for(let i=0;i<4&&h&&h.object.userData.kind==='glass';i++){MS.L.glass.hit(h.instanceId);h.object.updateMatrixWorld();h=ray.intersectObjects(list,false)[0]}return h}
+// what a round does where it ends; light: only the mark, for the later pellets of a shot
+function landed(h,dir,w,light){
   const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):dir.clone().negate();
   const k=h.object.userData.kind;
   if(k==='target'){const t=h.object.userData.t;hitTarget(t,h.object.userData.zone,h.distance);
@@ -110,7 +112,7 @@ function fire(){
   else if(k==='friend'){impact('cloth',h.point,n);MS.friendHit()}
   else if(k==='steel'){const g=h.object.userData.gong;g.v+=2.5+Math.random();sfx.ding(h.distance,g.r);impact('steel',h.point,n);{const hm=new THREE.Mesh(holeGeo,steelMat);hm.scale.setScalar(.1);h.object.add(hm);hm.position.copy(h.object.worldToLocal(h.point.clone().addScaledVector(n,.004)));hm.quaternion.setFromUnitVectors(new V3(0,0,1),h.face.normal);g.marks=g.marks||[];g.marks.push(hm);if(g.marks.length>10)h.object.remove(g.marks.shift())}flashHit(false)}
   else if(k==='start'){impact('start',h.point,n);startRound()}
-  else{const lk=A.on&&A.mode==='mission'&&MS.L.leaks?MS.L.leaks.hit(h.point,n):'';if(lk==='splash')return;addDecal(h.point,n,k==='wood'?.13:.12,k);impact(k,h.point,n)}
+  else{const lk=A.on&&A.mode==='mission'&&MS.L.leaks?MS.L.leaks.hit(h.point,n):'';if(lk==='splash')return;addDecal(h.point,n,w.pellets?.07:k==='wood'?.13:.12,k);if(!light)impact(k,h.point,n)}
 }
 
 /* ---------- round & scoring ---------- */
@@ -220,6 +222,7 @@ addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventD
   if(e.code==='Digit1')switchTo(WEP.rifle);
   if(e.code==='Digit2')switchTo(WEP.pistol);
   if(e.code==='Digit3')switchTo(WEP.sniper);
+  if(e.code==='Digit4')switchTo(WEP.shotgun);
   if(e.code==='KeyQ')switchTo(prev);
   if(e.code==='KeyE'&&!e.repeat)restartRound()});
 function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight')MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}

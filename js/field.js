@@ -37,7 +37,7 @@ let rookF=null;const ROOK_LOOK={coat:0x4f6a58,coat2:0x3b5246,shirt:0xe9e2d2,skin
 const ROOK={on:false,pinned:false,cd:0,auto:0,shot:null,p:new V3(),e:null,seeT:0,see:false,
  // stand at (x,y,z) looking along yaw
  post(m,x,y,z,yaw){if(!this.e){rookF=rookF||{...CIV(ROOK_LOOK),arms:FP_MARKS.arms};this.e=mkFoe(0,0,0,arenaZone,'raider',rookF);for(const h of this.e.hit)h.userData={kind:'metal'}}const e=this.e;e.pos.set(m.L.ox+x,y,z);e.yaw=yaw;e.c=.75;e.ready=0;e.pit=-.35;e.root.visible=true;poseFoe(e,0);this.p.set(m.L.ox+x,y+1.05,z);this.on=true;this.pinned=false;this.cd=0;this.auto=6;this.shot=null;this.said=0},
- off(){this.on=false;this.shot=null;if(this.e)this.e.root.visible=false},
+ off(){this.on=false;this.mute=0;this.shot=null;if(this.e)this.e.root.visible=false},
  clear(e){return losClear(this.p.x,this.p.y,this.p.z,e.pos.x,e.pos.y+1.15,e.pos.z)},
  // whoever is under the crosshair, if the player can really see them
  mark(){const d=cam.getWorldDirection(new V3()),c=cam.position,v=new V3();let b=null,ba=9;for(const e of foes){if(e.state==='dead'||e.off||e.state==='rope')continue;v.set(e.pos.x-c.x,e.pos.y+1.05-c.y,e.pos.z-c.z);const L=v.length(),a=Math.acos(Math.min(1,v.dot(d)/L));if(a<Math.max(.03,.75/L)&&a<ba){ba=a;b=e}}
@@ -45,7 +45,7 @@ const ROOK={on:false,pinned:false,cd:0,auto:0,shot:null,p:new V3(),e:null,seeT:0
  call(){if(!this.on||this.pinned||this.shot||this.cd>0)return null;const e=this.mark();if(!e||!this.clear(e))return null;return{x:e.pos.x,y:e.pos.y,z:e.pos.z,id:'rook',hold:0,label:'Rook, take the shot',fn:()=>{this.shot={e,t:.42,call:1};sfx.radio()}}},
  step(m,dt){if(!this.on)return;this.cd=Math.max(0,this.cd-dt);this.e.kick=Math.max(0,(this.e.kick||0)-dt*8);poseFoe(this.e,0);
   this.seeT-=dt;if(this.seeT<=0){this.seeT=.35;this.see=losClear(this.p.x,this.p.y,this.p.z,P.pos.x,P.pos.y+1.2,P.pos.z)}
-  const t=A.state!=='fight'?'':this.pinned?'Rook is pinned down':this.cd>0||this.shot?'Rook is reloading':this.see?'Rook has you covered':'Rook cannot see you here';if(t!==this.txt||$('ppl').textContent!==t){this.txt=t;$('ppl').textContent=t;$('ppl').style.opacity=t.endsWith('covered')?1:.65}
+  const t=A.state!=='fight'?'':this.pinned?'Rook is pinned down':this.cd>0||this.shot?'Rook is reloading':this.see?'Rook has you covered':'Rook cannot see you here';if(!this.mute&&(t!==this.txt||$('ppl').textContent!==t)){this.txt=t;$('ppl').textContent=t;$('ppl').style.opacity=t.endsWith('covered')?1:.65}
   if(A.state!=='fight')return;
   // unasked: someone who is after you, out in the open, now and then. Quicker while your hands are on a charge
   if(!this.pinned&&!this.shot&&this.cd<=0){this.auto-=dt*(m.busy?2.4:1);if(this.auto<=0){this.auto=.4;const q=foes.filter(e=>e.state!=='dead'&&!e.off&&e.state!=='patrol'&&e.state!=='rope'&&this.clear(e)).sort((a,b)=>(b.see?1:0)-(a.see?1:0)||a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];if(q)this.shot={e:q,t:.5}}}

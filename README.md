@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and five story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and six story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -12,6 +12,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back
 - **Switchyard**, a rail yard at dawn in five stages: find and defuse three charges, each against its own clock. Rook, a marksman on the water tower, covers you, and takes a shot when you put the crosshair on a guard and press E
 - **Deep Line**, a flooded underground line with the power out, in six stages: blow doors open with breaching charges, wade the tunnel, start the pumps and take the old control room. Your flashlight shows the way, and shows guards where you are
+- **Crosswind**, a rescue across the rooftops at dusk in six stages: cross to the hotel terrace, find the witness in the penthouse, and bring them up to the helipad while everyone shoots at both of you. Juno runs for cover, can be hit, and has to live. Hold the pad until the helicopter is down
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
@@ -24,6 +25,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing
 - Rifle with a learnable spray pattern and a red-dot sight; semi-auto pistol with iron sights; both aim down sights
 - Bolt-action sniper rifle with a scope: hold your breath or crouch to steady it
+- Pump-action shotgun: nine pellets, strongest up close, loaded shell by shell, and you can stop loading to fire
 - Movement, crouch and jump affect accuracy; the crosshair shows the real spread
 - Hand-animated reloads: every reload drops the mag, which stays on the floor; empty reloads take longer and end with a bolt or slide release
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
@@ -45,7 +47,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | C, or Ctrl in full screen | Duck | Crouch |
 | Space | Jump (hold to crouch-jump) | Jump |
 | R | Reload | Reload |
-| 1 · 2 · 3 · Q · Wheel | Tap the weapon, top right | Rifle, pistol, sniper rifle; Q for the last weapon |
+| 1 · 2 · 3 · 4 · Q · Wheel | Tap the weapon, top right | Rifle, pistol, sniper rifle, shotgun; Q for the last weapon |
 | F | Silencer, beside the weapons | Fit or remove the silencer (rifle and pistol) |
 | G | Flash | Throw a flashbang (when you have one) |
 | T | Light, beside the weapons | Flashlight, in the dark levels |

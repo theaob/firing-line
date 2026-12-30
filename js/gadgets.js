@@ -9,7 +9,7 @@ const nadeLive=[];for(let i=0;i<4;i++){const g=nadeModel(new THREE.Group(),1.5);
 for(const w of Object.values(WEP)){const g=nadeModel(new THREE.Group());ink(g,.0011);toonify(g,false);g.visible=false;w!==WEP.pistol?g.position.set(-.016,.05,-.3):g.position.set(-.024,-.03,.095);w.left.add(g);w.nadeM=g}
 const FLK={ev:{bolt:9},mag:[[0,[0,1]]]};
 WEP.rifle.TH={...FLK,gun:[[0,Z6],[.22,[.12,-.22,.16,.03,-.03,.02]],[.66,[.12,-.22,.16,.03,-.03,.02]],[1,Z6]],left:[[0,L0],[.16,[-.1,-.34,.12,.2]],[.2,[-.1,-.34,.12,.2]],[.42,[-.13,.03,.1,.45]],[.5,[-.13,.06,.14,.6]],[.6,[-.08,.12,-.16,-.1]],[.74,[-.1,-.3,-.04,0]],[1,L0]]};
-WEP.sniper.TH=WEP.rifle.TH;
+WEP.sniper.TH=WEP.shotgun.TH=WEP.rifle.TH;
 WEP.pistol.TH={...FLK,gun:[[0,Z6],[.22,[.1,-.2,.12,.03,-.02,.02]],[.66,[.1,-.2,.12,.03,-.02,.02]],[1,Z6]],left:WEP.rifle.TH.left.map(([t,q],i,a)=>i&&i<a.length-1?[t,[q[0]+.005,q[1]+.09+.36*Math.sin(q[3]),q[2]-.38*Math.cos(q[3]),q[3]]]:[t,q])};
 Object.assign(sfx,{pinS(){if(!AC)return;const t=AC.currentTime;nz(t,.05,'highpass',4200,1,.25,.04);osc(t+.02,'sine',2900,2400,.08,.09)},
  clink(k=1){if(!AC)return;const t=AC.currentTime;osc(t,'triangle',1900,1300,.2*k,.07);nz(t,.05,'bandpass',3000,3,.2*k,.05)},

@@ -56,7 +56,7 @@ function addCover(Z,x1,z1,x2,z2,low){const add=(x,z,sx,sz)=>{GN=Z;if(x>Z.x0&&z>Z
   const n=l=>l>3?[.17,.5,.83]:[.25,.75];for(const f of wide?n(x2-x1):[.5])for(const sd of[-1,1])add(x1+(x2-x1)*f,sd<0?z1-.55:z2+.55,0,sd);for(const f of wide?[.5]:n(z2-z1))for(const sd of[-1,1])add(sd<0?x1-.55:x2+.55,z1+(z2-z1)*f,sd,0)}
 let GN; // the zone the current enemy is thinking in
 const cellOf=(x,z)=>{const i=Math.max(0,Math.min(GN.w-1,Math.floor((x-GN.x0)*2))),j=Math.max(0,Math.min(GN.h-1,Math.floor((z-GN.z0)*2)));return j*GN.w+i};
-function freeCell(c){if(!GN.b[c])return c;const ci=c%GN.w,cj=c/GN.w|0;for(let r=1;r<8;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=ci+i,y=cj+j;if(x>=0&&y>=0&&x<GN.w&&y<GN.h&&!GN.b[y*GN.w+x])return y*GN.w+x}return c}
+function freeCell(c){if(!GN.b[c])return c;const ci=c%GN.w,cj=c/GN.w|0;for(let r=1;r<32;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=ci+i,y=cj+j;if(x>=0&&y>=0&&x<GN.w&&y<GN.h&&!GN.b[y*GN.w+x])return y*GN.w+x}return c}
 const cellPos=c=>new V3(GN.x0+(c%GN.w)*.5+.25,GN.y,GN.z0+(c/GN.w|0)*.5+.25);
 function walkable(a,b){const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/.15);for(let i=0;i<=n;i++){const t=n?i/n:0;if(GN.b[cellOf(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t)])return false}return true}
 function navPath(from,to){const s0=freeCell(cellOf(from.x,from.z)),g0=freeCell(cellOf(to.x,to.z)),N=GN.w*GN.h,G=new Float32Array(N).fill(1e9),par=new Int32Array(N).fill(-1),done=new Uint8Array(N),heap=[];
@@ -85,12 +85,12 @@ const setState=(e,s,t=0)=>{e.state=s;e.t=t};
 const claim=(e,cv)=>{if(e.cv)e.cv.by=null;e.cv=cv;if(cv)cv.by=e};
 function goTo(e,p){e.path=navPath(e.pos,p);e.pi=0;return e.path}
 function wake(e,delay=0){if(e.state!=='patrol')return;setState(e,'react',.32+delay);e.inv=null;e.bang.material=e.bangM;e.bang.visible=delay<.05;if(delay<.05)at(e.pos,()=>sfx.alert())}
-function alertAll(src){if(A.mode==='mission')MS.f.loud=1;wake(src);let k=0;for(const o of foes)if(o!==src&&o.state==='patrol'&&!o.off)wake(o,.35+.25*k++)}
+function alertAll(src){if(A.mode==='mission')MS.f.loud=1;wake(src);let k=0;const r=A.mode==='mission'&&MS.def.veil?27*storm():1e9;for(const o of foes)if(o!==src&&o.state==='patrol'&&!o.off&&o.pos.distanceTo(src.pos)<r)wake(o,.35+.25*k++)}
 // wounded without a bang: the others only hear about it if he lives long enough to shout
 function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
 function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
-function noise(r){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
+function noise(r){r*=storm();for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
 function relocate(e,closer){if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());return}setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
 // what a round from m towards p meets first, if anything (within len metres)
@@ -122,7 +122,7 @@ const angD=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function gunfight(e,dt){if(e.K.laser&&e.aimT<e.K.aim*.35&&e.burst<=0)e.aimT=Math.max(e.aimT,e.steady?0:e.K.aim*.35),e.steady=1;facePlayer(e);e.ready0=0;const m=1.45;if(e.see)e.lost=0;else e.lost+=dt;
   if(e.burst>0){e.shotT-=dt;if(e.shotT<=0&&Math.abs(angD(e.ty,e.yaw))<.25){foeFire(e);e.burst--;e.shotT=e.K.gap;if(!e.burst){e.mag--;e.pick=Math.random();e.aimT=rnd(.35,.7)*e.K.aim;e.vol--;return e.vol<=0}}return false}
   if(e.see&&Math.abs(angD(e.ty,e.yaw))<.2)e.aimT-=dt/DF.aim;if(e.aimT<=0&&e.lost<.6){e.steady=0;e.burst=e.K.n+(Math.random()*(e.K.r+.999)|0);e.shotT=0;e.first=true}return e.lost>1.4}
-function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1.55-.62*e.c;e.seeC=losClear(e.pos.x,y,e.pos.z,P.pos.x,P.pos.y+P.h*.6,P.pos.z);e.see=e.seeC||losClear(e.pos.x,y,e.pos.z,P.pos.x,eyeY(),P.pos.z);
+function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1.55-.62*e.c;e.seeC=losClear(e.pos.x,y,e.pos.z,P.pos.x,P.pos.y+P.h*.6,P.pos.z);e.see=e.seeC||losClear(e.pos.x,y,e.pos.z,P.pos.x,eyeY(),P.pos.z);{const far=A.mode==='mission'&&MS.def.sight?MS.def.sight():0;if(far&&e.pos.distanceTo(P.pos)>far)e.see=e.seeC=false}
     // somebody you are looking after makes a target too: when they are closer, when you cannot be seen, or by chance
     const w=ESC.who();e.tg=null;if(w&&e.state!=='patrol'&&!w.there&&(w.mode==='follow'||w.mode==='wait')&&losClear(e.pos.x,y,e.pos.z,w.pos.x,w.pos.y+1.1-.5*w.c,w.pos.z)&&(!e.see||w.pos.distanceTo(e.pos)+5<e.pos.distanceTo(P.pos)||e.pick>.6)){e.tg=w;e.see=e.seeC=true}
     // coming across a body
@@ -130,7 +130,7 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   e.t-=dt;e.want=0;e.ct=0;e.ready0=1;const d=e.pos.distanceTo(P.pos),over=A.state!=='fight';
   switch(e.state){
   case'patrol':{if(e.inv)investigate(e,dt);else if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path&&!e.inv)walk(e,dt,1.35);if(e.off)break;
-    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*DF.see*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
+    const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6*storm();e.sus=Math.max(0,e.sus+(e.see&&cone?dt*DF.see*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
   case'react':facePlayer(e);if(e.t<=0){e.bang.visible=false;relocate(e)}break;
   case'move':if(walk(e,dt,3.6)){setState(e,'cover',rnd(.35,.9))}else if(e.see&&d<5.5&&e.mag>0&&!over){e.path=null;setState(e,'duel');e.aimT=.35;e.burst=0;e.vol=2;e.lost=0}else if(e.t<0)relocate(e);break;
   case'cover':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(over)break;

@@ -9,7 +9,9 @@ Object.assign(sfx,{huh(){const t=AC.currentTime;osc(t,'triangle',300,410,.16,.12
 /* ---------- light: how well you can be seen where you stand ---------- */
 let lit=1;const _lit=new THREE.Color();
 function stepLit(dt){lampAt(P.pos.x,P.pos.y+.5,P.pos.z,_lit);const l=_lit.r*.35+_lit.g*.45+_lit.b*.2;lit+=(Math.max(sstep(.05,.42,l),FL.lit())-lit)*Math.min(1,dt*6)}
-const seenK=()=>sneaking()?.34+.66*lit:1;
+// weather that hides you: 1 in still air, less while a storm blows
+const storm=()=>A.mode==='mission'&&MS.def&&MS.def.veil?MS.def.veil():1;
+const seenK=()=>(sneaking()?.34+.66*lit:1)*storm();
 /* ---------- guards who come and look ---------- */
 const askM=new THREE.SpriteMaterial({map:ctex(64,64,g=>{g.font='700 58px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#1d1a30';g.strokeText('?',32,53);g.fillStyle='#f3efe8';g.fillText('?',32,53)}),depthTest:false});
 function curious(e,p){if(e.state!=='patrol'||e.off)return;const fresh=!e.inv;if(fresh){e.home=e.home||e.pos.clone();e.inv={p:p.clone(),t:0,st:'look'};e.path=null;e.bang.material=askM;at(e.pos,()=>sfx.huh())}else{e.inv.p.copy(p);if(e.inv.st==='search')Object.assign(e.inv,{st:'look',t:.6})}}
@@ -34,10 +36,10 @@ function updateCams(dt){const L=MS.L;if(!L.cams)return;const live=MS.power&&!(MS
   for(const c of L.cams){const on=!c.dead&&live&&MS.i>=c.stage&&MS.i<=c.last;c.w.visible=on;c.led.visible=on&&(clock%1.2)<.8;if(!on){c.sus=0;continue}
     if(c.sus<.15)c.yaw=c.yaw0+Math.sin(clock*.55+c.ph)*c.sw;else{const t=Math.atan2(-(P.pos.x-c.x),-(P.pos.z-c.z));c.yaw+=Math.max(-dt*.9,Math.min(dt*.9,angD(t,c.yaw)))}
     c.g.rotation.set(0,0,0);c.g.rotation.order='YXZ';c.g.rotation.y=c.yaw;c.g.rotation.x=-.42;
-    const dx=P.pos.x-c.x,dz=P.pos.z-c.z,d=Math.hypot(dx,dz),see=A.state==='fight'&&d<c.r&&Math.abs(P.pos.y-c.f)<1.6&&Math.abs(angD(Math.atan2(-dx,-dz),c.yaw))<c.half&&losClear(c.x,c.y,c.z,P.pos.x,P.pos.y+P.h*.7,P.pos.z);
+    const dx=P.pos.x-c.x,dz=P.pos.z-c.z,d=Math.hypot(dx,dz),see=A.state==='fight'&&d<c.r*(.35+.65*storm())&&Math.abs(P.pos.y-c.f)<1.6&&Math.abs(angD(Math.atan2(-dx,-dz),c.yaw))<c.half&&losClear(c.x,c.y,c.z,P.pos.x,P.pos.y+P.h*.7,P.pos.z);
     const was=c.sus;c.sus=Math.max(0,c.sus+(see?dt*DF.see*(d<6?.95:.5):-dt*.5));if(see&&was<.02)at(c.g.position,()=>sfx.click(AC.currentTime,2100),5);if(c.sus>1){c.sus=.6;if(!MS.alarm||!MS.alarm.on)raiseAlarm('A camera has you.')}
     c.w.material.color.setHex(c.sus>.5?0xff3a2a:c.sus>.05?0xff8a3a:0xffc23c);c.w.children[0].material.color.copy(c.w.material.color);
-    if((c.n=(c.n+1)%3)===0){const a=c.w.geometry.attributes.position;a.setXYZ(0,c.x,c.f+.03,c.z);for(let i=0;i<CAM_N;i++){const y=c.yaw-c.half+2*c.half*i/(CAM_N-1),ux=-Math.sin(y),uz=-Math.cos(y),t=wallAt(c.x+ux*.3,c.z+uz*.3,ux,uz,c.f+1.1,c.r)+.3;a.setXYZ(i+1,c.x+ux*t,c.f+.03,c.z+uz*t)}a.needsUpdate=true}}}
+    if((c.n=(c.n+1)%3)===0){const a=c.w.geometry.attributes.position;a.setXYZ(0,c.x,c.f+.03,c.z);for(let i=0;i<CAM_N;i++){const y=c.yaw-c.half+2*c.half*i/(CAM_N-1),ux=-Math.sin(y),uz=-Math.cos(y),t=wallAt(c.x+ux*.3,c.z+uz*.3,ux,uz,c.f+1.1,c.r*(.35+.65*storm()))+.3;a.setXYZ(i+1,c.x+ux*t,c.f+.03,c.z+uz*t)}a.needsUpdate=true}}}
 /* ---------- alarm panels ---------- */
 // MS.alarm: {x,y,z world position, zone, stand:[x,z], ring()}. Someone who has seen you runs for it; cut the wire and nobody can
 function setAlarm(m,x,y,z,zone,stand,ring){m.alarm={x:m.L.ox+x,y,z,zone:m.Z[zone],stand:new V3(m.L.ox+stand[0],y,stand[1]),t:0,cut:false,on:false,run:null,ring};
@@ -55,5 +57,5 @@ function takedown(e){lungeT=LUNGE;sfx.thump();e.hp=1;const h=A.hits;hurtFoe(e,'b
 const spotEl=$('spot'),spotA=[...Array(6)].map(()=>{const i=document.createElement('i');i.innerHTML='<b></b>';spotEl.appendChild(i);return{i,b:i.firstChild,on:false}});
 function updateSpot(){const l=[];if(A.on&&A.state==='fight'){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.sus>.06)l.push([e.pos.x,e.pos.z,Math.min(1,e.sus)]);if(A.mode==='mission'&&MS.L.cams)for(const c of MS.L.cams)if(c.sus>.04)l.push([c.x,c.z,Math.min(1,c.sus)])}
   l.sort((a,b)=>b[2]-a[2]);spotA.forEach((q,n)=>{const s=l[n];if(!s){if(q.on){q.on=false;q.i.style.display='none'}return}if(!q.on){q.on=true;q.i.style.display='block'}q.i.style.transform=`rotate(${Math.atan2(s[0]-P.pos.x,-(s[1]-P.pos.z))+P.yaw}rad)`;q.b.style.width=(s[2]*100).toFixed(0)+'%';q.b.style.background=s[2]>.66?'#ff4a3a':'#ffc23c'})}
-function updateSneak(dt){lungeT=Math.max(0,lungeT-dt);if(sneaking()){stepLit(dt);updateCams(dt);updateAlarm(dt);const t=A.state!=='fight'?'':FL.on&&FL.has()?'Your light is on':lit<.35?'In shadow':lit<.75?'Half lit':'In the light';if(t!==updateSneak.t){updateSneak.t=t;const e=$('ppl');e.textContent=t;e.style.opacity=t==='In shadow'?1:.65}}updateSpot()}
+function updateSneak(dt){lungeT=Math.max(0,lungeT-dt);if(sneaking()){stepLit(dt);updateCams(dt);updateAlarm(dt);const t=A.state!=='fight'?'':FL.on&&FL.has()?'Your light is on':storm()<.6?'The storm hides you':lit<.35?'In shadow':lit<.75?'Half lit':'In the light';if(t!==updateSneak.t){updateSneak.t=t;const e=$('ppl');e.textContent=t;e.style.opacity=t==='In shadow'||t==='The storm hides you'?1:.65}}updateSpot()}
 function resetSneak(){MS.alarm=null;MS.extra=[];MS.sirenT=0;updateSneak.t=null;lungeT=0;if(MS.L.cams)for(const c of MS.L.cams){c.dead=false;c.sus=0}}

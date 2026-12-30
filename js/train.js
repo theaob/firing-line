@@ -140,6 +140,8 @@ function moveCountry(w,m,dt){w.s+=w.v*dt;const s=w.s,pz=P.pos.z,LEN=140,P3L=LEN*
   if(q.z>pz+90){q.on=false;q.g.visible=false}}}
 
 /* ---------- mission ---------- */
+// up a ladder by script, from q.a over the edge to q.b in q.s seconds, with q.r rungs heard on the way; then the stage's `go` is set
+function climbTick(m,dt){const q=m.f.cl;if(!q)return;q.k=Math.min(1,q.k+dt/(q.s||1.7));const u=1-.37/(q.s||1.7),a=Math.min(1,q.k/u),e=Math.max(0,(q.k-u)/(1-u));P.vel.set(0,0,0);P.pos.set(m.L.ox+q.a[0]+(q.b[0]-q.a[0])*e,q.a[1]+(q.b[1]-q.a[1])*a,q.a[2]+(q.b[2]-q.a[2])*e);P.bob=0;const n=Math.floor(q.k*(q.r||7));if(n>(q.n||0)&&q.k<u){q.n=n;sfx.rung()}if(q.k>=1){m.f.cl=null;P.vel.set(0,0,0);m.f.go=1}}
 const TRAIN={id:'train',key:'train',title:'Night Express',par:'Gold: no deaths, 50% accuracy, under 8 minutes. Silver: two deaths at most.',goldT:480,quiet:1,clock:true,sway:1,powerAt:()=>true,friend:'You hit a passenger',pplText:()=>'',canFree:()=>false,
  brief:{text:'Halden only opened doors. Somebody else paid for the ferry, the embassy, the bombs and the barrier, and that somebody has a private car on the 4 o’clock express out of Port Aster. You are on the last car. The private one is right behind the engine.',steps:['Work forward through the train. There are passengers aboard','Two cars are locked: go over the roof, and duck when a gantry comes','Take the private car and find out who is paying','Get everyone off this train alive'],go:'Board the train'},
  make(){const L=buildTrain(),o=L.ox,c=L.cols.filter(q=>!q.clear||q.rail||q.max.y-q.min.y>4),w={L,hatch:false},E=new THREE.Group();E.position.set(o,-6,-22);L.root.add(E);const Z=w.Z={c:mkZone(o-2.16,-105.2,o+2.16,61.8,0,c.filter(b=>b.min.y<2),[[o-2.3,-62.9,o+2.3,-19.1],...[[42.7,44.1],[21.9,23.3],[.7,2.1],[-86.1,-84.7]].flatMap(([a,b])=>[[o-2.3,a,o-.9,b],[o+.9,a,o+2.3,b]])]),r:mkZone(o-2.16,-63.4,o+2.16,-13,RT,c.filter(b=>b.max.y>RT+.05))};
@@ -153,8 +155,7 @@ const TRAIN={id:'train',key:'train',title:'Night Express',par:'Gold: no deaths, 
  ppl(m){for(const[i,x,z]of[[0,-1.55,cz0T(1)-2.6],[1,-1.5,cz0T(4)-2.5],[2,-1.2,-15.6]]){const c=m.people[i];putCiv(c,'cower',x,0,z,i<2?-1.2:2.6);c.c=c.fear=1;c.arms.rotation.x=.9}},
  scenery(m,dt,w){const L=w.L;moveCountry(w.land,m,dt);w.sk.material.map.offset.x=(w.land.s*.00004)%1;L.lid.position.z+=((w.hatch?-65.9:-64.45)-L.lid.position.z)*Math.min(1,dt*7);L.ledger.visible=!m.f.led;L.lever.rotation.x+=((m.f.br!=null?-.75:.55)-L.lever.rotation.x)*Math.min(1,dt*7);
   for(const c of m.people)if(c.mode==='cower'){c.fear=1;c.c=1.1}
-  // up the ladder
-  const q=m.f.cl;if(q){q.k=Math.min(1,q.k+dt/1.7);const a=Math.min(1,q.k/.78),e=Math.max(0,(q.k-.78)/.22);P.vel.set(0,0,0);P.pos.set(L.ox+q.a[0]+(q.b[0]-q.a[0])*e,q.a[1]+(q.b[1]-q.a[1])*a,q.a[2]+(q.b[2]-q.a[2])*e);P.bob=0;const n=Math.floor(q.k*7);if(n>(q.n||0)&&q.k<.8){q.n=n;sfx.rung()}if(q.k>=1){m.f.cl=null;P.vel.set(0,0,0);m.f.go=1}}
+  climbTick(m,dt);
   if(m.f.br!=null){m.f.br+=dt;w.land.v=Math.max(0,27*Math.pow(Math.max(0,1-m.f.br/5.6),1.25)*m.f.br0);if(w.land.v>1)m.shake=Math.max(m.shake,.006);if(m.f.br>6.4&&A.state==='fight')m.win()}else w.land.v+=((m.i===5?38:27)-w.land.v)*Math.min(1,dt*.35);
   if(m.timer!=null&&A.state==='fight'){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%8===0)sfx.horn2();if(s<=10&&s>0)sfx.tock(true);if(s===25)m.say('wren','I can see the sea wall on the map, Kestrel. Twenty-five seconds!')}if(m.timer<=0){m.timer=null;sfx.boom&&sfx.boom();m.over(false,'The train left the line')}}},
  stages:[

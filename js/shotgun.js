@@ -30,7 +30,7 @@ ext([[-.11,.034],[-.2,.024],[-.36,.018],[-.368,.01],[-.372,-.088],[-.35,-.098],[
 {const hc=-.002,R=.024;plate([[.318,hc-.03],[.4,hc-.03],[.405,hc+.014],[.325,hc+.018]],-R-.012,.022,M.glove,gLeft);
  for(let i=0;i<4;i++){const u=.328+i*.019+(i===3?.002:0),r=[.0086,.0088,.0082,.0072][i];finger([P3(-R-.008,hc-.026,u),P3(-R+.004,hc-R-.01,u+.002),P3(.012,hc-R-.01,u+.004),P3(R+.008,hc-.012,u+.004),P3(R+.007,hc+.006,u+.003)],r,gLeft)}
  finger([P3(-R-.008,hc+.012,.335),P3(-R-.006,hc+.024,.37),P3(-R+.002,hc+.03,.405)],.0098,gLeft);
- plate([[.333,hc-.034],[.388,hc-.034],[.388,hc-.02],[.333,hc-.02]],-R-.02,.009,M.glove2,gLeft);forearm(P3(-R-.014,hc-.012,.318),new V3(-.62,-.42,1),.42,gLeft,true)}
+ plate([[.333,hc-.034],[.388,hc-.034],[.388,hc-.02],[.333,hc-.02]],-R-.02,.009,M.glove2,gLeft).userData.inkF=true;forearm(P3(-R-.014,hc-.012,.318),new V3(-.62,-.42,1),.42,gLeft,true)}
 }
 const shotFlash=flashMesh(shotM,.036,-.7,.42);
 ink(shotM,.0015);{const roots=[gPump,gShell,gLeft,gRight,shotM];for(const r of roots){const list=[];(function walk(o){for(const c of o.children){if(roots.includes(c))continue;if(c.isMesh&&!c.material.transparent)list.push(c);walk(c)}})(r);mergeInto(r,list)}}

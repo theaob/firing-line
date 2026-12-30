@@ -16,7 +16,8 @@ for(const m of gongs.map(g=>g.d).concat([startBoard]))m.add(new THREE.LineSegmen
 const tInk=new THREE.LineBasicMaterial({color:0x1d1a30});
 for(const t of targets.concat(CT))for(const m of[t.body,t.head])m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),tInk));
 toonify(scene);toonify(vmScene,false);depthFirst(scene,rangeMs);
-for(const m of[inkMat,lineMat,tInk])m.color.convertSRGBToLinear();
+for(const m of[inkMat,inkF,lineMat,tInk])m.color.convertSRGBToLinear();
+dress('field');
 
 
 /* ---------- light the range ---------- */

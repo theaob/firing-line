@@ -51,9 +51,9 @@ function touchUI(){if(!IS_TOUCH)return;const b=document.body.classList;
   $('tAds').classList.toggle('on',adsWant&&!!cur.ads);$('tCrouch').classList.toggle('on',TS.crouch);
   $('tRound').textContent=A.on?'Restart':inHall()?'Reset':R.active||R.count>0?'Restart':'Start';
   $('stickHint').style.display=J.on?'none':'';const card=$('res').style.display==='block';if(card&&!b.contains('ended')){touchDrop();mouseDown=false;K.KeyE=false}b.toggle('ended',card);gunsUI()}
-function gunsUI(){if(!IS_TOUCH)return;GUNS.forEach((k,i)=>{const w=WEP[k],e=$('tg'+i),me=w===cur;e.classList.toggle('cur',me);e.classList.toggle('low',w.ammo<=Math.ceil(w.mag*.2));
+function gunsUI(){if(!IS_TOUCH)return;GUNS.forEach((k,i)=>{const w=WEP[k],e=$('tg'+i),me=w===cur;e.style.display=hasGun(w)?'':'none';e.classList.toggle('cur',me);e.classList.toggle('low',w.ammo<=Math.ceil(w.mag*.2));
     e.querySelector('b').textContent=w.ammo;e.querySelector('i').textContent=me?'/ '+w.reserve:'';const rl=me&&cur.rl>0;if(e.classList.contains('rl')!==rl){e.style.setProperty('--rl',(cur.rl||0)+'s');e.classList.toggle('rl',rl)}});
-  const s=$('tSil');s.classList.toggle('fit',!!cur.sil);s.disabled=!cur.SL;s.setAttribute('aria-pressed',!!cur.sil);const l=$('tLamp'),h=FL.has();l.style.display=h?'':'none';l.classList.toggle('fit',FL.on);l.setAttribute('aria-pressed',FL.on)}
+  const s=$('tSil');s.classList.toggle('fit',!!cur.sil);s.disabled=!cur.SL||!canSil();s.setAttribute('aria-pressed',!!cur.sil);const l=$('tLamp'),h=FL.has();l.style.display=h?'':'none';l.classList.toggle('fit',FL.on);l.setAttribute('aria-pressed',FL.on)}
 function touchStart(){initAudio();setLocked(true);touchUI();layoutPads();try{const f=document.documentElement.requestFullscreen?.({navigationUI:'hide'});f&&f.catch&&f.catch(()=>{})}catch(e){}try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
 function touchTip(t){const e=$('ttip');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}
 function touchUse(u,k){const e=$('tUse');if(u){const t=(u.hold?'Hold: ':'')+u.label,l=$('tuset');if(l.textContent!==t)l.textContent=t;e.style.setProperty('--p',k)}else e.style.setProperty('--p',0)}

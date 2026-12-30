@@ -40,7 +40,7 @@ ext([[.034,-.036],[.112,-.036],[.114,-.094],[.036,-.09]],.03,M.blk,sMag,.003);fo
 {const hc=-.014,R=.0265;plate([[.292,hc-.03],[.37,hc-.03],[.375,hc+.014],[.3,hc+.018]],-R-.012,.022,M.glove,sLeft);
  for(let i=0;i<4;i++){const u=.3+i*.019+(i===3?.002:0),r=[.0086,.0088,.0082,.0072][i];finger([P3(-R-.008,hc-.026,u),P3(-R+.002,hc-R-.01,u+.002),P3(.012,hc-R-.012,u+.004),P3(R+.008,hc-.012,u+.004),P3(R+.007,hc+.006,u+.003)],r,sLeft)}
  finger([P3(-R-.008,hc+.012,.31),P3(-R-.006,hc+.024,.345),P3(-R+.002,hc+.03,.38)],.0098,sLeft);
- plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.glove2,sLeft);forearm(P3(-R-.014,hc-.012,.29),new V3(-.62,-.42,1),.42,sLeft,true)}
+ plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.glove2,sLeft).userData.inkF=true;forearm(P3(-R-.014,hc-.012,.29),new V3(-.62,-.42,1),.42,sLeft,true)}
 }
 const sniperFlash=flashMesh(sniperM,.03,-.83,.36);
 ink(sniperM,.0015);{const roots=[sBolt,sMag,sLeft,sRight,sniperM];for(const r of roots){const list=[];(function walk(o){for(const c of o.children){if(roots.includes(c))continue;if(c.isMesh&&!c.material.transparent)list.push(c);walk(c)}})(r);mergeInto(r,list)}}
@@ -69,4 +69,4 @@ function stepScope(dt){const on=scoped(),hold=on&&!!(K.ShiftLeft||K.ShiftRight)&
   const e=$('scope'),v=on&&!(A.on&&A.state==='dead');if(v!==stepScope.v){stepScope.v=v;e.style.display=v?'block':'none';document.body.classList.toggle('scoped',v)}
   if(v){const m=1+Math.min(.05,Math.hypot(P.vel.x,P.vel.z)*.01);e.style.transform=`scale(${(m+kick*.12).toFixed(3)})`;$('hold').style.opacity=winded?.35:1;$('holdb').style.width=(breath*100).toFixed(0)+'%'}}
 // one key or button for the next gun along
-function nextGun(d=1){const l=Object.values(WEP);switchTo(l[(l.indexOf(cur)+d+l.length)%l.length])}
+function nextGun(d=1){const l=Object.values(WEP).filter(hasGun);if(l.length<2)return;switchTo(l[(l.indexOf(cur)+d+l.length)%l.length])}

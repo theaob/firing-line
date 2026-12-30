@@ -117,18 +117,21 @@ const ARMS=[]; // open ends of the sleeves, which must stay off screen in every 
 function forearm(wrist,dir,len,p,watch,more=.5){ARMS.push({g:p,end:wrist.clone().addScaledVector(dir.clone().normalize(),len+more),from:wrist.clone(),len:len+more});const d=dir.clone().normalize(),at=t=>wrist.clone().addScaledVector(d,t),q=new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d);
   const up=new V3(0,1,0).addScaledVector(d,-d.y).normalize(),side=new V3().crossVectors(d,up);
   seg(at(0),at(.055),.026,.03,M.glove,p);seg(at(.012),at(.032),.0312,.0318,M.pad,p);
-  {const tab=new THREE.Mesh(new THREE.BoxGeometry(.018,.005,.018),M.org);tab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,up,d));tab.position.copy(at(.022)).addScaledVector(up,.0325);if(!watch)p.add(tab)}
+  {const tab=new THREE.Mesh(new THREE.BoxGeometry(.018,.005,.018),M.stripe2);tab.userData.noInk=true;tab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,up,d));tab.position.copy(at(.022)).addScaledVector(up,.0325);if(!watch)p.add(tab)}
   if(watch){const m=new THREE.Matrix4().makeBasis(side,up,side.clone().cross(up)),f=new THREE.Group();f.quaternion.setFromRotationMatrix(m);f.position.copy(at(.024)).addScaledVector(up,.034);p.add(f);
     bm(.03,.009,.03,M.blk2,0,0,0,f);const t=ctex(64,64,g=>{g.fillStyle='#10233a';g.fillRect(0,0,64,64);g.fillStyle='#7df0ff';g.font='700 30px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText('12:45',32,36,56);g.fillStyle='#ff7a2a';g.fillRect(8,46,34,6)});
     const face=new THREE.Mesh(new THREE.PlaneGeometry(.024,.024),new THREE.MeshBasicMaterial({map:t}));face.rotation.x=-Math.PI/2;face.rotation.z=Math.PI;face.position.y=.0056;face.userData.noInk=true;f.add(face)}
   const rAt=t=>.0335+.0155*Math.min(1,t/.3),fold=[0,.0022,-.0006,.003,-.0012,.0012,.0004,.0016,-.0004,.002,-.001,.0008,.0002,.0026,-.0012,.0022,-.0006,.0014,0,0],pts=[new THREE.Vector2(1e-4,0)];
   const n=fold.length;for(let i=0;i<n;i++){const t=.052+(len-.052)*i/(n-1);pts.push(new THREE.Vector2(rAt(t-.05)+fold[i],t))}pts.push(new THREE.Vector2(rAt(len),len+more),new THREE.Vector2(1e-4,len+more));
   const sl=new THREE.Mesh(new THREE.LatheGeometry(pts,18),M.sleeve);sl.position.copy(wrist);sl.quaternion.copy(q);p.add(sl);
-  {const c=new THREE.Mesh(new THREE.CylinderGeometry(.0385,.0375,.016,18),M.cuffB);c.position.copy(at(.058));c.quaternion.copy(q);p.add(c)}
+  {const c=new THREE.Mesh(new THREE.CylinderGeometry(.0385,.0375,.016,18),M.cuffB);c.userData.inkF=true;c.position.copy(at(.058));c.quaternion.copy(q);p.add(c)}
+  // evening dress, seen only when it is worn: shirt cuff, the hem of the jacket sleeve with its buttons, a cuff link
+  {const ring=(t,l,r1,r2,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,l,18),m);c.position.copy(at(t));c.quaternion.copy(q);c.userData.noInk=true;p.add(c)},knob=(t,a,r,h,rr,m)=>{const n=up.clone().multiplyScalar(Math.cos(a)).addScaledVector(side,Math.sin(a)),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),m);c.position.copy(at(t)).addScaledVector(n,rr);c.quaternion.setFromUnitVectors(new V3(0,1,0),n);c.userData.noInk=true;p.add(c)};
+   ring(.031,.026,.0325,.0345,M.shirt);ring(.0185,.0022,.0332,.0332,M.satin);ring(.058,.034,.039,.0405,M.satin);for(const s of[-1,1])knob(.031,s*1.25,.0052,.0036,.0345,M.link);for(let i=0;i<3;i++)for(const s of[-1,1])knob(.05+i*.0105,s*1.95,.0036,.003,.0402,M.button)}
   for(const[t,l,dr]of[[.084,.004,.0012],[.112,.005,.0014],[len*.62,.006,.0018],[len*.74,.005,.0016],[len*.84,.006,.0018]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(rAt(t-.05)+dr,rAt(t-.05)+dr,l,18,1,true),M.sleeve2);c.position.copy(at(t));c.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.16*Math.sin(t*90),0,.16*Math.cos(t*70))));c.userData.noInk=true;p.add(c)}
   const up2=(t,h)=>at(t).addScaledVector(up,rAt(t-.05)+h),ts=[.066,.15,.24,.34,Math.max(.36,len+more)]; // stripe, in pieces that follow the taper
   for(let i=0;i<4;i++){const a=up2(ts[i],.0042),b=up2(ts[i+1],.0042),L=a.distanceTo(b),z=b.clone().sub(a).normalize(),y=new V3().crossVectors(z,side).normalize();if(y.dot(up)<0)y.negate();
-   for(const[w,h,m]of[[.017,.0026,M.cuff],[.0085,.0036,M.org]]){const st=new THREE.Mesh(new THREE.BoxGeometry(w,h,L+.002),m);st.position.copy(a).lerp(b,.5);st.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,y,new V3().crossVectors(side,y)));st.userData.noInk=true;p.add(st)}}
+   for(const[w,h,m]of[[.017,.0026,M.stripe],[.0085,.0036,M.stripe2]]){const st=new THREE.Mesh(new THREE.BoxGeometry(w,h,L+.002),m);st.position.copy(a).lerp(b,.5);st.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,y,new V3().crossVectors(side,y)));st.userData.noInk=true;p.add(st)}}
 }
 // firing hand: web high under the receiver, back of hand flat on the right side, fingers fan round the grip front
 function gripHand(p,uTop,vTop,uBot,vBot,w,fingers=[-.02,-.043,-.066,-.088]){
@@ -139,10 +142,13 @@ function gripHand(p,uTop,vTop,uBot,vBot,w,fingers=[-.02,-.043,-.066,-.088]){
   finger([P3(-hw-.004,vTop-.05,uTop-.06),P3(-hw-.012,vTop-.016,uTop-.046),P3(-hw-.008,vTop+.004,uTop-.02)],.0098,p); // thumb wraps over the left side
   plate([[uTop-.066,vTop+.016],[uTop-.026,vTop+.012],[uBot-.024,vBot+.026],[uBot-.05,vBot+.018],[uBot-.072,vBot+.04]],hw+.012,.022,M.glove,p); // back of hand
   plate([[uTop-.074,vTop+.012],[uTop-.05,vTop+.012],[uBot-.05,vBot+.03],[uBot-.07,vBot+.035]],0,w+.012,M.glove,p);  // web + heel behind the grip
-  plate([[uTop-.04,vTop+.006],[uTop-.026,vTop+.004],[uBot-.026,vBot+.034],[uBot-.04,vBot+.034]],hw+.026,.009,M.glove2,p); // hard knuckle guard
+  plate([[uTop-.04,vTop+.006],[uTop-.026,vTop+.004],[uBot-.026,vBot+.034],[uBot-.04,vBot+.034]],hw+.026,.009,M.glove2,p).userData.inkF=true; // hard knuckle guard
   for(let i=0;i<3;i++)bm(.003,.002,.03,M.pad,hw+.0235,vTop-.03-i*.02,-(uf(vTop-.03-i*.02)-.05),p).userData.noInk=true; // glove creases
   return P3(hw+.004,(vTop+vBot)/2+.01,uBot-.07)}
-const MP={pad:sm(0x191c27),cuffB:sm(0x2f4372),sleeve2:sm(0x3a578f)};Object.assign(M,MP);M.sleeve.color.setHex(0x44639f);
+const MP={pad:sm(0x191c27),cuffB:sm(0x2f4372),sleeve2:sm(0x3a578f),stripe:sm(0xeef0f5),stripe2:sm(0xff7a2a),shirt:sm(0xf4f1ee),satin:sm(0x141520),link:sm(0xe8b04a),button:sm(0x4a4c60)};Object.assign(M,MP);M.sleeve.color.setHex(0x44639f);
+// what the arms wear: working clothes, or evening dress with bare hands. Every pair of arms shares these materials, so one call changes them all
+const OUTFIT={field:{sleeve:0x44639f,sleeve2:0x3a578f,glove:0x3a4056,pad:0x191c27},tux:{sleeve:0x24263a,sleeve2:0x191a29,glove:0xcf9672,pad:0xb27a5a}},FIELD_ONLY=['cuffB','stripe','stripe2','glove2'],TUX_ONLY=['shirt','satin','link','button'];let outfit='';
+function dress(k){if(k===outfit)return;outfit=k;for(const n in OUTFIT[k]){const m=M[n];m.color.setHex(OUTFIT[k][n]);if(m.__v)m.__v.color.copy(m.color).convertSRGBToLinear()}for(const[l,on]of[[FIELD_ONLY,k==='field'],[TUX_ONLY,k==='tux']])for(const n of l){M[n].visible=on;if(M[n].__v)M[n].__v.visible=on}inkF.visible=k==='field'}
 // rifle firing hand; elbow drops down and out so only a short stretch of forearm shows
 {const w=gripHand(rifleM,-0.055,-.03,-0.075,-.125,.032);forearm(w,new V3(.35,-1,.7),.27,rifleM)}
 // support hand: C-clamp, palm on the left of the handguard, thumb over the top, fingers under and up the right side
@@ -152,7 +158,7 @@ const rLeft=new THREE.Group();rifleM.add(rLeft);
  for(let i=0;i<4;i++){const u=.3+i*.019+(i===3?.002:0),r=[.0086,.0088,.0082,.0072][i];
    finger([P3(-R-.008,hc-.024,u),P3(-R+.004,hc-R-.006,u+.002),P3(.012,hc-R-.004,u+.004),P3(R+.006,hc-.01,u+.004),P3(R+.004,hc+.008,u+.003)],r,rLeft)}
  finger([P3(-R-.006,hc+.014,.31),P3(-.018,hc+R+.004,.345),P3(-.008,hc+R+.008,.38)],.0098,rLeft);          // thumb over the top, pointing at the target
- plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.glove2,rLeft);               // knuckle guard
+ plate([[.305,hc-.034],[.36,hc-.034],[.36,hc-.02],[.305,hc-.02]],-R-.02,.009,M.glove2,rLeft).userData.inkF=true;               // knuckle guard
  forearm(P3(-R-.014,hc-.012,.29),new V3(-.62,-.42,1),.42,rLeft,true)}                                        // nearly straight arm
 const rifleFlash=flashMesh(rifleM,.028,-.72,.24);
 
@@ -199,11 +205,11 @@ const pistolFlash=flashMesh(pistolM,.012,-.1,.17);
 const rSil=new THREE.Group(),pSil=new THREE.Group();rifleM.add(rSil);pistolM.add(pSil);
 for(const[p,u,v,r,L]of[[rSil,.612,.028,.0185,.19],[pSil,.088,.0155,.0138,.125]]){p.userData.v=v;cz(r*.8,r,.012,M.blk2,u,v,p,0,20);cz(r,r,L,M.blk,u+.012,v,p,0,20);for(let i=0;i<4;i++)cz(r*1.045,r*1.045,.005,M.blk2,u+.03+i*.014,v,p,0,20);cz(r*1.03,r*1.03,.006,M.org,u+L-.012,v,p,0,20).userData.noInk=true;cz(r,r*.82,.01,M.blk2,u+L+.012,v,p,0,20);cz(r*.42,r*.42,.002,_bore,u+L+.0215,v,p,0,14).userData.noInk=true}
 // ink outlines: back-face hulls grown slightly around each part
-const inkMat=new THREE.MeshBasicMaterial({color:0x151225,side:THREE.BackSide});
+const inkMat=new THREE.MeshBasicMaterial({color:0x151225,side:THREE.BackSide}),inkF=inkMat.clone(); // inkF: outlines of the parts only the working clothes have
 function ink(root,t){const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.noInk)list.push(o)});
   for(const o of list){o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,sz=bb.getSize(new V3()),c=bb.getCenter(new V3()),ws=o.scale;
     const s=new V3(1+2*t/Math.max(sz.x*ws.x,1e-3),1+2*t/Math.max(sz.y*ws.y,1e-3),1+2*t/Math.max(sz.z*ws.z,1e-3));
-    const h=new THREE.Mesh(o.geometry,inkMat);h.userData.noInk=true;h.scale.copy(s);h.position.set(c.x*(1-s.x),c.y*(1-s.y),c.z*(1-s.z));o.add(h)}}
+    const h=new THREE.Mesh(o.geometry,o.userData.inkF?inkF:inkMat);h.userData.noInk=true;h.scale.copy(s);h.position.set(c.x*(1-s.x),c.y*(1-s.y),c.z*(1-s.z));o.add(h)}}
 ink(rifleM,.0015);ink(pistolM,.0012);
 // bake each independently moving part down to one mesh per material
 {const roots=[rMag,rLeft,rSil,pMag,pLeft,pSlide,pSil,rifleM,pistolM];for(const r of roots){const list=[];(function walk(o){for(const c of o.children){if(roots.includes(c))continue;if(c.isMesh&&!c.material.transparent)list.push(c);walk(c)}})(r);mergeInto(r,list)}}
@@ -301,10 +307,10 @@ for(const w of Object.values(WEP)){w.ammo=w.mag;w.reserve=w.res;w.recoil=0;w.coo
 let cur=WEP.rifle,prev=WEP.pistol,drawT=0,ads=0,adsWant=false,slideKick=0;
 const HIP_FOV=74;
 const canAds=()=>!!cur.ads&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)&&!(cur.cyc>.2&&cur.cyc<BOLT_T-.14&&!cur.shells);
-function switchTo(w){if(w===cur||throwT>0)return;if(S.adsToggle)adsWant=false;cur.rl=0;cur.silT=0;cur.cyc=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
+function switchTo(w){if(w===cur||throwT>0)return;if(!hasGun(w)){if(!handsFree())pop('No '+w.name.toLowerCase()+' yet');return}if(S.adsToggle)adsWant=false;cur.rl=0;cur.silT=0;cur.cyc=0;prev=cur;cur=w;drawT=w.draw;sfx.draw();hudAmmo()}
 function startReload(){if(cur.rl>0||cur.ammo>=cur.mag||cur.reserve<=0||throwT>0||drawT>0||cur.silT>0||cur.cyc>0)return;cur.rlEmpty=cur.ammo===0;cur.rlEv={};cur.reload=cur.RL[cur.rlEmpty?'empty':'tac'].dur;cur.rl=cur.reload;cur.rlFrom=cur.ammo;if(S.adsToggle)adsWant=false;hudAmmo()}
 
 
 // screw the silencer on, or back off again; swapping guns half way leaves it as it was
-function toggleSil(){if(!cur.SL){pop('No silencer for this gun');return}if(throwT>0||cur.rl>0||cur.silT>0||drawT>0)return;cur.silT=SIL_T;cur.silEv={};if(S.adsToggle)adsWant=false;sfx.draw()}
+function toggleSil(){if(!cur.SL||!canSil()){if(!handsFree())pop(cur.SL?'No silencer with you':'No silencer for this gun');return}if(throwT>0||cur.rl>0||cur.silT>0||drawT>0)return;cur.silT=SIL_T;cur.silEv={};if(S.adsToggle)adsWant=false;sfx.draw()}
 function stepSil(w,dt){if(!(w.silT>0))return;w.silT-=dt;const q=1-w.silT/SIL_T,p=w.sil?1-q:q;for(const[k,t]of[['a',.6],['b',.71],['c',.8]])if((w.sil?p<=t:p>=t)&&!w.silEv[k]){w.silEv[k]=1;sfx.twist()}if(w.silT<=0){w.silT=0;w.sil=!w.sil;hudAmmo()}}

@@ -43,11 +43,11 @@ function movePlayer(dt){
   const jm=Math.min(1,Math.hypot(J.x,J.y)),fm=Math.max(-1,Math.min(1,(K.KeyW?1:0)-(K.KeyS?1:0)-J.y)),sm=Math.max(-1,Math.min(1,(K.KeyD?1:0)-(K.KeyA?1:0)+J.x));
   let wx=fx*fm+rx*sm,wz=fz*fm+rz*sm;const wl=Math.hypot(wx,wz);if(wl>0){wx/=wl;wz/=wl}
   const crouchKey=K.KeyC||K.ControlLeft||K.ControlRight||TS.crouch||(TS.jumpId!=null&&!P.ground), walk=K.ShiftLeft||K.ShiftRight||(J.on&&jm<.6);
-  const targetH=crouchKey?1.3:1.8;
+  const held=A.on&&A.mode==='mission'&&MS.held0,targetH=held&&held.h||(crouchKey?1.3:1.8); // held: sitting down, say
   if(targetH>P.h){const nh=Math.min(1.8,P.h+dt*6),q=P.pos.clone();if(!P.ground)q.y-=nh-P.h;if(!blocked(q,nh)){P.pos.y=q.y;P.h=nh}}
   else if(targetH<P.h){const nh=Math.max(targetH,P.h-dt*6);if(!P.ground){const q=P.pos.clone();q.y+=P.h-nh;if(!blocked(q,nh))P.pos.y=q.y}P.h=nh}
   const crouched=P.h<1.6;
-  let ws=wl>0?WADE.k*cur.speed*(crouched&&P.ground?DUCK:walk?.52:1)*(1-.3*ads)*(A.on&&A.mode==='mission'&&MS.def.pace?MS.def.pace(MS):1):0;
+  let ws=wl>0?WADE.k*cur.speed*(crouched&&P.ground?DUCK:walk?.52:1)*(1-.3*ads)*(A.on&&A.mode==='mission'&&MS.def.pace?MS.def.pace(MS):1):0;if(held){ws=0;jumpQ=false;P.vel.x=P.vel.z=0}
   if(P.ground&&jumpQ){if(P.h<1.8&&!blocked(P.pos,1.8)){P.eye-=1.8-P.h;P.h=1.8}P.vel.y=JUMP;P.ground=false}
   jumpQ=false;const y0=P.pos.y;
   if(P.ground){const sp=Math.hypot(P.vel.x,P.vel.z);if(sp>.001){const drop=Math.max(sp,STOP)*FRIC*dt;const ns=Math.max(0,sp-drop)/sp;P.vel.x*=ns;P.vel.z*=ns}else{P.vel.x=P.vel.z=0}
@@ -114,6 +114,7 @@ function landed(h,dir,w,light){
     impact('paper',h.point,n)}
   else if(k==='enemy'){impact('cloth',h.point,n);hurtFoe(h.object.userData.e,h.object.userData.zone,dir,h.distance)}
   else if(k==='cam'){impact('steel',h.point,n);breakCam(h.object.userData.cam,h.point)}
+  else if(k==='prop'){h.object.userData.prop.shot(h,n)}
   else if(k==='friend'){impact('cloth',h.point,n);{const C=A.mode==='mission'&&MS.L.crowd;if(C&&h.object===C.hit)C.hurt(h.instanceId)}MS.friendHit()}
   else if(k==='steel'){const g=h.object.userData.gong;g.v+=2.5+Math.random();sfx.ding(h.distance,g.r);impact('steel',h.point,n);{const hm=new THREE.Mesh(holeGeo,steelMat);hm.scale.setScalar(.1);h.object.add(hm);hm.position.copy(h.object.worldToLocal(h.point.clone().addScaledVector(n,.004)));hm.quaternion.setFromUnitVectors(new V3(0,0,1),h.face.normal);g.marks=g.marks||[];g.marks.push(hm);if(g.marks.length>10)h.object.remove(g.marks.shift())}flashHit(false)}
   else if(k==='start'){impact('start',h.point,n);startRound()}

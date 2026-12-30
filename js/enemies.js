@@ -99,15 +99,16 @@ function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const 
   const tgt=(seeC?chest:eye).clone();
   if(A.mode==='mission'&&MS.L.glass){ray.set(m,tgt.clone().sub(m).normalize());ray.far=m.distanceTo(tgt);const g=ray.intersectObject(MS.L.glass.mesh)[0];if(g)MS.L.glass.hit(g.instanceId)}
   // a round only reaches you if nothing you can see is in its way: the same things that stop yours
-  let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*DF.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
+  let h=null,end;if((seeC||seeH)&&A.state==='fight'&&Math.random()<pr*(FL.has()?.6+.4*lit:1)){h=foeRay(m,tgt,m.distanceTo(tgt));if(!h){tracer(m,tgt);hurtPlayer(kd.dmg*DF.dmg*far*rnd(.8,1.2)*(A.mode==='mission'?.6:1),e.pos);return}end=h.point}
   if(!h){const off=new V3(rnd(-1,1),rnd(-.35,.8),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,.9)),aim=tgt.add(off);h=foeRay(m,aim,60);end=h?h.point:m.clone().addScaledVector(aim.sub(m).normalize(),40)}tracer(m,end);
   if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);addDecal(h.point,n,.12,h.object.userData.kind);impact(h.object.userData.kind,h.point,n)}if(seeC||seeH)sfx.whizz();
   for(let i=1;i<(kd.pellets||0);i++){const q=end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)),g=foeRay(m,q,60);tracer(m,g?g.point:q)}}
 function hurtPlayer(d,from){if(A.state!=='fight')return;if(A.mode==='mission')MS.dmg+=d;const was=A.hp;A.hp=Math.max(0,A.hp-d);A.calm=0;if(was>=35&&A.hp<35&&A.hp>0&&!A.told){A.told=1;pop('Get to cover',true)}A.hurtA=Math.min(1,A.hurtA+.5);A.flinch=.012;sfx.hurt();
   const a=Math.atan2(from.x-P.pos.x,-(from.z-P.pos.z))+P.yaw,el=$('dmg').children[A.di=((A.di||0)+1)%4];el.style.transform=`rotate(${a}rad)`;el.style.transition='none';el.style.opacity=1;void el.offsetWidth;el.style.transition='opacity 1.1s ease-in';el.style.opacity=0;if(A.hp<=0)arenaOver(false)}
+function downFoe(e,dir,text,head){claim(e,null);setState(e,'dead');laser(e,false);e.dead=0;e.bang.visible=false;const f=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z;e.fall=f<0?1:-1;e.side=rnd(-.35,.35);pop(text,head);hudFoes();if(A.mode==='mission')MS.foeDown(e)}
 function hurtFoe(e,zone,dir,dist){if(e.state==='dead')return;// silenced rounds are weaker, except on someone who has not raised the alarm; a head shot on him always drops him
   const unaware=e.state==='patrol'||e.shout>0,d=zone==='head'?(unaware?999:cur.dmg[0]):(zone==='leg'?cur.dmg[2]:cur.dmg[1])*(cur.sil&&!unaware?.85:1);A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
-  if(e.hp<=0){A.kills++;claim(e,null);setState(e,'dead');laser(e,false);e.dead=0;e.bang.visible=false;const f=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z;e.fall=f<0?1:-1;e.side=rnd(-.35,.35);pop(zone==='head'?'Headshot':'Down',zone==='head');hudFoes();if(A.mode==='mission')MS.foeDown(e);return}
+  if(e.hp<=0){A.kills++;downFoe(e,dir,zone==='head'?'Headshot':'Down',zone==='head');return}
   if(e.state==='patrol'){cur.sil?hurtQuietly(e):alertAll(e)}else if((e.state==='peek'||e.state==='duel')&&Math.random()<.45&&e.cv)setState(e,'back')}
 function walk(e,dt,v){v*=e.K.v;const w=e.path&&e.path[e.pi];if(!w){e.want=0;return true}const dx=w.x-e.pos.x,dz=w.z-e.pos.z,d=Math.hypot(dx,dz);if(d<.12+v*dt){e.pi++;if(e.pi>=e.path.length){e.path=null;return true}return false}e.want=v;e.ty=Math.atan2(-dx,-dz);const s=Math.min(d,e.spd*dt);e.pos.x+=dx/d*s;e.pos.z+=dz/d*s;return false}
 function facePlayer(e){e.ty=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z))}

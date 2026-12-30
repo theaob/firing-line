@@ -28,7 +28,7 @@ function buildLevel(ox,fn){
     door:(id,x1,y1,z1,x2,y2,z2,slide,c=0xc8503a)=>{const g=new THREE.Group(),w=x2-x1,h=y2-y1,dp=z2-z1,thin=w<dp;g.position.set(X((x1+x2)/2),(y1+y2)/2,(z1+z2)/2);
       const p=(a,b,e,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,e),m);q.position.set(x,y,z);q.userData.kind='metal';g.add(q);q.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geometry),lineMat));return q};
       const t=.12,parts=[thin?p(t,h,dp,0,0,0,mt(c)):p(w,h,t,0,0,0,mt(c))];
-      for(const s of[-1,1]){thin?p(.03,.5,dp*.5,s*.075,h*.22,0,mb(0x27346b)):p(w*.5,.5,.03,0,h*.22,s*.075,mb(0x27346b));thin?p(.06,.05,.3,s*.09,-.1,dp*.28,mt(0xe9edf7)):p(.3,.05,.06,w*.28,-.1,s*.09,mt(0xe9edf7))}
+      for(const s of[-1,1]){thin?p(.03,.5,dp*.5,s*.075,h*.22,0,(B.lit?mt:mb)(0x27346b)):p(w*.5,.5,.03,0,h*.22,s*.075,(B.lit?mt:mb)(0x27346b));thin?p(.06,.05,.3,s*.09,-.1,dp*.28,mt(0xe9edf7)):p(.3,.05,.06,w*.28,-.1,s*.09,mt(0xe9edf7))}
       fuse(g);toonify(g);casts(g);L.live.add(g);const D={id,g,parts,slide,home:g.position.clone(),k:0,open:false,col:{min:new V3(X(x1),y1,z1),max:new V3(X(x2),y2,z2)}};L.doors[id]=D;return D}};
   fn(B);
   bakeLevel(L);L.root.add(L.live);L.root.visible=false;scene.add(L.root);
@@ -123,3 +123,23 @@ function nightSky(E){const st=[];for(let i=0;i<260;i++){const a=Math.random()*6.
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(st,3));E.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xdfe7ff,size:1.5,sizeAttenuation:false,fog:false})));
   const moon=new THREE.Mesh(new THREE.CircleGeometry(9,36),new THREE.MeshBasicMaterial({color:0xfff3d2,fog:false}));moon.position.set(95,78,-120);moon.lookAt(0,0,0);E.add(moon);
   const sk=new THREE.Mesh(new THREE.CylinderGeometry(178,178,30,48,1,true),new THREE.MeshBasicMaterial({map:skylineT(),transparent:true,side:THREE.BackSide,fog:false,depthWrite:false}));sk.material.map.repeat.set(2,1);sk.material.map.wrapS=THREE.RepeatWrapping;sk.position.y=10;E.add(sk);return{moon,sk}}
+
+/* ---------- what the later levels share: lamps, crates, containers, a textured wall ---------- */
+const corrT=c=>ctex(256,128,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle='rgba(12,14,50,.3)';g.fillRect(i*32,0,10,h);g.fillStyle='rgba(255,255,255,.13)';g.fillRect(i*32+18,0,5,h)}g.fillStyle='rgba(12,14,50,.35)';g.fillRect(0,0,w,5);g.fillRect(0,h-6,w,6);for(let i=0;i<14;i++){g.fillStyle='rgba(90,40,30,.28)';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,8+Math.random()*24)}},1);
+const brickT=(c,j,n=5)=>ctex(256,256,(g,w,h)=>{speckle(g,w,h,j,120,.04);const rh=16;for(let r=0;r<h/rh;r++)for(let x=-(r%2)*20;x<w;x+=40){const k=Math.random();g.fillStyle=c[Math.random()*c.length|0];g.fillRect(x+1,r*rh+1,38,rh-3);if(k<.12){g.fillStyle='rgba(20,18,50,.22)';g.fillRect(x+1,r*rh+1,38,rh-3)}}for(let i=0;i<n;i++){g.fillStyle='rgba(16,16,44,.16)';const x=Math.random()*w;g.fillRect(x,0,6+Math.random()*16,60+Math.random()*160)}},1);
+const crateT2=()=>ctex(128,128,(g,w,h)=>{speckle(g,w,h,'#a9744e',90,.05);g.strokeStyle='#6a4030';g.lineWidth=11;g.strokeRect(5,5,w-10,h-10);g.lineWidth=5;for(const y of[42,84]){g.beginPath();g.moveTo(8,y);g.lineTo(w-8,y);g.stroke()}g.lineWidth=9;g.beginPath();g.moveTo(10,h-10);g.lineTo(w-10,10);g.stroke()},1);
+const bagG=new THREE.SphereGeometry(1,8,5).scale(.31,.125,.23);
+function levelTools(B){const{b,d,solid,model,sign,shade,L,X}=B,DKx=0x2b3054,K2={};L.lamps=[];L.beams=[];L.covers={TALL:[],LOW:[]};
+  Object.assign(K2,{tx:(w,h,f)=>ctex(w,h,f,1),tm:(t,x,y)=>tmat(t,x,y),panes:[],
+   glow:(x,z,st,r,c,s,sw)=>L.lamps.push([X(x),z,st,r,c,s,sw]),flood:(x,y,z,ax,az,c)=>L.beams.push([X(x),y,z,ax,az,c]),
+   lampB:(x1,y1,z1,x2,y2,z2,c=0xffe2b0)=>{d(x1-.06,y1-.02,z1-.06,x2+.06,y2+.05,z2+.06,DKx,{hit:false});d(x1,y1-.05,z1,x2,y1,z2,mb(c),{hit:false})},
+   // lamp on a pole at (x,z) leaning towards (ax,az)
+   mast:(x,z,ax,az,o={})=>{const y=o.y||0,h=o.h||4.3,lx=x+ax*.7,lz=z+az*.7;b(x-.09,y,z-.09,x+.09,y+h,z+.09,DKx);d(x-.3,y,z-.3,x+.3,y+.16,z+.3,0x232a4c);d(Math.min(x,lx)-.05,y+h-.1,Math.min(z,lz)-.05,Math.max(x,lx)+.05,y+h+.02,Math.max(z,lz)+.05,DKx);K2.lampB(lx-.26,y+h-.24,lz-.26,lx+.26,y+h-.14,lz+.26,o.lc);K2.flood(lx,y+h-.25,lz,0,0,o.c||0xffd29a);K2.glow(lx,lz,o.st||0,o.r||5,o.c||0xffc27a,o.s||1.05,o.sw)},
+   crate:(x1,z1,x2,z2,h=1.15,y=0,cov=true)=>{K2.crM=K2.crM||tmat(crateT2(),1,1);b(x1,y,z1,x2,y+h,z2,K2.crM,{kind:'wood'});shade((x1+x2)/2,y+.012,(z1+z2)/2,(x2-x1)*1.6,(z2-z1)*1.6);if(cov)L.covers.LOW.push([x1,z1,x2,z2])},
+   drums:(x,z,y=0,n=3)=>{const at0=[[0,0,0x2f7d85],[.62,.1,0xff7a2a],[.24,.6,0x3f5a9c]].slice(0,n);model(x,y,z,0,g=>{for(const[a,e,c]of at0){const q=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.86,14),mt(c));q.position.set(a,.43,e);g.add(q);for(const yy of[.28,.58]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.295,.295,.04,14),mt(DKx));r.position.set(a,yy,e);g.add(r)}}});solid(x-.3,y,z-.3,x+(n>1?.92:.3),y+.86,z+(n>2?.9:.4));shade(x+.3,y+.012,z+.25,2,1.9)},
+   pane:(x,y,z,w,h,dp)=>K2.panes.push({p:[X(x),y,z],s:[w,h,dp],col:{min:new V3(X(x-w/2),y-h/2,z-dp/2),max:new V3(X(x+w/2),y+h/2,z+dp/2),clear:true}}),
+   // sandbags: a low wall along x or z
+   bags:(x1,z1,x2,z2,y=0)=>{const ax=x2-x1>z2-z1,l=ax?x2-x1:z2-z1,n=Math.round(l/.55);model((x1+x2)/2,y,(z1+z2)/2,ax?0:Math.PI/2,g=>{for(let r=0;r<5;r++)for(let i=0;i<n-(r%2);i++){const q=new THREE.Mesh(bagG,mt([0x8f8468,0x857a60,0x7a7058][(i+r)%3]));q.position.set(-l/2+(i+.5+(r%2)*.5)*l/n,.11+r*.2,(i%2)*.03);q.userData.noInk=true;g.add(q)}},'berm');solid(x1,y,z1,x2,y+1.02,z2);shade((x1+x2)/2,y+.012,(z1+z2)/2,(x2-x1)*1.5+.4,(z2-z1)*1.5+.4);L.covers.LOW.push([x1,z1,x2,z2])},
+   door3:(x1,z1,x2,z2)=>L.covers.TALL.push([x1,z1,x2,z2])});return K2}
+// the two ends of something long are worth hiding behind, its middle is not
+const endCovers=(list,x1,z1,x2,z2,k=1.3)=>{if(z2-z1>5)list.push([x1,z1,x2,z1+k],[x1,z2-k,x2,z2]);else if(x2-x1>5)list.push([x1,z1,x1+k,z2],[x2-k,z1,x2,z2]);else list.push([x1,z1,x2,z2])};

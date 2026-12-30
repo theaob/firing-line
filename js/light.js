@@ -3,7 +3,9 @@
 // The lamp map is looked up by world position, so any number of lamps costs one texture read per pixel.
 const LAMPS=[]; // [x, z, storey (0 or 1), radius, colour, strength, switchable]
 const LT={ltMap:{value:null},ltRect:{value:new THREE.Vector4(0,0,1,1)},ltSplit:{value:1e9},ltK:{value:1},ltEm:{value:new THREE.Color(0,0,0)},
-  ltDim:{value:new V3(.22,.3,.5)}}; // how much gets through of: sky and bounce, the key light, the lamps
+  ltDim:{value:new V3(.22,.3,.5)},
+  // hand lamps: yours and the two nearest others. xyz + reach, direction + cosine of the edge, colour
+  flN:{value:0},flP:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,1))},flD:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,-1,.9))},flC:{value:[0,1,2].map(()=>new V3())}}; // how much gets through of: sky and bounce, the key light, the lamps
 // shade begins exactly where a surface turns away from the light, so it matches the cast shadows
 const wGrad=new THREE.DataTexture(new Uint8Array([0,0,0,255,0,0,0,255,150,150,150,255,255,255,255,255]),4,1,THREE.RGBAFormat);wGrad.minFilter=wGrad.magFilter=THREE.NearestFilter;wGrad.generateMipmaps=false;wGrad.needsUpdate=true;
 function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
@@ -13,7 +15,7 @@ function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
   lq=instanceMatrix*lq;ln=mat3(instanceMatrix)*ln;
   #endif
   vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`+gxVert);
-  sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_begin>',gxSunOnly).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;uniform float flN;uniform vec4 flP[3];uniform vec4 flD[3];uniform vec3 flC[3];\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_begin>',gxSunOnly).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   #ifdef RIM
   reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
   #ifndef GX_RIM
@@ -28,7 +30,10 @@ function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
   #else
   float gRel=1.;
   #endif
-  reflectedLight.directDiffuse+=diffuseColor.rgb*lw*gRel*(lc*mix(1.,ltK,lm.a)+ltEm*lm.a*dot(lc,vec3(.4)));}`)}
+  reflectedLight.directDiffuse+=diffuseColor.rgb*lw*gRel*(lc*mix(1.,ltK,lm.a)+ltEm*lm.a*dot(lc,vec3(.4)));
+  if(flN>.5){vec3 fs=vec3(0.);for(int i=0;i<3;i++){vec3 fv=vLP-flP[i].xyz;float fd=length(fv);fv/=max(fd,.001);float fw=flD[i].w,fa=(dot(fv,flD[i].xyz)-fw)/(1.-fw);
+    fs+=flC[i]*(smoothstep(0.,.2,fa)*.5+smoothstep(.5,.66,fa)*.5)*(.08+.92*smoothstep(-.02,.55,dot(ln,-fv)))*(1.-smoothstep(flP[i].w*.55,flP[i].w,fd))/(1.+fd*fd*.018)*mix(.45,1.,smoothstep(0.,5.,fd));}
+    fs/=1.+.32*max(fs.r,fs.b);reflectedLight.directDiffuse+=diffuseColor.rgb*fs;}}`)}
 const toonLit=o=>{const m=new THREE.MeshToonMaterial({gradientMap:wGrad,...o});m.onBeforeCompile=litShader;m.customProgramCacheKey=()=>'lit'+GX.key;return m};
 
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};

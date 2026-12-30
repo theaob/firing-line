@@ -1,12 +1,13 @@
 // Firing Line: the frame loop and start-up.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 /* ---------- loop ---------- */
+let busyK=0; // hands on a charge: the gun is down
 const vmSway=new THREE.Vector2(),vmS=new THREE.Vector2();
 let lastT=performance.now();
 function update(dt){
   clock+=dt;
   if(locked){if(A.on)updateArena(dt);if(!A.on||A.state!=='dead')movePlayer(dt);else P.h=Math.max(.45,P.h-dt*2.6);
-    if(mouseDown&&!(A.on&&A.state==='dead')&&(cur.auto||!shotThisPress)){if(cur.cool<=0&&!(cur.rl>0)&&!(cur.silT>0)&&!(cur.cyc>0)&&!(throwT>0)&&!(drawT>0)){shotThisPress=true;fire()}}
+    if(mouseDown&&!MS.busy&&!(A.on&&A.state==='dead')&&(cur.auto||!shotThisPress)){if(cur.cool<=0&&!(cur.rl>0)&&!(cur.silT>0)&&!(cur.cyc>0)&&!(throwT>0)&&!(drawT>0)){shotThisPress=true;fire()}}
     updateRound(dt)}
   for(const w of Object.values(WEP)){w.cool=Math.max(0,w.cool-dt);
     if(clock-w.last>w.rate*1.2)w.recoil=Math.max(0,w.recoil-dt*w.recover)}
@@ -30,14 +31,14 @@ function update(dt){
   P.punch.x+=((p[0]*.5)-P.punch.x)*Math.min(1,dt*20);P.punch.y+=((p[1]*.5)-P.punch.y)*Math.min(1,dt*20);
   P.eye*=Math.pow(.00001,dt);cam.position.set(P.pos.x,P.pos.y+P.h-.14+P.eye,P.pos.z);
   cam.rotation.set(P.pitch+P.punch.y+A.flinch+swayV.y,P.yaw+P.punch.x-swayV.x,A.on&&A.state==='dead'?Math.min(.5,(1.8-P.h)*.4):0);
-  if(A.on&&A.mode==='mission')MS.rock();
+  if(A.on&&A.mode==='mission')MS.rock();FL.step(dt);WADE.step(dt);
   cam.updateMatrixWorld();
   // viewmodel
   stepScope(dt);for(const w of Object.values(WEP))w.model.visible=cur===w&&!scoped();
   vmSway.x=.07*Math.tanh(vmSway.x/.07);vmSway.y=.05*Math.tanh(vmSway.y/.05);
   vmS.x+=(vmSway.x-vmS.x)*Math.min(1,dt*14);vmS.y+=(vmSway.y-vmS.y)*Math.min(1,dt*14);vmSway.multiplyScalar(Math.pow(.0001,dt));
   const hs=Math.hypot(P.vel.x,P.vel.z)/cur.speed;kick*=Math.pow(.00002,dt);
-  const draw=drawT>0?drawT/cur.draw:0,sq=cur.silT>0?1-cur.silT/SIL_T:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:cur.silT>0?cur.SL:throwT>0?cur.TH:cur.cyc>0?cur.BT:null,ph=!plan?0:cur.rl>0?1-cur.rl/cur.reload:plan===cur.TH?1-throwT/THROW_T:plan===cur.BT?1-cur.cyc/BOLT_T:cur.sil?1-sq:sq,G=plan?track(plan.gun,ph):Z6;
+  busyK+=((MS.busy?1:0)-busyK)*Math.min(1,dt*9);const draw=Math.max(drawT>0?drawT/cur.draw:0,busyK*.8),sq=cur.silT>0?1-cur.silT/SIL_T:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:cur.silT>0?cur.SL:throwT>0?cur.TH:cur.cyc>0?cur.BT:null,ph=!plan?0:cur.rl>0?1-cur.rl/cur.reload:plan===cur.TH?1-throwT/THROW_T:plan===cur.BT?1-cur.cyc/BOLT_T:cur.sil?1-sq:sq,G=plan?track(plan.gun,ph):Z6;
   const hipK=1-ae*.85,base=cur.ads?cur.pos.clone().lerp(cur.ads,ae):cur.pos;
   vmRoot.position.set(base.x+(Math.sin(P.bob)*.012*hs+vmS.x*.25)*hipK,base.y+(-Math.abs(Math.cos(P.bob))*.01*hs-vmS.y*.15+(P.ground?0:.015)-(P.h<1.6?.01:0))*hipK-draw*.25+G[4],base.z+kick*cur.kick*(1-ae*.5)+G[5]);vmRoot.position.x+=G[3];if(lungeT>0){const q=Math.sin(Math.PI*Math.pow(1-lungeT/LUNGE,.6));vmRoot.position.z-=q*.2;vmRoot.position.x-=q*.07;vmRoot.position.y+=q*.05}
   const ho=1-ae;vmRoot.rotation.set(kick*.06*(1-ae*.6)+G[0]+draw*-.6+cur.rot[0]*ho,vmS.x*.6*hipK+cur.rot[1]*ho+G[1],G[2]+Math.sin(P.bob)*.01*hs*hipK+cur.rot[2]*ho);
@@ -56,7 +57,7 @@ function update(dt){
 }
 function frame(now){if(!locked&&now-lastT<30){requestAnimationFrame(frame);return} // menus are drawn at half pace
   gfxWatch(now-lastT);const dt=Math.min(.033,(now-lastT)/1000);lastT=now;update(dt);draw();requestAnimationFrame(frame)}
-function start(d){if(d&&DIFF[d.diff]){S.diff=d.diff;DF=DIFF[S.diff]}if(d&&+d.sens)S.sens=+d.sens;if(d&&'adsToggle'in d)S.adsToggle=!!d.adsToggle;if(d&&'full'in d)S.full=!!d.full;if(d&&+d.best>S.best)S.best=+d.best;if(d&&+d.bestCourse&&(!S.bestCourse||+d.bestCourse<S.bestCourse))S.bestCourse=+d.bestCourse;if(d&&d.ferry&&typeof d.ferry==='object'&&!Object.keys(S.ferry).length)S.ferry=d.ferry;if(d&&d.glass&&typeof d.glass==='object'&&!Object.keys(S.glass).length)S.glass=d.glass;if(d&&d.tide&&typeof d.tide==='object'&&!Object.keys(S.tide).length)S.tide=d.tide;if(d&&d.qual&&typeof d.qual==='object'&&!Object.keys(S.qual).length)S.qual=d.qual;if(d&&d.touch&&typeof d.touch==='object')Object.assign(S.touch,d.touch);if(d&&d.gfx&&typeof d.gfx==='object')S.gfx=d.gfx;gfxApply();showSens();hudAmmo();hudTop();if(IS_TOUCH){touchSettings();layoutPads();menuUI()}requestAnimationFrame(frame)}
+function start(d){if(d&&DIFF[d.diff]){S.diff=d.diff;DF=DIFF[S.diff]}if(d&&+d.sens)S.sens=+d.sens;if(d&&'adsToggle'in d)S.adsToggle=!!d.adsToggle;if(d&&'full'in d)S.full=!!d.full;if(d&&+d.best>S.best)S.best=+d.best;if(d&&+d.bestCourse&&(!S.bestCourse||+d.bestCourse<S.bestCourse))S.bestCourse=+d.bestCourse;if(d)for(const k of MKEYS)if(d[k]&&typeof d[k]==='object'&&!Object.keys(S[k]).length)S[k]=d[k];if(d&&d.touch&&typeof d.touch==='object')Object.assign(S.touch,d.touch);if(d&&d.gfx&&typeof d.gfx==='object')S.gfx=d.gfx;gfxApply();showSens();hudAmmo();hudTop();if(IS_TOUCH){touchSettings();layoutPads();menuUI()}requestAnimationFrame(frame)}
 W.claude?.hot?.ready?W.claude.hot.ready(start):start(W.claude?.hot?.data??{});
 W.__fl={A,MS,mkZone,K,S,update,moveP:movePlayer,get colliders(){return colliders},kill:hurtFoe,step:dt=>updateArena(dt),foes,arenaEnter,arenaStart,arenaLeave,losClear,navPath,P,R,C,CT,startRound,targets,cam,scene,vmScene,vmCam,vmRoot,rifleM,pistolM,renderer,WEP,pools,cur:()=>cur};
 // Android shell: Back pauses a running game (returns true) or lets the app close (false)

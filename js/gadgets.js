@@ -21,7 +21,7 @@ function throwNade(){if(!canNade())return;throwT=THROW_T;thrown=false;if(S.adsTo
 function stepThrow(dt){if(!(throwT>0))return;throwT-=dt;const q=1-throwT/THROW_T;if(q>=.57&&!thrown){thrown=true;nades--;hudNade();launch()}if(throwT<=0)throwT=0}
 function launch(){const n=nadeLive.find(q=>!q.on)||nadeLive[0],d=new V3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));n.g.position.copy(cam.position).addScaledVector(d,.35);n.g.position.y-=.06;if(inSolid(n.g.position))n.g.position.copy(cam.position);
   n.v.copy(d).multiplyScalar(12.5);n.v.y+=2.4;n.v.x+=P.vel.x*.5;n.v.z+=P.vel.z*.5;n.t=FUSE;n.on=true;n.hit=0;n.g.visible=true;sfx.draw()}
-const NR=.05,inSolid=p=>{for(const b of colliders)if(!b.rail&&p.x+NR>b.min.x&&p.x-NR<b.max.x&&p.y+NR>b.min.y&&p.y-NR<b.max.y&&p.z+NR>b.min.z&&p.z-NR<b.max.z)return true;return p.y<NR&&!(A.mode==='mission'&&MS.def&&MS.def.rock)};
+const NR=.05,inSolid=p=>{for(const b of colliders)if(!b.rail&&p.x+NR>b.min.x&&p.x-NR<b.max.x&&p.y+NR>b.min.y&&p.y-NR<b.max.y&&p.z+NR>b.min.z&&p.z-NR<b.max.z)return true;return p.y<NR&&!(A.mode==='mission'&&MS.def&&(MS.def.rock||MS.def.pit))};
 function updateNades(dt){for(const n of nadeLive){if(!n.on)continue;n.t-=dt;const p=n.g.position,k=Math.max(1,Math.ceil(n.v.length()*dt/.08)),h=dt/k;
   for(let s=0;s<k;s++){n.v.y-=15*h;for(const a of['x','y','z']){const o=p[a];p[a]+=n.v[a]*h;if(inSolid(p)){p[a]=o;const sp=Math.abs(n.v[a]);n.v[a]*=a==='y'?-.38:-.45;for(const b of['x','y','z'])if(b!==a)n.v[b]*=a==='y'?.8:.9;if(sp>1.2&&clock-n.hit>.06){n.hit=clock;at(p,()=>sfx.clink(Math.min(1,sp/7)),5)}if(a==='y'&&sp<.9)n.v.y=0}}}
   const q=n.v.length();n.g.rotation.x+=q*dt*1.6;n.g.rotation.z+=q*dt*.9;if(n.t<=0){n.on=false;n.g.visible=false;goFlash(p.clone())}}

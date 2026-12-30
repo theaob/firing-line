@@ -11,6 +11,7 @@ const GUNS=['rifle','pistol','sniper'];
 /* ---------- icons ---------- */
 const ico=(d,x='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/>${x}</svg>`;
 const ICON={
+  lamp:ico('M6 3h12v4l-3 4v10H9V11L6 7zM6 7h12','<circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/>'),
   fire:ico('M12 2v5M12 17v5M2 12h5M17 12h5','<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
   ads:ico('M3 12h6M15 12h6M12 15v6','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>'),
   jump:ico('M5 13l7-7 7 7M12 6v11M6 21h12'),
@@ -51,7 +52,7 @@ function touchUI(){if(!IS_TOUCH)return;const b=document.body.classList;
   $('stickHint').style.display=J.on?'none':'';const card=$('res').style.display==='block';if(card&&!b.contains('ended')){touchDrop();mouseDown=false;K.KeyE=false}b.toggle('ended',card);gunsUI()}
 function gunsUI(){if(!IS_TOUCH)return;GUNS.forEach((k,i)=>{const w=WEP[k],e=$('tg'+i),me=w===cur;e.classList.toggle('cur',me);e.classList.toggle('low',w.ammo<=Math.ceil(w.mag*.2));
     e.querySelector('b').textContent=w.ammo;e.querySelector('i').textContent=me?'/ '+w.reserve:'';const rl=me&&cur.rl>0;if(e.classList.contains('rl')!==rl){e.style.setProperty('--rl',(cur.rl||0)+'s');e.classList.toggle('rl',rl)}});
-  const s=$('tSil');s.classList.toggle('fit',!!cur.sil);s.disabled=!cur.SL;s.setAttribute('aria-pressed',!!cur.sil)}
+  const s=$('tSil');s.classList.toggle('fit',!!cur.sil);s.disabled=!cur.SL;s.setAttribute('aria-pressed',!!cur.sil);const l=$('tLamp'),h=FL.has();l.style.display=h?'':'none';l.classList.toggle('fit',FL.on);l.setAttribute('aria-pressed',FL.on)}
 function touchStart(){initAudio();setLocked(true);touchUI();layoutPads();try{const f=document.documentElement.requestFullscreen?.({navigationUI:'hide'});f&&f.catch&&f.catch(()=>{})}catch(e){}try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
 function touchTip(t){const e=$('ttip');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}
 function touchUse(u,k){const e=$('tUse');if(u){const t=(u.hold?'Hold: ':'')+u.label,l=$('tuset');if(l.textContent!==t)l.textContent=t;e.style.setProperty('--p',k)}else e.style.setProperty('--p',0)}
@@ -59,7 +60,7 @@ function touchUse(u,k){const e=$('tUse');if(u){const t=(u.hold?'Hold: ':'')+u.la
 function touchDrop(){J.on=false;J.id=null;J.x=J.y=0;stick.style.display='none';TS.look.clear();TS.jumpId=TS.useId=null;TS.crouch=false;for(const e of document.querySelectorAll('.tb.on'))e.classList.remove('on')}
 
 if(IS_TOUCH){const T=$('touch'),B=document.body;B.classList.add('touch');
-  for(const[id,i,t]of[['tFire','fire','Fire'],['tFire2','fire',''],['tAds','ads','Aim'],['tJump','jump','Jump'],['tCrouch','crouch','Duck'],['tReload','reload','Reload'],['tNade','nade','Flash'],['tPause','pause',''],['tSil','sil','']])$(id).innerHTML=ICON[i]+(t?`<span>${t}</span>`:'')+(id==='tNade'?'<em id="tnn"></em>':'');
+  for(const[id,i,t]of[['tFire','fire','Fire'],['tFire2','fire',''],['tAds','ads','Aim'],['tJump','jump','Jump'],['tCrouch','crouch','Duck'],['tReload','reload','Reload'],['tNade','nade','Flash'],['tPause','pause',''],['tSil','sil',''],['tLamp','lamp','']])$(id).innerHTML=ICON[i]+(t?`<span>${t}</span>`:'')+(id==='tNade'?'<em id="tnn"></em>':'');
   $('stickHint').innerHTML=ICON.move;$('tUse').innerHTML=ICON.use+'<span id="tuset">Open the door</span>';
   GUNS.forEach((k,i)=>{$('tg'+i).innerHTML=GUN_ICO[k]+'<span><b></b><i></i></span>';$('tg'+i).setAttribute('aria-label',WEP[k].name)});
   // objective, people, radio and tips share one column, so they never cover each other
@@ -75,7 +76,7 @@ if(IS_TOUCH){const T=$('touch'),B=document.body;B.classList.add('touch');
       if(a==='jump'){jumpQ=true;TS.jumpId=e.pointerId}
       if(a==='crouch')TS.crouch=!TS.crouch;
       if(a==='reload')startReload();
-      if(a==='sil')toggleSil();
+      if(a==='sil')toggleSil();if(a==='lamp')FL.toggle();
       if(a==='nade')throwNade();
       if(a==='use'){K.KeyE=true;TS.useId=e.pointerId}
       if(a==='round')restartRound(true);
@@ -120,7 +121,7 @@ function buildMenu(){
   <section id="pn-help" role="tabpanel" aria-labelledby="tab-help"><div id="thelp"></div></section>`;
   M.appendChild(tm);
   // missions, each with the picture from its briefing
-  for(const[id,def]of[['story0',QUAL],['story',FERRY],['story2',GLASSH],['story3',TIDE]]){const b=$(id),v=$('map-'+def.key).cloneNode(true);v.removeAttribute('id');v.setAttribute('aria-hidden','true');v.removeAttribute('role');v.style.display='';for(const t of v.querySelectorAll('text,circle[r="11"],[stroke-dasharray]'))t.remove();
+  for(const def of MISSIONS()){const b=$(def.btn),v=$('map-'+def.key).cloneNode(true);v.removeAttribute('id');v.setAttribute('aria-hidden','true');v.removeAttribute('role');v.style.display='';for(const t of v.querySelectorAll('text,circle[r="11"],[stroke-dasharray]'))t.remove();
     v.setAttribute('preserveAspectRatio','xMidYMid slice');b.innerHTML=`<b>${def.title}</b><span></span>`;b.prepend(v);b.dataset.key=def.key;$('tiles').append(b)}
   $('tmore').append($('go'),$('mode'),document.querySelector('.best'));
   // settings
@@ -140,7 +141,7 @@ function buildMenu(){
   $('arrdone').addEventListener('click',()=>arrange(false));$('arrless').addEventListener('pointerup',()=>arrSize(1/1.1));$('arrmore').addEventListener('pointerup',()=>arrSize(1.1));
   $('arrreset').addEventListener('pointerup',()=>{S.touch.pads={};layoutPads();save()});
   // help
-  $('thelp').innerHTML=[['move','Left thumb','Drag anywhere on the left to move. A short push walks quietly.'],['look','Right thumb','Drag anywhere on the right to look, also from a button.'],['fire','Fire','Hold to shoot, and keep dragging to steer the spray.'],['ads','Aim','Sights or sniper scope. Duck to steady the scope.'],['jump','Jump','Tap to jump. Hold to tuck your legs over higher walls.'],['crouch','Duck','Lower, quieter, and the tightest spread.'],['reload','Reload','Or let the magazine run out.'],['nade','Flash','Throws a flashbang. Look away.'],['use','Yellow button','Doors, hostages and quiet takedowns appear here.'],['sil','Silencer','On or off, next to your weapons at the top.']].map(([i,n,t])=>`<div>${ICON[i]}<p><b>${n}</b> ${t}</p></div>`).join('');
+  $('thelp').innerHTML=[['move','Left thumb','Drag anywhere on the left to move. A short push walks quietly.'],['look','Right thumb','Drag anywhere on the right to look, also from a button.'],['fire','Fire','Hold to shoot, and keep dragging to steer the spray.'],['ads','Aim','Sights or sniper scope. Duck to steady the scope.'],['jump','Jump','Tap to jump. Hold to tuck your legs over higher walls.'],['crouch','Duck','Lower, quieter, and the tightest spread.'],['reload','Reload','Or let the magazine run out.'],['nade','Flash','Throws a flashbang. Look away.'],['use','Yellow button','Doors, hostages and quiet takedowns appear here.'],['sil','Silencer','On or off, next to your weapons at the top.'],['lamp','Light','On or off, in the dark levels.'],['use','Called shot','Put the crosshair on a guard and tap yellow. Rook takes the shot.']].map(([i,n,t])=>`<div>${ICON[i]}<p><b>${n}</b> ${t}</p></div>`).join('');
   for(const b of tm.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>menuTab(b.dataset.tab));
   $('tcp').addEventListener('click',()=>{if(A.mode==='mission')A.state==='won'?MS.retry():MS.goCp(MS.cp);else arenaStart();touchStart()});
   $('tquit').addEventListener('click',toMenu);
@@ -156,7 +157,6 @@ function menuUI(){if(!IS_TOUCH)return;touchDrop();const on=A.on,mis=on&&A.mode==
   on?$('tpb').prepend($('go')):$('tmore').prepend($('go'));
   if(on){$('tpt').textContent=mis?MS.def.title:'Combat test';$('tpo').textContent=mis?A.state==='fight'?`${MS.def.stages[MS.cp].name}. ${$('objt').textContent}.`:'':'Clear the room, three waves.';$('tcp').textContent=mis?A.state==='won'?'Play again':'Restart from checkpoint':'Start over'}
   tileText();$('menu').scrollTop=0}
-const MISSIONS=()=>[QUAL,FERRY,GLASSH,TIDE];
 function nextMission(){const l=MISSIONS();return l[l.indexOf(MS.def)+1]}
 function tileText(){if(!IS_TOUCH||!$('tiles'))return;const any=MISSIONS().some(d=>S[d.key].medal||S[d.key].cp||S[d.key].easy||S[d.key].hard);
   for(const b of $('tiles').children){const d=MISSIONS().find(q=>q.key===b.dataset.key),s=S[d.key],m=MS.best(d.key,S.diff).medal;b.querySelector('span').textContent=m?m[0].toUpperCase()+m.slice(1)+' on '+DF.name:s.cp>0&&d.stages[s.cp]?'Reached: '+d.stages[s.cp].name:!any&&d===QUAL?'Start here':'Not finished yet';b.dataset.medal=m||''}}

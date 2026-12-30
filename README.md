@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and three story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and five story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -10,6 +10,8 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
 - **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
 - **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back
+- **Switchyard**, a rail yard at dawn in five stages: find and defuse three charges, each against its own clock. Rook, a marksman on the water tower, covers you, and takes a shot when you put the crosshair on a guard and press E
+- **Deep Line**, a flooded underground line with the power out, in six stages: blow doors open with breaching charges, wade the tunnel, start the pumps and take the old control room. Your flashlight shows the way, and shows guards where you are
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
@@ -46,7 +48,8 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | 1 · 2 · 3 · Q · Wheel | Tap the weapon, top right | Rifle, pistol, sniper rifle; Q for the last weapon |
 | F | Silencer, beside the weapons | Fit or remove the silencer (rifle and pistol) |
 | G | Flash | Throw a flashbang (when you have one) |
-| E | Yellow button; Start / Restart / Reset; buttons on the result card | Start or restart a round or the course; in a mission, hold to use things, or retry |
+| T | Light, beside the weapons | Flashlight, in the dark levels |
+| E | Yellow button; Start / Restart / Reset; buttons on the result card | Start or restart a round or the course; in a mission, hold to use things, call Rook's shot, or retry |
 | Esc | Pause, or the phone's Back | Pause |
 
 ## Project layout

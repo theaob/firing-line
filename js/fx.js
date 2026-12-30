@@ -19,7 +19,7 @@ function updateFx(pool,dt){for(const q of pool.list){if(q.life<=0)continue;q.lif
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const spray=(n,sp)=>n.clone().multiplyScalar(sp*rnd(.4,1.2)).add(new V3(rnd(-.6,.6),rnd(-.2,.8),rnd(-.6,.6)).multiplyScalar(sp));
 const FX={concrete:{puff:[0xf2e8dc,0xcfc6d6],chip:0xd8cdd2,n:5},wood:{puff:[0xe8c08a],chip:0xc98a4a,n:6,tex:'sliver'},mat:{puff:[0x9aa2c8],chip:0x5b6488,n:4},berm:{puff:[0x6a74a8],chip:0x323a66,n:4},paper:{puff:[],chip:0xfbf3df,n:5},steel:{puff:[0xe6ecfa],chip:0xffc04a,n:7,tex:'sliver',hot:1},start:{puff:[],chip:0x9fe0a8,n:5},metal:{puff:[0xd9dff0],chip:0xffc04a,n:5,tex:'sliver',hot:1},cloth:{puff:[0xe9e3f2],chip:0xc9bfd8,n:4}};
-function impact(kind,p,n){const f=FX[kind]||FX.concrete,o=p.clone().addScaledVector(n,.03);
+function impact(kind,p,n){if(WADE.hit(p))return;const f=FX[kind]||FX.concrete,o=p.clone().addScaledVector(n,.03);
   f.puff.forEach((c,i)=>emit(worldFx,T.puff,o,spray(n,.5),{s0:.06,s1:.26+i*.08,life:rnd(.35,.55),drag:4,c,a:.9,spin:rnd(-1,1)}));
   for(let i=0;i<f.n;i++)emit(worldFx,T[f.tex||'chip'],o,spray(n,f.hot?3:1.7),{s0:rnd(.025,.05)*(f.tex?1.8:1),life:rnd(.25,.5),g:8,c:f.chip,spin:rnd(-14,14)});
   emit(worldFx,T.star,o,new V3(),{s0:f.hot?.2:.12,s1:f.hot?.34:.18,life:f.hot?.09:.055})}

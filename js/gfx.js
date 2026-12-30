@@ -233,14 +233,15 @@ function gxSize(w,h){if(!GM){GM={vol:gxVol(),blur:gxBlur(),lay:gxLay(),down:gxDo
   const hw=Math.max(1,w>>1),hh=Math.max(1,h>>1);GB.H=[0,1].map(()=>new THREE.WebGLRenderTarget(hw,hh,o));GB.B=[];for(let i=1,a=hw,b=hh;i<=(GX.lite?5:6)&&a>3&&b>3;i++,a=a>>1,b=b>>1)GB.B.push(new THREE.WebGLRenderTarget(a,b,o))}
 
 /* ---------- per place: [wet floor, mist, moon through the mist] ---------- */
-const GXL={out:[1,1.7,.9],car:[.62,.26,.35],lounge:[.4,.2,.2],dark:[.5,.4,.4],bridge:[.4,.25,.5],garden:[.85,1.4,1],hall:[.7,.16,.3],atrium:[.8,.24,.8],blackout:[.8,.45,.8],shore:[.9,2.2,1],yard:[1,2.2,1],ware:[.55,.4,.35],wdark:[.6,.7,.5],train:[.4,.16,.2],qdark:[.45,.35,.3],range:[.4,.16,.2]};
+const GXL={out:[1,1.7,.9],car:[.62,.26,.35],lounge:[.4,.2,.2],dark:[.5,.4,.4],bridge:[.4,.25,.5],garden:[.85,1.4,1],hall:[.7,.16,.3],atrium:[.8,.24,.8],blackout:[.8,.45,.8],shore:[.9,2.2,1],yard:[1,2.2,1],ware:[.55,.4,.35],wdark:[.6,.7,.5],train:[.4,.16,.2],dawn:[.7,1.7,.7],shed:[.55,.3,.3],cabin:[.35,.15,.4],hush:[.6,.35,.1],plat:[.75,.55,.1],tube:[1,.8,.1],pump:[.8,.35,.1],ctrl:[.45,.18,.2],qdark:[.45,.35,.3],range:[.4,.16,.2]};
 // floors that can be mirrored in each level
-const GXF={ferry:[0,3.3,6,7.8],glass:[0,4.2],tide:[0,2.4,6],qual:[0,3]};
+const GXF={ferry:[0,3.3,6,7.8],glass:[0,4.2],tide:[0,2.4,6],qual:[0,3],rail:[0,4.2,5.6],deep:[-3.2,0,4]};
 const gxNow={wet:.4,mist:.35,moon:.2,world:null};
 function gxPlace(){const mis=A.on&&A.mode==='mission'&&MS.def,k=mis?MS.mix||'out':'range',t=GXL[k]||GXL.range,f=gxNow.world===LW?.06:1;gxNow.world=LW;gxNow.wet+=(t[0]-gxNow.wet)*f;gxNow.mist+=(t[1]-gxNow.mist)*f;gxNow.moon+=(t[2]-gxNow.moon)*f;
   GU.gxWet.value=gxNow.wet;GU.gxTm.value=clock%4000;GU.gxMoon.value.copy(LW.dir);GU.gxSky.value.copy(scene.background).convertSRGBToLinear();GU.gxVL.value.setRGB(.10+lampHere.r*.8,.12+lampHere.g*.8,.17+lampHere.b*.8).multiplyScalar(.45+vmLevel*.5);
   let ry=0,w=MS.def&&MS.def.w;if(mis){const F=GXF[MS.def.key]||[0];ry=F[0];for(const y of F)if(P.pos.y>=y-.3)ry=y}GU.gxCK.value=0;GU.gxCS.value=2.5;
   if(mis&&MS.def.key==='tide'&&w){const y=w.sea.position.y,o=w.L.ox;if(MS.i>=5&&P.pos.z>34)ry=y;GU.gxCK.value=.75;GU.gxCY.value=y;MS.i>=5?GU.gxCR.value.set(o,57,16.5,13.5):GU.gxCR.value.set(o,70,18,4.4)}
+  if(mis&&MS.def.key==='deep'&&w){const z=P.pos.z,o=w.L.ox;if(P.pos.y<1&&z<14.5&&z>-62&&P.pos.x>o-9)ry=w.wy;GU.gxCK.value=.2;GU.gxCY.value=w.wy;z<-26?GU.gxCR.value.set(o+1.8,-44,3.4,18):GU.gxCR.value.set(o+2.5,-6,3.4,20)}
   if(mis&&MS.def.key==='glass'&&w){GU.gxCK.value=.5;GU.gxCY.value=.7;GU.gxCR.value.set(w.L.ox,30,.5,.5);GU.gxCS.value=.45} // only the column and the bowl above the water: on the outside it looked like a leak
   if(mis&&MS.def.key==='ferry'&&w){GU.gxCK.value=.6;GU.gxCY.value=-3.7;GU.gxCR.value.set(w.L.ox,20,10,60)}
   GU.gxRY.value=ry;GB.u.fY.value=mis?ry<0?0:ry:0}

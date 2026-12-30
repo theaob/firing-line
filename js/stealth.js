@@ -1,14 +1,14 @@
 // Firing Line: stealth. Who is noticing you, guards who come and look, cameras, alarm panels and takedowns.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 // Missions with `sneak:true` use all of it; the noticing arcs and takedowns work everywhere.
-const sneaking=()=>A.on&&A.mode==='mission'&&!!MS.def.sneak;
+const sneaking=()=>A.on&&A.mode==='mission'&&!!(MS.def.sneak||MS.def.dark);
 Object.assign(sfx,{huh(){const t=AC.currentTime;osc(t,'triangle',300,410,.16,.12);osc(t+.13,'triangle',430,380,.12,.13)},
  siren(){if(!AC)return;const t=AC.currentTime;osc(t,'sawtooth',420,760,.1,.75);osc(t+.75,'sawtooth',760,420,.1,.75)},
  snip(){if(!AC)return;const t=AC.currentTime;this.click(t,2300);nz(t+.05,.25,'highpass',3800,1,.3,.2)},
  thump(){if(!AC)return;const t=AC.currentTime;nz(t,.12,'lowpass',500,1,.8,.1);osc(t,'sine',130,55,.6,.12);nz(t+.05,.2,'bandpass',1200,1,.12,.15)}});
 /* ---------- light: how well you can be seen where you stand ---------- */
 let lit=1;const _lit=new THREE.Color();
-function stepLit(dt){lampAt(P.pos.x,P.pos.y+.5,P.pos.z,_lit);const l=_lit.r*.35+_lit.g*.45+_lit.b*.2;lit+=(sstep(.05,.42,l)-lit)*Math.min(1,dt*6)}
+function stepLit(dt){lampAt(P.pos.x,P.pos.y+.5,P.pos.z,_lit);const l=_lit.r*.35+_lit.g*.45+_lit.b*.2;lit+=(Math.max(sstep(.05,.42,l),FL.lit())-lit)*Math.min(1,dt*6)}
 const seenK=()=>sneaking()?.34+.66*lit:1;
 /* ---------- guards who come and look ---------- */
 const askM=new THREE.SpriteMaterial({map:ctex(64,64,g=>{g.font='700 58px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#1d1a30';g.strokeText('?',32,53);g.fillStyle='#f3efe8';g.fillText('?',32,53)}),depthTest:false});
@@ -55,5 +55,5 @@ function takedown(e){lungeT=LUNGE;sfx.thump();e.hp=1;const h=A.hits;hurtFoe(e,'b
 const spotEl=$('spot'),spotA=[...Array(6)].map(()=>{const i=document.createElement('i');i.innerHTML='<b></b>';spotEl.appendChild(i);return{i,b:i.firstChild,on:false}});
 function updateSpot(){const l=[];if(A.on&&A.state==='fight'){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.sus>.06)l.push([e.pos.x,e.pos.z,Math.min(1,e.sus)]);if(A.mode==='mission'&&MS.L.cams)for(const c of MS.L.cams)if(c.sus>.04)l.push([c.x,c.z,Math.min(1,c.sus)])}
   l.sort((a,b)=>b[2]-a[2]);spotA.forEach((q,n)=>{const s=l[n];if(!s){if(q.on){q.on=false;q.i.style.display='none'}return}if(!q.on){q.on=true;q.i.style.display='block'}q.i.style.transform=`rotate(${Math.atan2(s[0]-P.pos.x,-(s[1]-P.pos.z))+P.yaw}rad)`;q.b.style.width=(s[2]*100).toFixed(0)+'%';q.b.style.background=s[2]>.66?'#ff4a3a':'#ffc23c'})}
-function updateSneak(dt){lungeT=Math.max(0,lungeT-dt);if(sneaking()){stepLit(dt);updateCams(dt);updateAlarm(dt);const t=A.state!=='fight'?'':lit<.35?'In shadow':lit<.75?'Half lit':'In the light';if(t!==updateSneak.t){updateSneak.t=t;const e=$('ppl');e.textContent=t;e.style.opacity=t==='In shadow'?1:.65}}updateSpot()}
+function updateSneak(dt){lungeT=Math.max(0,lungeT-dt);if(sneaking()){stepLit(dt);updateCams(dt);updateAlarm(dt);const t=A.state!=='fight'?'':FL.on&&FL.has()?'Your light is on':lit<.35?'In shadow':lit<.75?'Half lit':'In the light';if(t!==updateSneak.t){updateSneak.t=t;const e=$('ppl');e.textContent=t;e.style.opacity=t==='In shadow'?1:.65}}updateSpot()}
 function resetSneak(){MS.alarm=null;MS.extra=[];MS.sirenT=0;updateSneak.t=null;lungeT=0;if(MS.L.cams)for(const c of MS.L.cams){c.dead=false;c.sus=0}}

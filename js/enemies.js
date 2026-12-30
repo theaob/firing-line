@@ -91,7 +91,7 @@ function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
 function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
 function noise(r){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
-function relocate(e,closer){if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
+function relocate(e,closer){if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());return}setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
 // what a round from m towards p meets first, if anything (within len metres)
 function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;return ray.intersectObjects(statics,false)[0]}
@@ -132,7 +132,7 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   case'patrol':{if(e.inv)investigate(e,dt);else if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path&&!e.inv)walk(e,dt,1.35);if(e.off)break;
     const toP=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z)),cone=Math.abs(angD(toP,e.yaw))<.95,loud=P.ground&&Math.hypot(P.vel.x,P.vel.z)>3.6&&d<6;e.sus=Math.max(0,e.sus+(e.see&&cone?dt*DF.see*(A.mode==='mission'?(d<8?3:d<16?1.2:.55)*(P.h<1.6?.6:1)*seenK():d<9?3:1.5):loud?dt*2:-dt*(sneaking()?.28:.5)));if(sneaking()&&e.sus>.4&&(e.see&&cone||loud))curious(e,P.pos);if(e.sus>1&&!over)alertAll(e);break}
   case'react':facePlayer(e);if(e.t<=0){e.bang.visible=false;relocate(e)}break;
-  case'move':if(walk(e,dt,3.6)){setState(e,'cover',rnd(.35,.9))}else if(e.see&&d<5.5&&!over){e.path=null;setState(e,'duel');e.aimT=.35;e.burst=0;e.vol=2;e.lost=0}else if(e.t<0)relocate(e);break;
+  case'move':if(walk(e,dt,3.6)){setState(e,'cover',rnd(.35,.9))}else if(e.see&&d<5.5&&e.mag>0&&!over){e.path=null;setState(e,'duel');e.aimT=.35;e.burst=0;e.vol=2;e.lost=0}else if(e.t<0)relocate(e);break;
   case'cover':facePlayer(e);e.ct=e.cv&&e.cv.low?1:0;if(over)break;
     if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());break}
     e.exp=e.see?(e.exp||0)+dt:0;if(e.exp>.45&&e.c>.7||e.exp>.45&&!e.ct){e.exp=0;if(shooters()<(A.mode==='mission'?2:3)){setState(e,'duel');e.aimT=.3;e.burst=0;e.vol=1;e.lost=0}else relocate(e);break}

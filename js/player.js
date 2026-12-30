@@ -98,8 +98,11 @@ function fire(){
   sfx.shot(w.snd,w.sil);hudAmmo();
   if(!h)return;
   if(w.sil&&A.on)whiz(h.point);landed(h,dir,w)}
-// glass breaks and the round carries on
-function rayGlass(list){let h=ray.intersectObjects(list,false)[0];for(let i=0;i<4&&h&&h.object.userData.kind==='glass';i++){MS.L.glass.hit(h.instanceId);h.object.updateMatrixWorld();h=ray.intersectObjects(list,false)[0]}return h}
+// glass breaks and the round carries on. Enemies see and shoot past trim that has no solid box behind it (a piano lid, the rim of a roof unit), so your rounds do too
+const LIVE={enemy:1,friend:1,cam:1,target:1,glass:1};
+function rayGlass(list){const a=ray.intersectObjects(list,false);let h=a[0];
+  if(A.on&&h&&!LIVE[h.object.userData.kind]){const f=a.find(q=>LIVE[q.object.userData.kind]),o=ray.ray.origin;if(f&&f.object.userData.kind==='enemy'&&losClear(o.x,o.y,o.z,f.point.x,f.point.y,f.point.z))return f}
+  for(let i=0;i<4&&h&&h.object.userData.kind==='glass';i++){MS.L.glass.hit(h.instanceId);h.object.updateMatrixWorld();h=ray.intersectObjects(list,false)[0]}return h}
 // what a round does where it ends; light: only the mark, for the later pellets of a shot
 function landed(h,dir,w,light){
   const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):dir.clone().negate();

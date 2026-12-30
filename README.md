@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and six story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and seven story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -13,13 +13,14 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Switchyard**, a rail yard at dawn in five stages: find and defuse three charges, each against its own clock. Rook, a marksman on the water tower, covers you, and takes a shot when you put the crosshair on a guard and press E
 - **Deep Line**, a flooded underground line with the power out, in six stages: blow doors open with breaching charges, wade the tunnel, start the pumps and take the old control room. Your flashlight shows the way, and shows guards where you are
 - **Crosswind**, a rescue across the rooftops at dusk in six stages: cross to the hotel terrace, find the witness in the penthouse, and bring them up to the helipad while everyone shoots at both of you. Juno runs for cover, can be hit, and has to live. Hold the pad until the helicopter is down
+- **Floodgate**, the finale, on the tidal barrier in a storm in five stages: pull the stolen controllers out of three huge gates in any order, cross a deck with the sea breaking over it, take the control room, then turn two hand wheels before the spring tide
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
 - In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
 - Easy, Normal and Hard: how fast enemies notice you and aim, how often they hit and how much it hurts, and how soon you recover. Change it any time; each difficulty keeps its own best medal
 - Health recovers after a few seconds out of fire; there are no health packs or armour, and the edges of the screen redden as you are hurt
-- Four kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, and marksmen in green whose red sight line brightens before they fire
+- Five kinds of enemy, each in its own colour: raiders in red, fast runners in yellow, armoured heavies with orange shoulders and shotguns, marksmen in green whose red sight line brightens before they fire, and bulwarks in white armour, who walk straight at you behind a drum-fed gun until it overheats and can be hurt most from behind
 - Night lighting with real-time shadows and baked lamp pools; the ferry rolls with the sea (off when the system asks for reduced motion)
 - Graphics on Auto, Lowest, Low, Medium or High, or effect by effect: procedural noise, normal mapping, roughness, ambient occlusion, soft shadows, subsurface scattering, planar reflections, water caustics, rim light, volumetric fog, bloom and ACES filmic tone mapping. Auto picks a level for the device, then steps down and draws fewer pixels if the game runs slowly
 - Source-engine-style movement: momentum, friction, counter-strafing, air strafing

@@ -27,10 +27,13 @@ const FP={
 const FOE_EM=0x05060b; // a touch of their own light, so they never melt into a dark corner
 const hitM=new THREE.MeshBasicMaterial(),HG={head:new THREE.BoxGeometry(.24,.3,.27),torso:new THREE.BoxGeometry(.44,.58,.34),leg:new THREE.BoxGeometry(.19,.5,.2)};
 const bangT=ctex(64,64,g=>{g.font='700 60px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#1d1a30';g.strokeText('!',32,53);g.fillStyle='#ffcf3e';g.fillText('!',32,53)});
+// the glowing cells on the back of the armoured kind
+const packG=(()=>{const p=[];for(const s of[-1,1])for(const y of[-.075,.075]){const g=new THREE.CylinderGeometry(.069,.069,.105,12,1,true).toNonIndexed();g.translate(s*.1,y,0);p.push(...g.attributes.position.array)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return g})();
 function mkFoe(x,z,yaw,zone=arenaZone,kind='raider',FPx){const Kd=FOE[kind];FPx=FPx||Kd.P;const root=new THREE.Group(),mat=toonLit({vertexColors:true,defines:{RIM:1}}),hit=[],e={root,mat,hit,K:Kd,kind};scene.add(root);root.scale.setScalar(FPx===Kd.P?Kd.size:1);mat.emissive.setHex(FOE_EM);
   const part=(k,par)=>{const g=new THREE.Group();const q=new THREE.Mesh(FPx[k][0],mat);q.castShadow=q.receiveShadow=true;g.add(q,new THREE.Mesh(FPx[k][1],inkMat));par.add(g);return g},hb=(k,zone,par,y,z0=0)=>{const m=new THREE.Mesh(HG[k],hitM);m.visible=false;m.position.set(0,y,z0);m.userData={kind:'enemy',zone,e};par.add(m);hit.push(m)};
   root.rotation.order='YXZ';e.body=new THREE.Group();root.add(e.body);e.hips=new THREE.Group();e.body.add(e.hips);e.up=part('torso',e.hips);e.head=part('head',e.up);e.head.position.y=.51;e.arms=part('arms',e.up);e.arms.position.y=.46;
   e.legs=[-1,1].map(sd=>{const th=part('thigh',e.hips);th.position.x=sd*.095;const sh=part('shin',th);sh.position.y=-LEG;hb('leg','leg',th,-.24);hb('leg','leg',sh,-.24);return{th,sh,sd}});
+  if(Kd.armour&&FPx===Kd.P){e.pack=new THREE.Mesh(packG,new THREE.MeshBasicMaterial({color:0xff6a2a}));e.pack.position.set(0,.28,.32);e.pack.userData.noInk=true;e.up.add(e.pack)}
   hb('torso','body',e.up,.22);hb('head','head',e.head,.1);
   e.shadow=shadowBlob(0,.012,0,.6,.6);root.add(e.shadow);e.bang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangT,depthTest:false}));e.bangM=e.bang.material;e.bang.scale.set(.42,.42,1);e.bang.position.y=2.15;e.bang.visible=false;root.add(e.bang);
   Object.assign(e,{z:zone,pos:new V3(x,zone.y,z),yaw,ty:yaw,hp:Kd.hp,state:'patrol',t:0,c:0,ct:0,ph:0,spd:0,pit:0,ready:0,path:null,pi:0,cv:null,burst:0,shotT:0,aimT:0,mag:4,peeks:0,flinch:0,sus:0,see:false,seeT:Math.random()*.1,lost:0,dead:0,fall:1,stepT:0});
@@ -88,7 +91,7 @@ function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
 function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
 function noise(r){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
-function relocate(e,closer){const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
+function relocate(e,closer){if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
 // what a round from m towards p meets first, if anything (within len metres)
 function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;return ray.intersectObjects(statics,false)[0]}
@@ -106,9 +109,11 @@ function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const 
   for(let i=1;i<(kd.pellets||0);i++){const q=end.clone().add(new V3(rnd(-1,1),rnd(-.6,.6),rnd(-1,1)).multiplyScalar(d*.07)),g=foeRay(m,q,60);tracer(m,g?g.point:q)}}
 function hurtPlayer(d,from){if(A.state!=='fight')return;if(A.mode==='mission')MS.dmg+=d;const was=A.hp;A.hp=Math.max(0,A.hp-d);A.calm=0;if(was>=35&&A.hp<35&&A.hp>0&&!A.told){A.told=1;pop('Get to cover',true)}A.hurtA=Math.min(1,A.hurtA+.5);A.flinch=.012;sfx.hurt();
   const a=Math.atan2(from.x-P.pos.x,-(from.z-P.pos.z))+P.yaw,el=$('dmg').children[A.di=((A.di||0)+1)%4];el.style.transform=`rotate(${a}rad)`;el.style.transition='none';el.style.opacity=1;void el.offsetWidth;el.style.transition='opacity 1.1s ease-in';el.style.opacity=0;if(A.hp<=0)arenaOver(false)}
-function downFoe(e,dir,text,head){claim(e,null);setState(e,'dead');laser(e,false);e.dead=0;e.bang.visible=false;const f=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z;e.fall=f<0?1:-1;e.side=rnd(-.35,.35);pop(text,head);hudFoes();if(A.mode==='mission')MS.foeDown(e)}
+function downFoe(e,dir,text,head){claim(e,null);setState(e,'dead');laser(e,false);e.dead=0;e.bang.visible=false;if(e.pack)e.pack.material.color.setHex(0x3a2430);const f=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z;e.fall=f<0?1:-1;e.side=rnd(-.35,.35);pop(text,head);hudFoes();if(A.mode==='mission')MS.foeDown(e)}
 function hurtFoe(e,zone,dir,dist,d0){if(e.state==='dead')return;// silenced rounds are weaker, except on someone who has not raised the alarm; a head shot on him always drops him
-  const unaware=e.state==='patrol'||e.shout>0;let d=zone==='head'?(unaware?999:cur.dmg[0]):(zone==='leg'?cur.dmg[2]:cur.dmg[1])*(cur.sil&&!unaware?.85:1);if(d0!=null)d=unaware&&zone==='head'?999:d0;A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
+  const unaware=e.state==='patrol'||e.shout>0;let d=zone==='head'?(unaware?999:cur.dmg[0]):(zone==='leg'?cur.dmg[2]:cur.dmg[1])*(cur.sil&&!unaware?.85:1);if(d0!=null)d=unaware&&zone==='head'?999:d0;
+  // slab armour turns most of it from the front; the pack on the back does not
+  if(e.K.armour){const back=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z>.3;d=Math.min(d,300)*(back&&zone!=='leg'?1.7:zone==='head'?.6:zone==='leg'?.6:.42);if(back)sfx.hiss(.5);else{sfx.clank();if(!e.told&&A.mode==='mission'){e.told=1;MS.tip('Armour. Aim for the head, or get behind it')}}}A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
   if(e.hp<=0){A.kills++;downFoe(e,dir,zone==='head'?'Headshot':'Down',zone==='head');return}
   if(e.state==='patrol'){cur.sil?hurtQuietly(e):alertAll(e)}else if((e.state==='peek'||e.state==='duel')&&Math.random()<.45&&e.cv)setState(e,'back')}
 function walk(e,dt,v){v*=e.K.v;const w=e.path&&e.path[e.pi];if(!w){e.want=0;return true}const dx=w.x-e.pos.x,dz=w.z-e.pos.z,d=Math.hypot(dx,dz);if(d<.12+v*dt){e.pi++;if(e.pi>=e.path.length){e.path=null;return true}return false}e.want=v;e.ty=Math.atan2(-dx,-dz);const s=Math.min(d,e.spd*dt);e.pos.x+=dx/d*s;e.pos.z+=dz/d*s;return false}
@@ -139,6 +144,10 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
     if(e.mag<=0){relocate(e,true);break}if(e.t<=0||!e.path){e.t=1;goTo(e,P.pos)}if(e.path&&walk(e,dt,2.9)&&!e.see)facePlayer(e);break;
   // blinded by a flashbang: gun down, stumbling, no idea where you are
   case'blind':e.ty+=Math.sin(clock*2.3+e.sway)*dt*2.4;e.ct=.35;if(e.t<=0){if(over){setState(e,'cover',1);break}relocate(e);if(A.mode==='mission')MS.f.loud=1}break;
+  // the armoured kind takes no cover: walks at you, fires long bursts, then has to let the gun cool
+  case'stalk':{if(over)break;e.pack.material.color.setHex(e.cool>0&&clock%.24<.12?0xffd08a:0xff6a2a);if(e.cool>0){e.cool-=dt;e.ct=.55;e.burst=0;if(Math.random()<dt*14){e.root.updateMatrixWorld();emit(worldFx,T.puff,e.arms.localToWorld(new V3(.045,.05,-.75)),new V3(rnd(-.2,.2),rnd(.5,1.1),rnd(-.2,.2)),{s0:.08,s1:rnd(.25,.45),life:rnd(.5,.9),drag:1,c:0xd8dcee,a:.4})}if(e.cool<=0)e.mag=4;break}
+    if(e.see||e.lost<.8){e.ready0=0;if(gunfight(e,dt))e.vol=2;if(e.mag<=2&&e.burst<=0){e.cool=2.9;e.path=null;at(e.pos,()=>sfx.hiss(),10);break}}else e.lost+=dt;if(e.see)e.lost=0;
+    if(e.t<=0){e.t=.7;if(d>4.5||!e.see)goTo(e,P.pos);else e.path=null}if(e.path&&(d>4.5||!e.see)){walk(e,dt,e.burst>0?1.7:2.9);if(e.see)facePlayer(e)}break}
   // running along a set way into another zone, over steps the grid knows nothing about
   case'cross':{const v=4.3*e.K.v*(e.K.v<1?1.15:1),w=e.way[0];if(!w||e.t<0){e.z=e.z2;e.pos.y=e.z.y;relocate(e,true);break}const dx=w.x-e.pos.x,dz=w.z-e.pos.z,q=Math.hypot(dx,dz),s=Math.max(e.spd,1)*dt;e.want=v;e.ty=Math.atan2(-dx,-dz);if(q<.12+s){e.way.shift();break}e.pos.x+=dx/q*s;e.pos.z+=dz/q*s;e.pos.y+=(w.y-e.pos.y)*Math.min(1,s/q*1.15);if(e.pos.y>e.z2.y-.35)e.z=e.z2;break}
   // running for the alarm panel
@@ -152,7 +161,7 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   const acc=e.want>e.spd?11:14;e.spd+=Math.sign(e.want-e.spd)*Math.min(Math.abs(e.want-e.spd),acc*dt);e.ph+=e.spd*dt*2.9;
   e.yaw+=angD(e.ty,e.yaw)*Math.min(1,dt*(e.state==='patrol'?5:11));e.c+=(e.ct-e.c)*Math.min(1,dt*8);e.ready+=(e.ready0-e.ready)*Math.min(1,dt*10);
   const tp=e.ready0?0:Math.atan2(P.pos.y+P.h*.62-1.4-e.pos.y,Math.max(.5,d));e.pit+=(tp-e.pit)*Math.min(1,dt*10);
-  if(e.spd>2){e.stepT-=e.spd*dt;if(e.stepT<=0){e.stepT=1.5;at(e.pos,()=>sfx.step(),3)}}}
+  if(e.spd>2){e.stepT-=e.spd*dt;if(e.stepT<=0){e.stepT=e.K.armour?1.15:1.5;at(e.pos,()=>e.K.armour?sfx.stomp():sfx.step(),e.K.armour?11:3)}}}
 function nudge(e,x,z){if(!GN.b[cellOf(e.pos.x+x,e.pos.z)])e.pos.x+=x;if(!GN.b[cellOf(e.pos.x,e.pos.z+z)])e.pos.z+=z}
 function updateFoe(e,dt){if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.mat.emissive.setHex(FOE_EM)}e.flinch=Math.max(0,e.flinch-dt*5);e.kick=Math.max(0,(e.kick||0)-dt*12);
   if(e.state==='dead'){if(e.pos.y>e.z.y){e.vy=(e.vy||0)+18*dt;e.pos.y=Math.max(e.z.y,e.pos.y-e.vy*dt);e.root.position.y=e.pos.y}if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);

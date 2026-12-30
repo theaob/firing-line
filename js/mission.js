@@ -41,6 +41,7 @@ const LOOKS={out:[0x0c1229,120,0x7f98ea,0x20275a,.27,0xa9c0ff,.3,.5],car:[0x0c12
  dawn:[0x12132c,105,0x8c94e0,0x3a2a4c,.27,0xffb4a0,.3,.54],shed:[0x0b0f20,75,0xb4b0d0,0x3c3650,.25,0xffdcae,.13,.62],cabin:[0x101228,95,0xb8b0d8,0x46385a,.27,0xffd0a4,.2,.64],
  hush:[0x04060d,46,0x7084c4,0x20264a,.17,0x8098d8,.08,.3],plat:[0x04070e,52,0x6c88bc,0x1c2838,.17,0x86a4d0,.09,.3],tube:[0x03070b,44,0x6496ac,0x18282e,.17,0x7cb0c4,.09,.28],pump:[0x080b14,70,0xa4acd4,0x3a3a50,.24,0xffdcae,.1,.56],ctrl:[0x070b1a,75,0x9cb0e4,0x2e3054,.25,0xb8ccff,.12,.58],
  dusk:[0x15132f,125,0x8a86dc,0x3e264a,.27,0xffa480,.33,.54],pent:[0x0d0d20,75,0xbcaad0,0x483650,.25,0xffd0a0,.16,.64],roofs:[0x100f2a,115,0x8286d8,0x302248,.26,0xd09ad0,.28,.5],
+ storm:[0x0a1026,88,0x7a90dc,0x222c50,.25,0xa0b8f0,.27,.48],gates:[0x080d1c,72,0xa0a8d0,0x363850,.24,0xffd8a8,.13,.6],tower:[0x0a1024,85,0x9aace4,0x30355a,.25,0xc4d6ff,.13,.58],
  wdark:[0x060a1a,60,0x6a86d8,0x181e40,.21,0x8cacff,.2,.4]};
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ropeG=new THREE.CylinderGeometry(.018,.018,10.6,6);
@@ -60,9 +61,9 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
    c.root.visible=!!mode;c.mode=mode;if(!mode)return;const t=mode==='tied';c.tied.visible=t;c.arms.visible=!t;c.c=t?1.25:0;c.yaw=t?Math.PI:0;c.pos.set(this.L.ox,7.8,t?-58.5:-59.28);c.ready=0;poseFoe(c,0)},
  win(){arenaOver(true)},
  /* -- engine -- */
- // down a rope from the roof, through whatever pane is there
  // an enemy who runs from one zone into the next, along the points given in the second
  cross(e,to,pts){GN=e.z;const v=pts.map(([x,y,z])=>new V3(this.L.ox+x,y,z)),p=navPath(e.pos,v[0]);e.way=[...(p||[]),...v];e.z2=this.Z[to];setState(e,'cross',14);return e},
+ // down a rope from the roof, through whatever pane is there
  rope(x,z,zone,t){const e=this.foe(zone,x,z,{t});e.pos.y=e.z.y+8.4;setState(e,'rope');e.see=false;const G=this.L.glass;if(G){let b=null,bd=9;for(const q of G.list)if(q.tag==='roof'&&!q.gone){const d=Math.hypot(q.p[0]-e.pos.x,q.p[2]-z);if(d<bd){bd=d;b=q}}if(b)G.hit(b.i)}
   const r=new THREE.Mesh(ropeG,mt(0x2b3054));r.position.set(e.pos.x,e.z.y+5.6,z-.12);scene.add(r);this.ropes.push({r,t:7});poseFoe(e,0);return e},
  ropes:[],extra:[],alarm:null,alarms:0,sirenT:0,
@@ -149,10 +150,10 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   if(k&&q>(this.creakT||0)){this.creakT=q+rnd(7,15);if(locked)sfx.creak()}},
  // rain and engine beds; silent when paused or away
  ambience(){if(!AC)return;const on=A.on&&A.mode==='mission'&&locked;if(!this.amb){if(!on)return;const mk=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=noiseB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(master);s.start();return g};this.amb={rain:mk('highpass',2400,.4),low:mk('lowpass',420,.7),eng:mk('lowpass',95,3)}}
-  const k=on?this.def.look(this):null,v=on?{out:[.05,.1,.25],car:[.012,.05,.7],lounge:[.01,.03,.35],dark:[.012,.04,.2],bridge:[.018,.05,.25],garden:[.004,.09,0],hall:[0,.025,.05],atrium:[0,.045,.05],blackout:[.004,.08,0],shore:[.022,.1,.02],yard:[.008,.09,.08],ware:[0,.03,.16],wdark:[0,.05,.02],train:[0,.016,.05],qdark:[0,.022,.03],dawn:[0,.085,.05],shed:[0,.035,.12],cabin:[0,.03,.06],hush:[0,.02,.02],plat:[0,.03,.03],tube:[0,.045,.03],pump:[0,.04,.2],ctrl:[0,.02,.08],dusk:[.006,.13,.02],pent:[0,.02,.06],roofs:[.01,.16,.05]}[k]:[0,0,0];['rain','low','eng'].forEach((n,i)=>this.amb[n].gain.setTargetAtTime(v[i],AC.currentTime,.25))}
+  const k=on?this.def.look(this):null,v=on?{out:[.05,.1,.25],car:[.012,.05,.7],lounge:[.01,.03,.35],dark:[.012,.04,.2],bridge:[.018,.05,.25],garden:[.004,.09,0],hall:[0,.025,.05],atrium:[0,.045,.05],blackout:[.004,.08,0],shore:[.022,.1,.02],yard:[.008,.09,.08],ware:[0,.03,.16],wdark:[0,.05,.02],train:[0,.016,.05],qdark:[0,.022,.03],dawn:[0,.085,.05],shed:[0,.035,.12],cabin:[0,.03,.06],hush:[0,.02,.02],plat:[0,.03,.03],tube:[0,.045,.03],pump:[0,.04,.2],ctrl:[0,.02,.08],dusk:[.006,.13,.02],pent:[0,.02,.06],roofs:[.01,.16,.05],storm:[.085,.2,.12],gates:[.022,.07,.26],tower:[.03,.07,.12]}[k]:[0,0,0];['rain','low','eng'].forEach((n,i)=>this.amb[n].gain.setTargetAtTime(v[i],AC.currentTime,.25))}
 };
 // every mission in playing order, and its button in the menu
-const MISSIONS=()=>[QUAL,FERRY,GLASSH,TIDE,SWITCH,DEEP,WIND];
+const MISSIONS=()=>[QUAL,FERRY,GLASSH,TIDE,SWITCH,DEEP,WIND,FLOOD];
 for(const d of MISSIONS()){d.btn='m-'+d.key;$(d.btn).addEventListener('click',()=>MS.brief(d))}
 const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 $('bgo').addEventListener('click',()=>MS.start(0,MS.pick));$('bcont').addEventListener('click',()=>MS.start(S[MS.pick.key].cp,MS.pick));$('bback').addEventListener('click',()=>{$('brief').style.display='none';$('menu').style.display='grid'});

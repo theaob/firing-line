@@ -90,7 +90,7 @@ function alertAll(src){if(A.mode==='mission')MS.f.loud=1;wake(src);let k=0;const
 function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
 function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
-function noise(r){r*=storm();for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
+function noise(r){if(A.mode==='mission'&&MS.def.onNoise)MS.def.onNoise(r);r*=storm();for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
 function relocate(e,closer){if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());return}setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
 const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
 // what a round from m towards p meets first, if anything (within len metres)

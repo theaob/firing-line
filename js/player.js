@@ -47,7 +47,7 @@ function movePlayer(dt){
   if(targetH>P.h){const nh=Math.min(1.8,P.h+dt*6),q=P.pos.clone();if(!P.ground)q.y-=nh-P.h;if(!blocked(q,nh)){P.pos.y=q.y;P.h=nh}}
   else if(targetH<P.h){const nh=Math.max(targetH,P.h-dt*6);if(!P.ground){const q=P.pos.clone();q.y+=P.h-nh;if(!blocked(q,nh))P.pos.y=q.y}P.h=nh}
   const crouched=P.h<1.6;
-  let ws=wl>0?WADE.k*cur.speed*(crouched&&P.ground?DUCK:walk?.52:1)*(1-.3*ads):0;
+  let ws=wl>0?WADE.k*cur.speed*(crouched&&P.ground?DUCK:walk?.52:1)*(1-.3*ads)*(A.on&&A.mode==='mission'&&MS.def.pace?MS.def.pace(MS):1):0;
   if(P.ground&&jumpQ){if(P.h<1.8&&!blocked(P.pos,1.8)){P.eye-=1.8-P.h;P.h=1.8}P.vel.y=JUMP;P.ground=false}
   jumpQ=false;const y0=P.pos.y;
   if(P.ground){const sp=Math.hypot(P.vel.x,P.vel.z);if(sp>.001){const drop=Math.max(sp,STOP)*FRIC*dt;const ns=Math.max(0,sp-drop)/sp;P.vel.x*=ns;P.vel.z*=ns}else{P.vel.x=P.vel.z=0}
@@ -59,8 +59,10 @@ function movePlayer(dt){
   for(const b of colliders)if(hits(P.pos,P.h,b)){if(P.vel.y<=0){P.pos.y=b.max.y;P.ground=true}else P.pos.y=b.min.y-P.h-1e-4;P.vel.y=0}
   if(wasG&&!P.ground&&P.vel.y<=0){let g=-1e9;for(const b of colliders)if(P.pos.x+RAD>b.min.x&&P.pos.x-RAD<b.max.x&&P.pos.z+RAD>b.min.z&&P.pos.z-RAD<b.max.z&&b.max.y<=y0+1e-3&&b.max.y>g)g=b.max.y;if(y0-g<=STEP){P.pos.y=g;P.eye+=y0-g;P.vel.y=0;P.ground=true}}
   if(P.ground&&!wasG&&vyBefore<-4)sfx.land();
-  P.pos.x+=P.vel.x*dt;for(const b of colliders)if(hits(P.pos,P.h,b)&&!stepUp(b,P.ground)){P.pos.x=P.vel.x>0?b.min.x-RAD-1e-4:b.max.x+RAD+1e-4;P.vel.x=0}
-  P.pos.z+=P.vel.z*dt;for(const b of colliders)if(hits(P.pos,P.h,b)&&!stepUp(b,P.ground)){P.pos.z=P.vel.z>0?b.min.z-RAD-1e-4:b.max.z+RAD+1e-4;P.vel.z=0}
+  // the way you were going decides which side you end up on, also when two solids overlap (a railing against a wall)
+  const gx=P.vel.x,gz=P.vel.z;
+  P.pos.x+=gx*dt;for(const b of colliders)if(hits(P.pos,P.h,b)&&!stepUp(b,P.ground)){P.pos.x=gx>0?b.min.x-RAD-1e-4:b.max.x+RAD+1e-4;P.vel.x=0}
+  P.pos.z+=gz*dt;for(const b of colliders)if(hits(P.pos,P.h,b)&&!stepUp(b,P.ground)){P.pos.z=gz>0?b.min.z-RAD-1e-4:b.max.z+RAD+1e-4;P.vel.z=0}
   const hs=Math.hypot(P.vel.x,P.vel.z);
   if(P.ground&&hs>cur.speed*.55){P.step-=dt*hs;if(P.step<=0){P.step=2.4;sfx.step()}}
   P.bob+=dt*hs*1.7*(P.ground?1:0);
@@ -112,7 +114,7 @@ function landed(h,dir,w,light){
     impact('paper',h.point,n)}
   else if(k==='enemy'){impact('cloth',h.point,n);hurtFoe(h.object.userData.e,h.object.userData.zone,dir,h.distance)}
   else if(k==='cam'){impact('steel',h.point,n);breakCam(h.object.userData.cam,h.point)}
-  else if(k==='friend'){impact('cloth',h.point,n);MS.friendHit()}
+  else if(k==='friend'){impact('cloth',h.point,n);{const C=A.mode==='mission'&&MS.L.crowd;if(C&&h.object===C.hit)C.hurt(h.instanceId)}MS.friendHit()}
   else if(k==='steel'){const g=h.object.userData.gong;g.v+=2.5+Math.random();sfx.ding(h.distance,g.r);impact('steel',h.point,n);{const hm=new THREE.Mesh(holeGeo,steelMat);hm.scale.setScalar(.1);h.object.add(hm);hm.position.copy(h.object.worldToLocal(h.point.clone().addScaledVector(n,.004)));hm.quaternion.setFromUnitVectors(new V3(0,0,1),h.face.normal);g.marks=g.marks||[];g.marks.push(hm);if(g.marks.length>10)h.object.remove(g.marks.shift())}flashHit(false)}
   else if(k==='start'){impact('start',h.point,n);startRound()}
   else{const lk=A.on&&A.mode==='mission'&&MS.L.leaks?MS.L.leaks.hit(h.point,n):'';if(lk==='splash')return;addDecal(h.point,n,w.pellets?.07:k==='wood'?.13:.12,k);if(!light)impact(k,h.point,n)}

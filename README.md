@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and nine story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and ten story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -16,6 +16,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Floodgate**, the end of the first chapter, on the tidal barrier in a storm in five stages: pull the stolen controllers out of three huge gates in any order, cross a deck with the sea breaking over it, take the control room, then turn two hand wheels before the spring tide
 - **Night Express**, the start of the second chapter, on a moving train in six stages: fight forward through the sleeping and dining cars without hitting passengers, climb to the roof and duck under the signal gantries, drop into the private car, then reach the engine and pull the brake before the train leaves the line
 - **Whiteout**, a stealth mission on a mountain in a snowstorm in five stages: move when the wind rises, because guards can barely see or hear you then; mind your footprints, which they follow; get into the weather station, answer its radio, climb the mast and hold it once the sky clears
+- **Night Market**, undercover in a crowded neon street in six stages: keep the gun hidden and walk with other people past the lookouts, get into a tea house with a food delivery, chase the Broker through a fish hall and along the canal without hitting bystanders, stop the last boat, then work out who has been giving the orders
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind

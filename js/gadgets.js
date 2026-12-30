@@ -17,7 +17,7 @@ Object.assign(sfx,{pinS(){if(!AC)return;const t=AC.currentTime;nz(t,.05,'highpas
  ring(k){if(!AC)return;const t=AC.currentTime;osc(t,'sine',3150,3080,.1*k,2.2*k+.4)},
  shatter(){if(!AC)return;const t=AC.currentTime;nz(t,.4,'highpass',3600,.8,.6,.3);for(let i=0;i<5;i++)osc(t+i*.045+Math.random()*.04,'sine',2200+Math.random()*2600,1800,.08,.16)}});
 const canNade=()=>nades>0&&!(throwT>0)&&!(cur.rl>0)&&!(cur.silT>0)&&!(drawT>0)&&!(cur.cyc>0)&&A.on&&A.state==='fight';
-function throwNade(){if(!canNade())return;throwT=THROW_T;thrown=false;if(S.adsToggle)adsWant=false;sfx.pinS()}
+function throwNade(){if(!canNade()||handsFree())return;throwT=THROW_T;thrown=false;if(S.adsToggle)adsWant=false;sfx.pinS()}
 function stepThrow(dt){if(!(throwT>0))return;throwT-=dt;const q=1-throwT/THROW_T;if(q>=.57&&!thrown){thrown=true;nades--;hudNade();launch()}if(throwT<=0)throwT=0}
 function launch(){const n=nadeLive.find(q=>!q.on)||nadeLive[0],d=new V3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));n.g.position.copy(cam.position).addScaledVector(d,.35);n.g.position.y-=.06;if(inSolid(n.g.position))n.g.position.copy(cam.position);
   n.v.copy(d).multiplyScalar(12.5);n.v.y+=2.4;n.v.x+=P.vel.x*.5;n.v.z+=P.vel.z*.5;n.t=FUSE;n.on=true;n.hit=0;n.g.visible=true;sfx.draw()}

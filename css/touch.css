@@ -25,6 +25,8 @@ body.touch.paused:not(.arr) #touch,body.touch.paused #hud{display:none}
 #touch #tUse svg{width:26px;height:26px}.canuse #touch #tUse,.arr #touch #tUse{display:flex}
 #touch #tPause,#touch #tRound{border-radius:10px;top:var(--t);height:44px;left:calc(var(--l) + 14px);width:56px}#touch #tPause svg{width:24px;height:24px}
 #touch #tRound{left:calc(var(--l) + 80px);width:74px;font-size:17px;display:none}
+/* gun out of sight: nothing to shoot, reload or throw */
+body.nogun:not(.arr) #touch :is(#tFire,#tFire2,#tAds,#tReload,#tNade,#tSil),body.nogun:not(.arr) #guns{display:none!important}
 body:not(.mission) #touch #tRound{display:flex}.ended #touch #tRound{display:none!important}
 .lefty #touch #tPause{left:auto;right:calc(var(--r) + 14px)}.lefty #touch #tRound{left:auto;right:calc(var(--r) + 80px)}
 /* weapons: tap one to take it */

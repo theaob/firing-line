@@ -42,7 +42,7 @@ function update(dt){
   vmSway.x=.07*Math.tanh(vmSway.x/.07);vmSway.y=.05*Math.tanh(vmSway.y/.05);
   vmS.x+=(vmSway.x-vmS.x)*Math.min(1,dt*14);vmS.y+=(vmSway.y-vmS.y)*Math.min(1,dt*14);vmSway.multiplyScalar(Math.pow(.0001,dt));
   const hs=Math.hypot(P.vel.x,P.vel.z)/cur.speed;kick*=Math.pow(.00002,dt);
-  busyK+=((MS.busy?1:0)-busyK)*Math.min(1,dt*9);const draw=Math.max(drawT>0?drawT/cur.draw:0,busyK*.8),sq=cur.silT>0?1-cur.silT/SIL_T:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:cur.silT>0?cur.SL:throwT>0?cur.TH:cur.cyc>0?cur.BT:null,ph=!plan?0:cur.rl>0?1-cur.rl/cur.reload:plan===cur.TH?1-throwT/THROW_T:plan===cur.BT?1-cur.cyc/cycT(cur):cur.sil?1-sq:sq,G=softTrack('g',plan?track(plan.gun,ph):Z6,dt);
+  busyK+=((MS.busy?1:0)-busyK)*Math.min(1,dt*9);const draw=Math.max(drawT>0?drawT/cur.draw:0,busyK*(handsFree()?1.9:.8)),sq=cur.silT>0?1-cur.silT/SIL_T:0,plan=cur.rl>0?cur.RL[cur.rlEmpty?'empty':'tac']:cur.silT>0?cur.SL:throwT>0?cur.TH:cur.cyc>0?cur.BT:null,ph=!plan?0:cur.rl>0?1-cur.rl/cur.reload:plan===cur.TH?1-throwT/THROW_T:plan===cur.BT?1-cur.cyc/cycT(cur):cur.sil?1-sq:sq,G=softTrack('g',plan?track(plan.gun,ph):Z6,dt);
   const hipK=1-ae*.85,base=cur.ads?cur.pos.clone().lerp(cur.ads,ae):cur.pos;
   vmRoot.position.set(base.x+(Math.sin(P.bob)*.012*hs+vmS.x*.25)*hipK,base.y+(-Math.abs(Math.cos(P.bob))*.01*hs-vmS.y*.15+(P.ground?0:.015)-(P.h<1.6?.01:0))*hipK-draw*.25+G[4],base.z+kick*cur.kick*(1-ae*.5)+G[5]);vmRoot.position.x+=G[3];if(lungeT>0){const q=Math.sin(Math.PI*Math.pow(1-lungeT/LUNGE,.6));vmRoot.position.z-=q*.2;vmRoot.position.x-=q*.07;vmRoot.position.y+=q*.05}
   const ho=1-ae;vmRoot.rotation.set(kick*.06*(1-ae*.6)+G[0]+draw*-.6+cur.rot[0]*ho,vmS.x*.6*hipK+cur.rot[1]*ho+G[1],G[2]+Math.sin(P.bob)*.01*hs*hipK+cur.rot[2]*ho);
@@ -54,7 +54,7 @@ function update(dt){
    if(cur.right){const r=plan&&plan.right?track(plan.right,ph):R0,q=plan&&plan.bolt?track(plan.bolt,ph):Z4;cur.right.position.set(r[0],r[1],r[2]);cur.right.rotation.set(r[3],0,r[4]);cur.bolt.rotation.z=q[0];cur.bolt.position.z=q[1]}
    const mg=plan?track(plan.mag,ph):[0,1];cur.magM.position.copy(cur.magAxis).multiplyScalar(mg[0]);cur.magM.visible=mg[1]>.5}
   updateLight(dt);
-  $('xh').style.opacity=Math.max(0,1-ae*2);
+  $('xh').style.opacity=Math.max(0,1-ae*2)*(handsFree()?1-busyK:1);
   vmFlash.position.set(base.x,base.y,base.z-.6);
   // hud
   hudCross();$('spdv').textContent=Math.round(Math.hypot(P.vel.x,P.vel.z)/.0254);

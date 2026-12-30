@@ -15,13 +15,13 @@ function CIV(o){const c=Object.fromEntries(['coat','coat2','shirt','skin','hair'
  tied:bakePart(g=>{arm(g,1,[.22,-.22,-.1],[.03,-.34,-.17]);arm(g,-1,[-.22,-.22,-.1],[-.03,-.34,-.17]);bm(.11,.05,.08,go,0,-.33,.17,g)},.0065),
  thigh:bakePart(g=>{seg(P3(0,-.02,0),P3(0,-LEG+.03,0),.08,.058,c.trouser,g)}),
  shin:bakePart(g=>{seg(P3(0,0,0),P3(0,-LEG+.06,0),.057,.045,c.trouser,g);ext([[-.07,-LEG],[.14,-LEG],[.14,-LEG+.04],[.05,-LEG+.085],[-.065,-LEG+.085]],.08,dk,g,.012)})}}
-function mkCiv(L,o){const F=CIV(o),c=mkFoe(L.ox,0,0,arenaZone,'raider',F);c.tied=new THREE.Group();c.tied.add(new THREE.Mesh(F.tied[0],c.mat),new THREE.Mesh(F.tied[1],inkMat));c.tied.position.y=.46;c.up.add(c.tied);for(const h of c.hit)h.userData={kind:'friend'};c.root.visible=false;c.name=o.name;c.id=o.id;c.mode=null;c.fear=0;return c}
+function mkCiv(L,o){const F=o.F||CIV(o),c=mkFoe(L.ox,0,0,arenaZone,'raider',F);c.tied=new THREE.Group();c.tied.add(new THREE.Mesh(F.tied[0],c.mat),new THREE.Mesh(F.tied[1],inkMat));c.tied.position.y=.46;c.up.add(c.tied);for(const h of c.hit)h.userData={kind:'friend'};c.root.visible=false;c.name=o.name;c.id=o.id;c.mode=null;c.fear=0;return c}
 // mode: null (not here), 'tied', 'follow', 'wait', 'safe'
 function putCiv(c,mode,x,y,z,yaw=0){c.mode=mode;c.root.visible=!!mode&&mode!=='safe';c.pos.set(MS.L.ox+x,y,z);c.yaw=c.ty=yaw;c.spd=0;c.c=mode==='tied'?1.25:0;c.ready=0;c.fear=0;c.ci=null;c.tied.visible=mode==='tied';c.arms.visible=mode!=='tied';poseFoe(c,0)}
 const withYou=()=>MS.people.filter(c=>c.mode==='follow'),freed=()=>MS.people.filter(c=>c.mode&&c.mode!=='tied');
 function freeCiv(c){c.mode='follow';c.ci=null;c.tied.visible=false;c.arms.visible=true;sfx.twist();pop(c.name+' freed',true);MS.f['free_'+c.id]=1}
 // what E does to the person in front of you
-function peopleUses(){const o=[];for(const c of MS.people){const at={x:c.pos.x,y:c.pos.y,z:c.pos.z,id:c.id+c.mode};if(c.mode==='tied'&&MS.def.canFree(MS))o.push({...at,hold:1.2,label:'Untie '+c.name,fn:()=>freeCiv(c)});
+function peopleUses(){const o=[];for(const c of MS.people){const at={x:c.pos.x,y:c.pos.y,z:c.pos.z,id:c.id+c.mode};if(c.mode==='tied'&&MS.def.canFree&&MS.def.canFree(MS))o.push({...at,hold:1.2,label:'Untie '+c.name,fn:()=>freeCiv(c)});
   else if(c.mode==='follow'&&c.spd<.3&&!MS.danger&&clock-(c.told||0)>1)o.push({...at,hold:.35,label:`Tell ${c.name} to wait`,fn:()=>{c.mode='wait';c.told=clock;pop(c.name+' waits here')}});
   else if(c.mode==='wait'&&clock-(c.told||0)>1)o.push({...at,hold:.35,label:`Bring ${c.name} along`,fn:()=>{c.mode='follow';c.ci=null;c.told=clock;pop(c.name+' follows you')}})}return o}
 const spotFree=(x,y,z)=>{for(const b of colliders)if(x+.28>b.min.x&&x-.28<b.max.x&&z+.28>b.min.z&&z-.28<b.max.z&&y+1.6>b.min.y&&y+.35<b.max.y)return false;return true};
@@ -42,7 +42,8 @@ function updatePeople(dt){const T0=MS.crumbs,l=T0[T0.length-1];
       else{c.ty=Math.atan2(-(P.pos.x-c.pos.x),-(P.pos.z-c.pos.z));
         // make room when the player backs into them
         const dx=c.pos.x-P.pos.x,dz=c.pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d<.85&&d>.01&&Math.abs(c.pos.y-P.pos.y)<.5){const s=2.2*dt,nx=c.pos.x+dx/d*s,nz=c.pos.z+dz/d*s;if(spotFree(nx,c.pos.y,nz)&&groundAt(nx,nz,c.pos.y+.3)>c.pos.y-.35){c.pos.x=nx;c.pos.z=nz;want=1.2}}}}}
-    else{c.ty=c.yaw;if(MS.def.escort&&MS.danger)low=1}
+    else if(c.mode==='run')continue;
+    else{c.ty=c.yaw;if(c.mode==='duck'||MS.def.escort&&MS.danger)low=1}
     c.fear+=((low||0)-c.fear)*Math.min(1,dt*7);c.c=c.fear*1.15;c.spd+=(want-c.spd)*Math.min(1,dt*9);c.ph+=c.spd*dt*2.9;c.yaw+=angD(c.ty,c.yaw)*Math.min(1,dt*9);poseFoe(c,dt);
     c.arms.rotation.x+=c.fear*2.1+Math.sin(c.ph)*.12*Math.min(1,c.spd/3);c.head.rotation.x-=c.fear*.35}
   const n=MS.people.length,k=freed().length,e=$('ppl');if(MS.def.pplText){const t=MS.def.pplText(MS);if(e.textContent!==t)e.textContent=t;return}e.textContent=k?`${k} of ${n} hostages freed`+(MS.people.some(c=>c.mode==='wait')?` · ${MS.people.filter(c=>c.mode==='wait').length} waiting`:''):''}

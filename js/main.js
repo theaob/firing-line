@@ -9,7 +9,7 @@ const vmSway=new THREE.Vector2(),vmS=new THREE.Vector2();
 let lastT=performance.now();
 function update(dt){
   clock+=dt;
-  if(locked){if(A.on)updateArena(dt);if(!A.on||A.state!=='dead')movePlayer(dt);else P.h=Math.max(.45,P.h-dt*2.6);
+  if(locked){if(A.on)updateArena(dt);if(!A.on||A.state!=='dead'){if(!(A.on&&SWIM.step(dt)))movePlayer(dt)}else P.h=Math.max(.45,P.h-dt*2.6);
     if(mouseDown&&cur.shells&&cur.rl>0&&cur.ammo>0&&!shotThisPress){cur.rl=0;hudAmmo()} // a shot stops the loading
     if(mouseDown&&!MS.busy&&!(A.on&&A.state==='dead')&&(cur.auto||!shotThisPress)){if(cur.cool<=0&&!(cur.rl>0)&&!(cur.silT>0)&&!(cur.cyc>0)&&!(throwT>0)&&!(drawT>0)){shotThisPress=true;fire()}}
     updateRound(dt)}
@@ -35,7 +35,7 @@ function update(dt){
   P.punch.x+=((p[0]*.5)-P.punch.x)*Math.min(1,dt*20);P.punch.y+=((p[1]*.5)-P.punch.y)*Math.min(1,dt*20);
   P.eye*=Math.pow(.00001,dt);cam.position.set(P.pos.x,P.pos.y+P.h-.14+P.eye,P.pos.z);
   cam.rotation.set(P.pitch+P.punch.y+A.flinch+swayV.y,P.yaw+P.punch.x-swayV.x,A.on&&A.state==='dead'?Math.min(.5,(1.8-P.h)*.4):0);
-  if(A.on&&A.mode==='mission')MS.rock();FL.step(dt);WADE.step(dt);
+  if(A.on&&A.mode==='mission'){MS.rock();TILT.view()}SWIM.view(dt);FL.step(dt);WADE.step(dt);
   cam.updateMatrixWorld();
   // viewmodel
   stepScope(dt);for(const w of Object.values(WEP))w.model.visible=cur===w&&!scoped()&&!CCTV.on;

@@ -215,7 +215,7 @@ canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',()=>{if(!lockTry)lockFail()});
 function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('mlist').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
 document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){setLocked(document.pointerLockElement===canvas);if(locked){$('warn').textContent='';goFull()}}});
-document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);P.yaw-=e.movementX*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-e.movementY*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
+document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);const[mx,my]=TILT.aim(e.movementX,e.movementY);P.yaw-=mx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-my*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
 document.addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0){mouseDown=true;shotThisPress=false}if(e.button===2){adsWant=S.adsToggle?!adsWant:true;if(cur.ads)sfx.aim()}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2&&!S.adsToggle)adsWant=false});
 document.addEventListener('contextmenu',e=>{if(locked)e.preventDefault()});

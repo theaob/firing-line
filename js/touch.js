@@ -47,7 +47,7 @@ function layoutPads(){if(!IS_TOUCH)return;const[it,ir,ib,il]=inset(),w=innerWidt
     else{const x=Math.max(il+r+4,Math.min(w-ir-r-4,left?il+dx*k:w-ir-dx*k));e.style.left=x-r+'px';e.style.right='auto';e.style.width=sz+'px'}}}
 
 /* ---------- playing ---------- */
-function lookBy(dx,dy){const m=S.sens*.12*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2)*(ads>.5?S.touch.ads:1);P.yaw-=dx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-dy*m));vmSway.x+=dx*m*.5;vmSway.y+=dy*m*.5}
+function lookBy(dx,dy){const m=S.sens*.12*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2)*(ads>.5?S.touch.ads:1);const[mx,my]=TILT.aim(dx,dy);P.yaw-=mx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-my*m));vmSway.x+=dx*m*.5;vmSway.y+=dy*m*.5}
 function touchUI(){if(!IS_TOUCH)return;const b=document.body.classList;
   $('tAds').classList.toggle('on',adsWant&&!!cur.ads);$('tCrouch').classList.toggle('on',TS.crouch);
   $('tRound').textContent=A.on?'Restart':inHall()?'Reset':R.active||R.count>0?'Restart':'Start';

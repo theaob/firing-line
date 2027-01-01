@@ -52,7 +52,7 @@ const wallZ=(z,x1,x2,y1,y2,holes=[],M=PN,t=.2)=>{const w=(a,c,p,q)=>b(a,p,z,c,q,
 const fl=(x1,z1,x2,z2,t,s=3.2,y=0)=>b(x1,y-.3,z1,x2,y,z2,tm(t,Math.max(.3,(x2-x1)/s),Math.max(.3,(z2-z1)/s)),{kind:t===carT?'mat':'concrete'}),roof=(x1,z1,x2,z2,y)=>b(x1,y,z1,x2,y+.2,z2,tm(ceilT,(x2-x1)/4.8,(z2-z1)/4.8));
 // door frames, and a sign beside or over the door
 const frameZ=(x1,x2,z,h=2.3,t=.2)=>{for(const[a,c,p,q]of[[x1-.09,x1,0,h+.09],[x2,x2+.09,0,h+.09],[x1,x2,h,h+.09]])d(a,p,z-.03,c,q,z+t+.03,0x9fb2c2,{hit:false})},frameX=(z1,z2,x,h=2.3,y=0,t=.2)=>{for(const[a,c,p,q]of[[z1-.09,z1,0,h+.09],[z2,z2+.09,0,h+.09],[z1,z2,h,h+.09]])d(x-.03,y+p,a,x+t+.03,y+q,c,0x9fb2c2,{hit:false})};
-L.lampM=new THREE.MeshBasicMaterial({color:0xffffff});L.tubeM=new THREE.MeshBasicMaterial({color:0xffffff});
+L.lampM=new THREE.MeshBasicMaterial({color:0xffffff});L.tubeM=new THREE.MeshBasicMaterial({color:0xffffff});L.sepM=[L.lampM,L.tubeM];
 // a strip light under the ceiling: along x or z, and the pool it throws
 const tube=(x,z,ax,l=1.5,c=0xd8ecff,k=1,r=4.2,y=3.2,st=1)=>{const w=ax==='x'?[l/2,.13]:[.13,l/2];d(x-w[0]-.05,y-.09,z-w[1]-.05,x+w[0]+.05,y,z+w[1]+.05,DK2,{hit:false});d(x-w[0],y-.13,z-w[1],x+w[0],y-.08,z+w[1],c===0xffe2b4||c===0xffd8a0?L.lampM:L.tubeM,{hit:false});glow(x,z,st,r,c,k,1)},dead=(x,z,ax,l=1.5,y=3.2)=>{const w=ax==='x'?[l/2,.13]:[.13,l/2];d(x-w[0]-.05,y-.1,z-w[1]-.05,x+w[0]+.05,y,z+w[1]+.05,0x39415e,{hit:false})};
 /* ==== floors and ceilings of the ground floor ==== */

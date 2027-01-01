@@ -1,7 +1,7 @@
 // Firing Line: looking through the building's security cameras, and working its doors, phones and lights from there.
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 Object.assign(sfx,{camS(){if(!AC)return;const t=AC.currentTime;nz(t,.09,'bandpass',3200,.7,.22,.07);this.click(t+.05,1900)},
- ring(){if(!AC)return;const t=AC.currentTime;for(const o of[0,.42])for(let i=0;i<8;i++){osc(t+o+i*.04,'square',i%2?1180:940,0,.05,.045)}},
+ phoneS(){if(!AC)return;const t=AC.currentTime;for(const o of[0,.42])for(let i=0;i<8;i++){osc(t+o+i*.04,'square',i%2?1180:940,0,.05,.045)}},
  lockS(ok=true){if(!AC)return;const t=AC.currentTime;osc(t,'square',ok?1320:300,0,.05,.07);osc(t+.09,'square',ok?1760:240,0,.05,.09)}});
 // the outlines of the building as seen from above, drawn once from what you can bump into
 function planOf(L,r,y){const c=document.createElement('canvas'),k=3;c.width=Math.round((r[2]-r[0])*k*2);c.height=Math.round((r[3]-r[1])*k*2);const g=c.getContext('2d');g.scale(k*2,k*2);g.translate(-r[0],-r[1]);g.fillStyle='rgba(120,226,214,.10)';g.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]);

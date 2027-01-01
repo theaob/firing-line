@@ -58,7 +58,7 @@ const ROOK={on:false,pinned:false,cd:0,auto:0,shot:null,p:new V3(),e:null,seeT:0
   if(quiet)whiz(e.pos)}};
 
 /* ---------- breaching charges: put one on the door, step back, set it off ---------- */
-Object.assign(sfx,{beep(){if(!AC)return;osc(AC.currentTime,'square',1750,0,.06,.07)},
+Object.assign(sfx,{bombS(){if(!AC)return;osc(AC.currentTime,'square',1750,0,.06,.07)},
  splash(k=1){if(!AC)return;const t=AC.currentTime;nz(t,.22,'bandpass',900+Math.random()*500,.8,.32*k,.2);nz(t+.05,.3,'highpass',2600,.7,.1*k,.25)},
  drip(){if(!AC)return;const t=AC.currentTime,f=900+Math.random()*900;osc(t,'sine',f,f*1.7,.09,.05);osc(t+.16,'sine',f*1.02,f*1.6,.03,.05)},
  lampS(on){if(!AC)return;this.click(AC.currentTime,on?2500:1800)},
@@ -67,7 +67,7 @@ const BREACH={b:null,g:null,
  // door id, where to stand (local), floor height, which way it opens (into the room beyond)
  set(m,id,x,z,y,dx,dz,fn){const D=m.L.doors[id];this.b={m,D,p:D.home.clone(),dx,dz,fn,on:false,t:0};m.use(x,z,y,'Set the breaching charge',1.3,()=>{this.b.on=true;sfx.tock(true);sfx.magIn();if(!this.g){const g=this.g=new THREE.Group();bm(.3,.42,.05,mt(0xc9b06a),0,0,.03,g);bm(.34,.05,.06,mt(0x232438),0,.12,.03,g);bm(.34,.05,.06,mt(0x232438),0,-.12,.03,g);bm(.1,.14,.05,mt(0x2b3054),0,0,.07,g);bm(.05,.03,.02,mb(0xff4a3a),0,.03,.1,g);fuse(g);toonify(g);scene.add(g)}
    const D=this.b.D;this.g.visible=true;this.g.position.set(D.home.x-dx*.09,y+1.25,D.home.z-dz*.09);this.g.rotation.y=Math.atan2(-dx,-dz);m.tip('Step back from the door')})},
- step(dt){const b=this.b;if(this.g&&(!b||!b.on))this.g.visible=false;if(!b||!b.on)return;b.t-=dt;if(b.t<=0){b.t=1.1;at(b.p,()=>sfx.beep(),4)}},
+ step(dt){const b=this.b;if(this.g&&(!b||!b.on))this.g.visible=false;if(!b||!b.on)return;b.t-=dt;if(b.t<=0){b.t=1.1;at(b.p,()=>sfx.bombS(),4)}},
  call(){const b=this.b;if(!b||!b.on||A.state!=='fight')return null;const d=Math.hypot(P.pos.x-b.p.x,P.pos.z-b.p.z);if(d<2.5||d>17)return null;return{x:b.p.x,y:P.pos.y,z:b.p.z,id:'blow',hold:0,label:'Blow the charge',fn:()=>this.blow()}},
  blow(){const b=this.b,m=b.m,D=b.D;this.b=null;if(this.g)this.g.visible=false;D.open=true;D.fly={v:new V3(b.dx*6.5+rnd(-.6,.6),2.4,b.dz*6.5+rnd(-.6,.6)),s:rnd(3,5),t:0,dx:b.dx,dz:b.dz,y:D.col.min.y};m.cols();boom(new V3(b.p.x,b.p.y,b.p.z),{k:1.15});at(b.p,()=>sfx.bang(),20);
   for(const e of foes){if(e.state==='dead'||e.off)continue;const dx=e.pos.x-b.p.x,dz=e.pos.z-b.p.z,d=Math.hypot(dx,dz);if(d>10||Math.abs(e.pos.y-P.pos.y)>2||dx*b.dx+dz*b.dz<-.5)continue;const dir=new V3(dx,0,dz).normalize();if(d<2.3&&e.K.hp<150){downFoe(e,dir,'Caught by the door');continue}e.bang.visible=false;laser(e,false);e.path=null;e.burst=0;setState(e,'blind',Math.max(2.4,4.8-d*.2));e.sway=rnd(0,6)}

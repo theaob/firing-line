@@ -2,7 +2,7 @@
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 // Local coordinates: the train stands still and the world moves. Forward is north (-z). Floors y 0, roofs y 3, ground y -1.5.
 const TRAIN_X=3700,RT=3,GANTRY=4.32;
-Object.assign(sfx,{clack(g=1){if(!AC)return;const t=AC.currentTime;for(const o of[0,.085])nz(t+o,.07,'lowpass',520,1.4,.2*g,.06);nz(t,.04,'bandpass',2100,2,.035*g,.03)},whoosh(g=1){if(!AC)return;const t=AC.currentTime;nz(t,.6,'bandpass',420,.8,.75*g,.5);nz(t,.3,'highpass',1800,.7,.14*g,.25)},
+Object.assign(sfx,{railS(g=1){if(!AC)return;const t=AC.currentTime;for(const o of[0,.085])nz(t+o,.07,'lowpass',520,1.4,.2*g,.06);nz(t,.04,'bandpass',2100,2,.035*g,.03)},whoosh(g=1){if(!AC)return;const t=AC.currentTime;nz(t,.6,'bandpass',420,.8,.75*g,.5);nz(t,.3,'highpass',1800,.7,.14*g,.25)},
  bell2(){if(!AC)return;const t=AC.currentTime;for(const o of[0,.17])osc(t+o,'triangle',1180,1130,.13,.13)},horn2(){if(!AC)return;const t=AC.currentTime;for(const f of[311,370,466])osc(t,'sawtooth',f,f*.985,.045,1.1)},rung(){if(!AC)return;const t=AC.currentTime;osc(t,'triangle',620+Math.random()*80,410,.09,.06);nz(t,.04,'bandpass',2600,2,.1,.03)},
  screech(){if(!AC)return;const t=AC.currentTime;nz(t,4.6,'bandpass',2300,7,.5,4.3);nz(t,4.8,'bandpass',900,3,.35,4.5);osc(t,'sawtooth',1480,1010,.028,4.2)}});
 
@@ -132,7 +132,7 @@ function moveCountry(w,m,dt){w.s+=w.v*dt;const s=w.s,pz=P.pos.z,LEN=140,P3L=LEN*
  if(w.tz<900){w.tz+=w.v*dt;if(w.tz>pz+190)w.tz=1e4}w.hill.visible=w.tz<900;w.hill.position.set(w.o,0,w.tz);const dT=Math.abs(w.tz-pz),inT=w.tz<900&&dT<56;if(inT!==!!w.inT){w.inT=inT;sfx.whoosh(1.1)}w.tk=(w.tk||0)+((inT?1:0)-(w.tk||0))*Math.min(1,dt*9);
  // the light of a passing train and the lamps in the tunnel flicker over you
  const by=w.oz<900&&pz>w.oz-96&&pz<w.oz+12?1:0,fl=CALM?.4:.5+.5*Math.sin(s*.628);hemi.intensity+=w.tk*(-.05+.16*fl*fl)+by*(CALM?.05:.09*(Math.sin(w.oz*2.2)>0?1:.1));sun.intensity*=1-w.tk*.9;
- w.ct=(w.ct||0)-w.v*dt;if(w.ct<=0){w.ct=19;sfx.clack(P.pos.y>2.4||m.lz>23&&m.lz<43?1.2:.7)}
+ w.ct=(w.ct||0)-w.v*dt;if(w.ct<=0){w.ct=19;sfx.railS(P.pos.y>2.4||m.lz>23&&m.lz<43?1.2:.7)}
  // gantries only while there is somebody on the roof
  const up=m.i===3&&P.pos.y>2.4&&A.state==='fight';w.gT-=dt;for(const q of w.gan){if(!q.on){if(up&&w.gT<=0&&w.tz>900&&m.lz>-61){q.on=true;q.z=pz-150;q.w=0;w.gT=rnd(6.4,9.5);q.g.visible=true}continue}const was=q.z;q.z+=w.v*dt;q.g.position.set(w.o,0,q.z);
   if(!q.w&&q.z>pz-62){q.w=1;if(P.pos.y>2.4){sfx.bell2();pop('Duck!',true)}}for(const e of foes)if(e.state!=='dead'&&e.pos.y>2.4&&q.z>e.pos.z-24&&q.z<e.pos.z+2)e.c=Math.max(e.c,Math.min(1,(q.z-e.pos.z+24)/9));

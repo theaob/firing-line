@@ -7,7 +7,7 @@ Object.assign(sfx,{hiss(g=1){if(!AC)return;const t=AC.currentTime;nz(t,1.1*g+.2,
  wave(g=1){if(!AC)return;const t=AC.currentTime;nz(t,1.8,'lowpass',620,.8,.75*g,1.5);nz(t+.12,1.4,'highpass',1700,.6,.24*g,1.2)},
  thunder(g=1){if(!AC)return;const t=AC.currentTime;nz(t,3.4,'lowpass',150,1.1,1.1*g,3);nz(t+.1,.7,'lowpass',420,.8,.5*g,.55);nz(t+.9,2,'lowpass',210,1,.5*g,1.7)},
  gate(){if(!AC)return;const t=AC.currentTime;nz(t,2.6,'lowpass',240,1.6,.9,2.4);osc(t,'sawtooth',46,38,.22,2.3);nz(t+2.3,.5,'lowpass',520,1,1.2,.4);osc(t+2.3,'sine',62,24,1.1,.5)},
- siren(){if(!AC)return;const t=AC.currentTime;osc(t,'triangle',420,640,.1,.5);osc(t+.55,'triangle',640,420,.1,.5)}});
+ stormS(){if(!AC)return;const t=AC.currentTime;osc(t,'triangle',420,640,.1,.5);osc(t+.55,'triangle',640,420,.1,.5)}});
 
 function buildFlood(){return buildLevel(FLOOD_X,B=>{const{b,d,solid,model,sign,rail,door,shade,L,X}=B,Q=levelTools(B),{tm,tx,glow,flood,lampB,mast,crate,drums,bags}=Q,TALL=L.covers.TALL,LOW=L.covers.LOW;B.lit=1;
 const DK=0x2b3054,DK2=0x232a4c,OR=0xff7a2a,YE=0xffc23c,ST=0x8f98ba,CRM=0xd8d2dc,RED=0xb5453c,TEAL=0x2f7d85,GN=0x4f7f6a,H=9.4;
@@ -149,7 +149,7 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
   L.pit.offset.set(Math.sin(clock*.2)*.05,clock*.03%1);for(const[i,g]of L.bcn.entries()){g.rotation.y=clock*3.4+i;g.visible=i<2?FLOOD.left(w)>0||m.i<1:m.i>=3&&A.state==='fight'}
   for(const[i,q]of L.wheels.entries()){const u=m.f['u'+i],t=m.f['w'+i]?11:u?(u.k||0)/u.hold*11:0;q.a+=(t-q.a)*Math.min(1,dt*8);q.g.rotation.x=(i?-1:1)*q.a}
   if(m.i>=3&&m.people[0].mode==='held'){const c=m.people[0];c.yaw+=angD(Math.atan2(-(P.pos.x-c.pos.x),-(P.pos.z-c.pos.z)),c.yaw)*Math.min(1,dt*3);c.ty=c.yaw}
-  if(m.timer!=null&&A.state==='fight'){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%4===0)sfx.siren();if(s<=10&&s>0)sfx.tock(true);if(s===30)m.say('wren','Thirty seconds, Kestrel!')}if(m.timer<=0){m.timer=null;sfx.wave(1.4);m.over(false,'The sea came in')}}},
+  if(m.timer!=null&&A.state==='fight'){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%4===0)sfx.stormS();if(s<=10&&s>0)sfx.tock(true);if(s===30)m.say('wren','Thirty seconds, Kestrel!')}if(m.timer<=0){m.timer=null;sfx.wave(1.4);m.over(false,'The sea came in')}}},
  // where to go next in the hall: the nearest gate still open
  near(m){let b=null,bd=1e9;for(const[i,G]of GATES.entries())if(!m.def.w.got[i]){const d=Math.hypot(9.8-m.lx,G.z-m.lz)+Math.abs(G.y-m.ly)*4;if(d<bd){bd=d;b=[10.4,G.y+1.2,G.z]}}return b},
  wave(m,n){if(!m.L.doors.nf.open){m.open('nf');at(m.L.doors.nf.home,()=>sfx.doorS(),14)}for(const[x,z,t,s]of n)m.foe('h',x,z,{awake:1,t,slow:s})},
@@ -182,7 +182,7 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
    m.say('wren','Halden is in the glass office at the back. Alive, Kestrel. We need to know who paid for this.')},
   tick(m){const n=foes.filter(e=>e.state!=='dead'&&!e.off).length;m.count=n||null;return!n}},
  {name:'Spring tide',obj:'Turn both hand wheels',cp:{pos:[0,FG,-67.6],yaw:Math.PI,nades:1},open:['hd','nd','cl','cr'],
-  enter(m,r){m.f.snapG=1;FLOOD.hal(m,'held',0,-77.1,Math.PI);m.timer=CLK(105);m.count=null;sfx.siren();
+  enter(m,r){m.f.snapG=1;FLOOD.hal(m,'held',0,-77.1,Math.PI);m.timer=CLK(105);m.count=null;sfx.stormS();
    if(!r){m.say('halden','Too late. The emergency sluices open by hand, and I opened them ten minutes ago.');m.say('juno','They close by hand too! Two red wheels, one in each wing. It takes both.');m.say('wren','And everyone Halden has left is running for that room. Go!')}
    else m.say('juno','Two red wheels, one in each wing!');
    for(const i of[0,1])m.extra.push(m.f['u'+i]={id:'whl'+i,x:m.L.ox+(i?12.9:-12.9),y:FG,z:-70,hold:5.2,keep:1,snips:0,label:'Turn the wheel',fn:()=>FLOOD.wheel(m,i)})},

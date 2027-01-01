@@ -38,7 +38,7 @@ function update(dt){
   if(A.on&&A.mode==='mission')MS.rock();FL.step(dt);WADE.step(dt);
   cam.updateMatrixWorld();
   // viewmodel
-  stepScope(dt);for(const w of Object.values(WEP))w.model.visible=cur===w&&!scoped();
+  stepScope(dt);for(const w of Object.values(WEP))w.model.visible=cur===w&&!scoped()&&!CCTV.on;
   vmSway.x=.07*Math.tanh(vmSway.x/.07);vmSway.y=.05*Math.tanh(vmSway.y/.05);
   vmS.x+=(vmSway.x-vmS.x)*Math.min(1,dt*14);vmS.y+=(vmSway.y-vmS.y)*Math.min(1,dt*14);vmSway.multiplyScalar(Math.pow(.0001,dt));
   const hs=Math.hypot(P.vel.x,P.vel.z)/cur.speed;kick*=Math.pow(.00002,dt);

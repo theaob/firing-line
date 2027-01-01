@@ -8,7 +8,7 @@ let sfxOut=null; // set while a positional sound is being built
 function nz(t,dur,type,f,q,g0,dec){const s=AC.createBufferSource();s.buffer=noiseB;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);s.connect(fl).connect(g).connect(sfxOut||master);s.start(t,Math.random()*.5,dur)}
 function osc(t,type,f1,f2,g0,dec){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dec);const g=AC.createGain();g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(sfxOut||master);o.start(t);o.stop(t+dec+.02)}
 const sfx={
- shot(k,sil){if(!AC)return;const t=AC.currentTime;if(sil){nz(t,.09,'bandpass',k==='rifle'?1500:1900,.7,.42,.07);nz(t,.12,'lowpass',620,1,.4,.09);this.click(t+.03,k==='rifle'?1300:1700)}else if(k==='rifle'){nz(t,.25,'lowpass',3800,.7,1,.16);osc(t,'sine',140,38,.9,.12);nz(t,.7,'bandpass',700,.8,.22,.6)}else if(k==='sniper'){nz(t,.34,'lowpass',3000,.7,1.25,.22);osc(t,'sine',120,28,1.1,.2);nz(t+.03,1.4,'bandpass',520,.7,.42,1.25);nz(t+.16,1.1,'bandpass',900,.8,.12,.9)}else if(k==='shotgun'){nz(t,.3,'lowpass',2300,.7,1.35,.2);osc(t,'sine',112,26,1.15,.2);nz(t+.02,.8,'bandpass',430,.7,.34,.7)}else{nz(t,.2,'lowpass',5200,.7,.8,.1);osc(t,'triangle',260,70,.5,.08);nz(t,.5,'bandpass',1200,.9,.15,.4)}},
+ shot(k,sil){if(!AC)return;const t=AC.currentTime;if(sil){nz(t,.09,'bandpass',k==='rifle'?1500:1900,.7,.42,.07);nz(t,.12,'lowpass',620,1,.4,.09);this.click(t+.03,k==='rifle'?1300:1700)}else if(k==='dart'){nz(t,.16,'bandpass',2300,.8,.34,.12);nz(t,.07,'lowpass',520,1,.5,.05);osc(t,'sine',240,120,.12,.05)}else if(k==='rifle'){nz(t,.25,'lowpass',3800,.7,1,.16);osc(t,'sine',140,38,.9,.12);nz(t,.7,'bandpass',700,.8,.22,.6)}else if(k==='sniper'){nz(t,.34,'lowpass',3000,.7,1.25,.22);osc(t,'sine',120,28,1.1,.2);nz(t+.03,1.4,'bandpass',520,.7,.42,1.25);nz(t+.16,1.1,'bandpass',900,.8,.12,.9)}else if(k==='shotgun'){nz(t,.3,'lowpass',2300,.7,1.35,.2);osc(t,'sine',112,26,1.15,.2);nz(t+.02,.8,'bandpass',430,.7,.34,.7)}else{nz(t,.2,'lowpass',5200,.7,.8,.1);osc(t,'triangle',260,70,.5,.08);nz(t,.5,'bandpass',1200,.9,.15,.4)}},
  dry(){if(!AC)return;const t=AC.currentTime;osc(t,'square',1800,900,.08,.03)},
  click(t,f){osc(t,'square',f,f*.5,.06,.04);nz(t,.05,'highpass',2500,.7,.15,.04)},
  magOut(){if(!AC)return;const t=AC.currentTime;this.click(t,700);nz(t+.02,.12,'bandpass',1500,1.5,.12,.1)},
@@ -95,11 +95,11 @@ function fire(){
   const h=w.pellets?null:rayGlass(list);
   const muzzle=new V3(.14*(1-ads),-.12+.07*ads,-.6).applyMatrix4(cam.matrixWorld);
   if(w.pellets)firePellets(w,eye,P.yaw+p[0]-swayV.x,P.pitch+p[1]+swayV.y,sp,list,muzzle);else tracer(muzzle,h?h.point:eye.clone().addScaledVector(dir,120));
-  w.flash.visible=!w.sil;w.flash.rotation.z=Math.random()*6;w.flash.scale.setScalar(rnd(.85,1.15));{const k=Math.random()*3|0;w.flash.userData.front.map=T.flash[k];w.flash.userData.side.map=T.jet[k]}muzzleSmoke(w);if(!w.BT)ejectBrass(w);else if(w.ammo>0)startBolt(w);flashT=.035;kick=w.sil?.75:1;slideKick=1;
-  flashLight.position.copy(muzzle);flashLight.intensity=w.sil?0:5*FLASH_K;flashOwn=1;
+  w.flash.visible=!w.sil&&!w.dart;w.flash.rotation.z=Math.random()*6;w.flash.scale.setScalar(rnd(.85,1.15));{const k=Math.random()*3|0;w.flash.userData.front.map=T.flash[k];w.flash.userData.side.map=T.jet[k]}muzzleSmoke(w);if(!w.BT)ejectBrass(w);else if(w.ammo>0)startBolt(w);flashT=.035;kick=w.sil?.75:1;slideKick=1;
+  flashLight.position.copy(muzzle);flashLight.intensity=w.sil||w.dart?0:5*FLASH_K;flashOwn=1;
   sfx.shot(w.snd,w.sil);hudAmmo();
   if(!h)return;
-  if(w.sil&&A.on)whiz(h.point);landed(h,dir,w)}
+  if((w.sil||w.dart)&&A.on)whiz(h.point);w.dart?dartLands(h,dir,w):landed(h,dir,w)}
 // glass breaks and the round carries on. Enemies see and shoot past trim that has no solid box behind it (a piano lid, the rim of a roof unit), so your rounds do too
 const LIVE={enemy:1,friend:1,cam:1,target:1,glass:1};
 function rayGlass(list){const a=ray.intersectObjects(list,false);let h=a[0];
@@ -229,6 +229,7 @@ addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventD
   if(e.code==='Digit2')switchTo(WEP.pistol);
   if(e.code==='Digit3')switchTo(WEP.sniper);
   if(e.code==='Digit4')switchTo(WEP.shotgun);
+  if(e.code==='Digit5')switchTo(WEP.dart);
   if(e.code==='KeyQ')switchTo(prev);
   if(e.code==='KeyE'&&!e.repeat)restartRound()});
 function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight')MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}

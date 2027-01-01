@@ -66,9 +66,10 @@ let LW=null;const _sx=new V3(),_sy=new V3(),_sc=new V3(),lampHere=new THREE.Colo
 function lightWorld(w){if(LW)for(const c of LW.casters)c.visible=false;LW=w;LT.ltMap.value=w.lamps.t;LT.ltRect.value.set(...w.lamps.rect);LT.ltSplit.value=w.lamps.split;LT.ltK.value=1;LT.ltEm.value.setRGB(0,0,0)}
 function lampAt(x,y,z,out){const L=LW.lamps,i=Math.max(0,Math.min(L.w-1,Math.floor((x-L.x0)*L.R))),j=Math.max(0,Math.min(L.h-1,Math.floor((z-L.z0)*L.R))),o=((y>=L.split?L.h:0)+j)*L.w*4+i*4,D=L.D,a=D[o+3]/255,k=(1-a+a*LT.ltK.value)/170,s=(D[o]+D[o+1]+D[o+2])/170*.4*a,e=LT.ltEm.value;return out.setRGB(D[o]*k+e.r*s,D[o+1]*k+e.g*s,D[o+2]*k+e.b*s)}
 const vmTint=new THREE.Color(1,1,1),_lc=new THREE.Color();let vmLevel=1; // vmLevel: how much of the area's light reaches the hands
-function updateLight(dt){if(!LW)return;const up=P.pos.y>=LW.lamps.split-.3&&LW.casters[1];LW.casters.forEach((c,i)=>c.visible=LW.casters[1]?i===(up?1:0):true);
+let EYEP=null; // looking through something else than your own eyes: {pos, yaw} of that (see cctv.js)
+function updateLight(dt){if(!LW)return;const E=EYEP||P,up=E.pos.y>=LW.lamps.split-.3&&LW.casters[1];LW.casters.forEach((c,i)=>c.visible=LW.casters[1]?i===(up?1:0):true);
   // follow the player in whole shadow-map texels, reaching further ahead than behind
-  const off=SH.half*.5,d=LW.dir,tx=SH.half*2/SH.size;_sc.set(P.pos.x-Math.sin(P.yaw)*off,P.pos.y,P.pos.z-Math.cos(P.yaw)*off);
+  const off=SH.half*.5,d=LW.dir,tx=SH.half*2/SH.size;_sc.set(E.pos.x-Math.sin(E.yaw)*off,E.pos.y,E.pos.z-Math.cos(E.yaw)*off);
   _sx.set(0,1,0).cross(d).normalize();_sy.crossVectors(d,_sx);const a=_sc.dot(_sx),b=_sc.dot(_sy);_sc.addScaledVector(_sx,Math.round(a/tx)*tx-a).addScaledVector(_sy,Math.round(b/tx)*tx-b);
   sun.target.position.copy(_sc);sun.position.copy(_sc).addScaledVector(d,45);
   // the gun and arms take on the lamp you are standing under

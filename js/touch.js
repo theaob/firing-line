@@ -6,7 +6,7 @@ S.touch={...TOUCH0,...(S.touch||{})};if(!S.touch.pads||typeof S.touch.pads!=='ob
 const J={on:false,x:0,y:0,id:null,ox:0,oy:0},TS={crouch:false,jumpId:null,look:new Map(),arr:false};
 const stick=$('stick'),stickKnob=stick.firstElementChild;
 const buzz=ms=>{if(IS_TOUCH&&S.touch.vib)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-const GUNS=['rifle','pistol','sniper','shotgun'];
+const GUNS=['rifle','pistol','sniper','shotgun','dart'];
 
 /* ---------- icons ---------- */
 const ico=(d,x='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/>${x}</svg>`;
@@ -28,7 +28,8 @@ const gunIco=d=>`<svg viewBox="0 0 64 20" aria-hidden="true" fill="currentColor"
 const GUN_ICO={rifle:gunIco('M2 7h11l2-1h17V4h5v2h12v1h13v2H49v2H36l-1 1 2 7h-6l-2-6h-3l-2 5h-5l2-6h-6l-3 3H2z'),
   pistol:gunIco('M18 4h27v6H33l-1 3h-5l-2 6h-7l3-9h-3z'),
   sniper:gunIco('M1 9h13l3-2h7V6h-3V3h16v3h-3v1h9v1h20v2H43v2H29l-1 4h-4l1-4h-6l-6 4H1z'),
-  shotgun:gunIco('M1 6h11l3-1h27v2h1v2H31v3H20V9h-4l-2 5h-3l1-4H9l-5 3H1z')};
+  shotgun:gunIco('M1 6h11l3-1h27v2h1v2H31v3H20V9h-4l-2 5h-3l1-4H9l-5 3H1z'),
+  dart:gunIco('M10 5h3v1h4V4h16v1h23v5H42v3H33v-2h-1l-1 2h-4l-2 6h-7l3-9h-3v-2h-4v1h-4z')};
 
 /* ---------- where the buttons are ---------- */
 // distance of a button's centre from the bottom corner on its side, and its size. The action button is measured to its near edge.
@@ -84,7 +85,7 @@ if(IS_TOUCH){const T=$('touch'),B=document.body;B.classList.add('touch');
       if(a==='pause'){setLocked(false);TS.menuT=performance.now();return}
       // a thumb that slides off a button goes on turning the view
       if(['ads','jump','crouch','reload','nade','use'].includes(a))TS.look.set(e.pointerId,{x,y,still:true});return}
-    if((S.touch.lefty?x>innerWidth*.58:x<innerWidth*.42)&&J.id===null){J.id=e.pointerId;J.on=true;J.ox=x;J.oy=y;J.x=J.y=0;stick.style.display='block';stick.style.left=x+'px';stick.style.top=y+'px';stickKnob.style.transform='';touchUI();return}
+    if((S.touch.lefty?x>innerWidth*.58:x<innerWidth*.42)&&J.id===null&&!CCTV.on){J.id=e.pointerId;J.on=true;J.ox=x;J.oy=y;J.x=J.y=0;stick.style.display='block';stick.style.left=x+'px';stick.style.top=y+'px';stickKnob.style.transform='';touchUI();return}
     TS.look.set(e.pointerId,{x,y})});
   T.addEventListener('pointermove',e=>{if(TS.arr)return arrMove(e);if(!locked)return;const x=e.clientX,y=e.clientY;
     if(e.pointerId===J.id){let dx=x-J.ox,dy=y-J.oy;const d=Math.hypot(dx,dy),R0=55;

@@ -26,6 +26,7 @@ body.touch.paused:not(.arr) #touch,body.touch.paused #hud{display:none}
 #touch #tPause,#touch #tRound{border-radius:10px;top:var(--t);height:44px;left:calc(var(--l) + 14px);width:56px}#touch #tPause svg{width:24px;height:24px}
 #touch #tRound{left:calc(var(--l) + 80px);width:74px;font-size:17px;display:none}
 /* gun out of sight: nothing to shoot, reload or throw */
+body.cctv:not(.arr) #touch :is(.tb:not(#tPause),#stickHint),body.cctv:not(.arr) #guns{display:none!important}.touch .cm,.touch #cbar button,.touch #cmap{pointer-events:auto}.touch #cbar button{display:block;min-height:48px;width:60px;padding:0;background:rgba(10,30,42,.8);color:#dffcf6;font-size:20px;border:2px solid #8fd8cc}.touch #cbar span{display:none}.touch #cbar{bottom:calc(var(--b,0px) + 14px)}.touch #cmap{width:min(150px,38vh);height:auto;aspect-ratio:3/4;right:calc(var(--r,0px) + 14px);bottom:calc(var(--b,0px) + 12px)}.touch #crec,.touch #cctv::before{display:none}.touch .cm svg{width:50px;height:50px}@media(max-width:600px){.touch #cmap{bottom:calc(var(--b,0px) + 78px)}}
 body.nogun:not(.arr) #touch :is(#tFire,#tFire2,#tAds,#tReload,#tNade,#tSil),body.nogun:not(.arr) #guns{display:none!important}
 body:not(.mission) #touch #tRound{display:flex}.ended #touch #tRound{display:none!important}
 .lefty #touch #tPause{left:auto;right:calc(var(--r) + 14px)}.lefty #touch #tRound{left:auto;right:calc(var(--r) + 80px)}
@@ -50,6 +51,8 @@ body.touch #obj.new{animation:obt 1.4s ease-out}@keyframes obt{0%,55%{color:#ffc
 body.touch #ppl{font-size:15px;line-height:1.1}body.touch #ppl:empty{display:none}
 body.touch #radio{padding:6px 12px 6px 6px;gap:9px;align-items:flex-start;background:rgba(20,24,56,.86)}body.touch #radio img{width:38px;height:38px}body.touch #radio b{font-size:14px}body.touch #radio p{font-size:14px;line-height:1.25;margin:1px 0 0}
 #ttip{font:600 16px/1.2 'Barlow Condensed',sans-serif;color:#1a0d04;background:var(--gold);padding:5px 10px;text-shadow:none}
+/* at the camera desk the tip moves out of the picture's way */
+@media(min-width:601px){body.touch.cctv #tinfo>#ttip{position:fixed;top:calc(var(--t) + 2px);right:calc(var(--r) + 14px);max-width:min(260px,30vw)}body.touch.cctv.lefty #tinfo>#ttip{right:auto;left:calc(var(--l) + 14px)}}
 /* tips stop short of the crosshair */
 @media(min-width:601px){body.touch #tinfo>#ttip{max-width:calc(50vw - 106px - var(--l))}body.touch.lefty #tinfo>#ttip{align-self:flex-end;max-width:calc(50vw - 106px - var(--r))}}
 body.touch #top,body.touch #crs{top:var(--t);left:calc(var(--l) + 170px);right:auto;gap:16px;justify-content:flex-start}body.touch #crs{text-align:left;left:calc(var(--l) + 172px)}

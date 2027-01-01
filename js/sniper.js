@@ -61,7 +61,7 @@ for(const w of Object.values(WEP))w.cyc=0;
 const scoped=()=>!!cur.scope&&ads>.82;
 const cycT=w=>w.BT.dur||BOLT_T;
 function startBolt(w){w.cyc=cycT(w);w.cycEv={}}
-function stepBolt(w,dt){if(!(w.cyc>0))return;w.cyc-=dt;const q=1-w.cyc/cycT(w);for(const k in w.BT.ev)if(q>=w.BT.ev[k]&&!w.cycEv[k]){w.cycEv[k]=1;if(k==='back'&&!w.cycQuiet)ejectBrass(w);sfx.sbolt(k)}if(w.cyc<=0){w.cyc=0;w.cycQuiet=false}}
+function stepBolt(w,dt){if(!(w.cyc>0))return;w.cyc-=dt;const q=1-w.cyc/cycT(w);for(const k in w.BT.ev)if(q>=w.BT.ev[k]&&!w.cycEv[k]){w.cycEv[k]=1;if(k==='back'&&!w.cycQuiet&&w.brass)ejectBrass(w);sfx.sbolt(k)}if(w.cyc<=0){w.cyc=0;w.cycQuiet=false}}
 // the scope wanders as you breathe; Shift holds it still for a while, and crouching halves it
 let breath=1,winded=false;const swayV=new THREE.Vector2();
 function stepScope(dt){const on=scoped(),hold=on&&!!(K.ShiftLeft||K.ShiftRight)&&!winded;if(hold){breath-=dt/4;if(breath<=0){breath=0;winded=true;sfx.breath()}}else{breath=Math.min(1,breath+dt/3.5);if(breath>.5)winded=false}
@@ -69,4 +69,4 @@ function stepScope(dt){const on=scoped(),hold=on&&!!(K.ShiftLeft||K.ShiftRight)&
   const e=$('scope'),v=on&&!(A.on&&A.state==='dead');if(v!==stepScope.v){stepScope.v=v;e.style.display=v?'block':'none';document.body.classList.toggle('scoped',v)}
   if(v){const m=1+Math.min(.05,Math.hypot(P.vel.x,P.vel.z)*.01);e.style.transform=`scale(${(m+kick*.12).toFixed(3)})`;$('hold').style.opacity=winded?.35:1;$('holdb').style.width=(breath*100).toFixed(0)+'%'}}
 // one key or button for the next gun along
-function nextGun(d=1){const l=Object.values(WEP).filter(hasGun);if(l.length<2)return;switchTo(l[(l.indexOf(cur)+d+l.length)%l.length])}
+function nextGun(d=1){if(CCTV.on)return CCTV.go(CCTV.i+d);const l=Object.values(WEP).filter(hasGun);if(l.length<2)return;switchTo(l[(l.indexOf(cur)+d+l.length)%l.length])}

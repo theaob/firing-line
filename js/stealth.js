@@ -18,7 +18,7 @@ function curious(e,p){if(e.state!=='patrol'||e.off)return;const fresh=!e.inv;if(
 function investigate(e,dt){const v=e.inv;v.t+=dt;e.bang.visible=v.st==='look'&&v.t<1.2;
   if(v.st==='look'){e.ty=Math.atan2(-(v.p.x-e.pos.x),-(v.p.z-e.pos.z));if(v.t>1.2){v.st='go';v.t=0;goTo(e,v.p)}}
   else if(v.st==='go'){if(v.t>14||walk(e,dt,1.7)){e.path=null;v.st='search';v.t=0;v.y=e.yaw}}
-  else{e.ty=v.y+Math.sin(v.t*1.5)*1.25;if(v.t>4.2){e.inv=null;e.bang.visible=false;if(!e.route)e.route=[e.home];e.ri=e.ri??-1;e.wait=.1}}}
+  else{if(v.wake&&v.wake.asleep){e.ty=Math.atan2(-(v.p.x-e.pos.x),-(v.p.z-e.pos.z));e.ct=.9;if(v.t<1.7)return;wakeSleeper(e,v.wake);v.t=0}e.ty=v.y+Math.sin(v.t*1.5)*1.25;if(v.t>4.2){e.inv=null;e.bang.visible=false;if(!e.route)e.route=[e.home];e.ri=e.ri??-1;e.wait=.1}}}
 /* ---------- cameras ---------- */
 // distance to the first wall at height y, for the light a camera throws on the floor
 function wallAt(x,z,dx,dz,y,max){let t=max;for(const b of colliders){if(b.clear||b.min.y>y||b.max.y<y)continue;let u=(b.min.x-x)/(dx||1e-9),v=(b.max.x-x)/(dx||1e-9),a=Math.min(u,v),c=Math.max(u,v);u=(b.min.z-z)/(dz||1e-9);v=(b.max.z-z)/(dz||1e-9);a=Math.max(a,Math.min(u,v));c=Math.min(c,Math.max(u,v));if(a<c&&a>0&&a<t)t=a}return t}
@@ -51,8 +51,8 @@ function updateAlarm(dt){const m=MS,a=m.alarm;if(m.sirenT>0){const k=Math.floor(
 function ringing(e,dt){const a=MS.alarm;if(!a||a.cut||a.on||e.t<=0){relocate(e);return}if(e.path&&!walk(e,dt,3.7))return;e.ty=Math.atan2(-(a.x-e.pos.x),-(a.z-e.pos.z));e.ringT+=dt;if(e.ringT>1.2){raiseAlarm();relocate(e)}}
 /* ---------- takedown: E right behind someone who has not noticed you ---------- */
 let lungeT=0;const LUNGE=.42;
-function takedowns(){if(lungeT>0||cur.rl>0||throwT>0)return[];const o=[];for(const e of foes){if(e.state!=='patrol'||e.off)continue;const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz);if(d>1.75||Math.abs(P.pos.y-e.pos.y)>.6||Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<1.75)continue;o.push({x:e.pos.x,y:e.pos.y,z:e.pos.z,id:'td',hold:0,label:'Take down',first:1,fn:()=>takedown(e)})}return o}
-function takedown(e){lungeT=LUNGE;sfx.thump();e.hp=1;const h=A.hits;hurtFoe(e,'body',new V3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),1);A.hits=h;MS.quietKills=(MS.quietKills||0)+1}
+function takedowns(){if(lungeT>0||cur.rl>0||throwT>0)return[];const o=[];for(const e of foes){if(e.state!=='patrol'||e.off)continue;const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z,d=Math.hypot(dx,dz);if(d>1.75||Math.abs(P.pos.y-e.pos.y)>.6||Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<1.75)continue;o.push({x:e.pos.x,y:e.pos.y,z:e.pos.z,id:'td',hold:0,label:e.K.own?'Put to sleep':'Take down',first:1,fn:()=>takedown(e)})}return o}
+function takedown(e){lungeT=LUNGE;sfx.thump();if(e.K.own){sleepFoe(e,new V3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)));MS.quietKills=(MS.quietKills||0)+1;return}e.hp=1;const h=A.hits;hurtFoe(e,'body',new V3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),1);A.hits=h;MS.quietKills=(MS.quietKills||0)+1}
 /* ---------- arcs round the crosshair: who is noticing you, and how close they are to being sure ---------- */
 const spotEl=$('spot'),spotA=[...Array(6)].map(()=>{const i=document.createElement('i');i.innerHTML='<b></b>';spotEl.appendChild(i);return{i,b:i.firstChild,on:false}});
 function updateSpot(){const l=[];if(A.on&&A.state==='fight'){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.sus>.06)l.push([e.pos.x,e.pos.z,Math.min(1,e.sus)]);if(A.mode==='mission'&&MS.L.cams)for(const c of MS.L.cams)if(c.sus>.04)l.push([c.x,c.z,Math.min(1,c.sus)]);if(A.mode==='mission'&&MS.def.eyes)for(const c of MS.def.eyes(MS))if(c.sus>.04)l.push([c.x,c.z,Math.min(1,c.sus)])}

@@ -114,6 +114,7 @@ function hurtFoe(e,zone,dir,dist,d0){if(e.state==='dead')return;// silenced roun
   const unaware=e.state==='patrol'||e.shout>0;let d=zone==='head'?(unaware?999:cur.dmg[0]):(zone==='leg'?cur.dmg[2]:cur.dmg[1])*(cur.sil&&!unaware?.85:1);if(d0!=null)d=unaware&&zone==='head'?999:d0;
   // slab armour turns most of it from the front; the pack on the back does not
   if(e.K.armour){const back=-Math.sin(e.yaw)*dir.x-Math.cos(e.yaw)*dir.z>.3;d=Math.min(d,300)*(back&&zone!=='leg'?1.7:zone==='head'?.6:zone==='leg'?.6:.42);if(back)sfx.hiss(.5);else{sfx.clank();if(!e.told&&A.mode==='mission'){e.told=1;MS.tip('Armour. Aim for the head, or get behind it')}}}A.hits++;if(zone==='head')A.heads++;e.hp-=d;e.flinch=1;e.mat.emissive.setHex(0x553344);e.flash=.07;sfx.thunk(dist);sfx.tick(zone==='head');flashHit(zone==='head');
+  if(e.hp<=0&&e.K.boss){e.hp=1;MS.def.yield(MS,e);return} // gives up instead
   if(e.hp<=0){A.kills++;downFoe(e,dir,zone==='head'?'Headshot':'Down',zone==='head');return}
   if(e.state==='patrol'){cur.sil?hurtQuietly(e):alertAll(e)}else if((e.state==='peek'||e.state==='duel')&&Math.random()<.45&&e.cv)setState(e,'back')}
 function walk(e,dt,v){v*=e.K.v;const w=e.path&&e.path[e.pi];if(!w){e.want=0;return true}const dx=w.x-e.pos.x,dz=w.z-e.pos.z,d=Math.hypot(dx,dz);if(d<.12+v*dt){e.pi++;if(e.pi>=e.path.length){e.path=null;return true}return false}e.want=v;e.ty=Math.atan2(-dx,-dz);const s=Math.min(d,e.spd*dt);e.pos.x+=dx/d*s;e.pos.z+=dz/d*s;return false}
@@ -126,7 +127,8 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
     // somebody you are looking after makes a target too: when they are closer, when you cannot be seen, or by chance
     const w=ESC.who();e.tg=null;if(w&&e.state!=='patrol'&&!w.there&&(w.mode==='follow'||w.mode==='wait')&&losClear(e.pos.x,y,e.pos.z,w.pos.x,w.pos.y+1.1-.5*w.c,w.pos.z)&&(!e.see||w.pos.distanceTo(e.pos)+5<e.pos.distanceTo(P.pos)||e.pick>.6)){e.tg=w;e.see=e.seeC=true}
     // coming across a body
-    if(e.state==='patrol'&&!e.off){let b=false;for(const o of foes)if(o.state==='dead'&&o.dead>=1&&o.z===e.z){const dx=o.pos.x-e.pos.x,dz=o.pos.z-e.pos.z,q=Math.hypot(dx,dz);if(q<13&&Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<.85&&losClear(e.pos.x,y,e.pos.z,o.pos.x,o.pos.y+.35,o.pos.z)){b=true;break}}e.found=b?(e.found||0)+.1:0;if(e.found>.6)alertAll(e)}}
+    if(e.state==='patrol'&&!e.off){let b=false;for(const o of foes)if(o.state==='dead'&&o.dead>=1&&o.z===e.z&&!(o.asleep&&e.inv&&e.inv.wake)){const dx=o.pos.x-e.pos.x,dz=o.pos.z-e.pos.z,q=Math.hypot(dx,dz);if(q<13&&Math.abs(angD(Math.atan2(-dx,-dz),e.yaw))<.85&&losClear(e.pos.x,y,e.pos.z,o.pos.x,o.pos.y+.35,o.pos.z)){b=o;break}}e.found=b?(e.found||0)+.1:0;if(e.found>.6)b.asleep?findSleeper(e,b):alertAll(e)}
+    if(ALLY.list.length&&e.state!=='patrol'){const q=ALLY.mark(e,y);if(q){e.tg=q;e.see=e.seeC=true}}}
   e.t-=dt;e.want=0;e.ct=0;e.ready0=1;const d=e.pos.distanceTo(P.pos),over=A.state!=='fight';
   switch(e.state){
   case'patrol':{if(e.inv)investigate(e,dt);else if(e.route&&!e.path){if(e.wait>0){e.wait-=dt;e.ty=(e.look??Math.PI)+Math.sin(A.t*1.3+e.ri*2)*.5}else{e.ri=(e.ri+1)%e.route.length;goTo(e,e.route[e.ri]);e.wait=rnd(1.6,2.8)}}if(e.path&&!e.inv)walk(e,dt,1.35);if(e.off)break;
@@ -164,7 +166,7 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   if(e.spd>2){e.stepT-=e.spd*dt;if(e.stepT<=0){e.stepT=e.K.armour?1.15:1.5;at(e.pos,()=>e.K.armour?sfx.stomp():sfx.step(),e.K.armour?11:3)}}}
 function nudge(e,x,z){if(!GN.b[cellOf(e.pos.x+x,e.pos.z)])e.pos.x+=x;if(!GN.b[cellOf(e.pos.x,e.pos.z+z)])e.pos.z+=z}
 function updateFoe(e,dt){if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.mat.emissive.setHex(FOE_EM)}e.flinch=Math.max(0,e.flinch-dt*5);e.kick=Math.max(0,(e.kick||0)-dt*12);
-  if(e.state==='dead'){if(e.pos.y>e.z.y){e.vy=(e.vy||0)+18*dt;e.pos.y=Math.max(e.z.y,e.pos.y-e.vy*dt);e.root.position.y=e.pos.y}if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);
+  if(e.doze>0)stepDoze(e,dt);if(e.asleep)dreams(e,dt);if(e.state==='dead'){if(e.pos.y>e.z.y){e.vy=(e.vy||0)+18*dt;e.pos.y=Math.max(e.z.y,e.pos.y-e.vy*dt);e.root.position.y=e.pos.y}if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);
     e.body.rotation.x=e.fall*f*(Math.PI/2-.06);e.body.rotation.z=e.side*f;e.body.position.y=.13*f;e.arms.rotation.x-=.7*f;e.head.rotation.x+=e.fall*.3*f;e.shadow.scale.set(.6+.3*f,1,.6+1.2*f);e.shadow.position.z=e.fall*.75*f;return}
   if(e.shout>0&&(e.shout-=dt)<=0)alertAll(e);
   think(e,dt);poseFoe(e,dt);laser(e,(e.state==='peek'||e.state==='duel')&&!e.path&&e.burst<=0&&e.see&&A.state==='fight')}

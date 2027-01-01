@@ -209,12 +209,18 @@ function lock(){initAudio();const ask=o=>{try{return Promise.resolve(canvas.requ
   lockTry=true;ask({unadjustedMovement:true}).catch(()=>ask()).catch(()=>new Promise(r=>setTimeout(r,1300)).then(()=>locked||ask())).then(()=>{lockTry=false},()=>{lockTry=false;lockFail()})}
 function lockFail(){$('warn').textContent='The browser blocked mouse capture here. Open the page on its own tab and try again.'}
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
+$('cpt').addEventListener('click',()=>{if(!A.on||A.mode!=='mission')return;A.state==='fight'?MS.goCp(MS.cp):MS.retry();lock()});
 $('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?touchStart():lock()});
 
 canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',()=>{if(!lockTry)lockFail()});
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('mlist').style.display=A.on?'none':'';if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
-document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){setLocked(document.pointerLockElement===canvas);if(locked){$('warn').textContent='';goFull()}}});
+let afterLock=null;
+// straight to the briefing of the mission after this one
+function goNext(){const n=nextMission();if(!n)return;if(IS_TOUCH||!document.pointerLockElement){toMenu();MS.brief(n)}else{afterLock=n;document.exitPointerLock()}}
+// what the pause screen says in the middle of a mission
+function pauseText(){const m=!locked&&!IS_TOUCH&&A.on&&A.mode==='mission',L=document.querySelector('.lede');L.dataset.t=L.dataset.t||L.textContent;L.textContent=m?`${MS.def.title}, ${MS.S.name.toLowerCase()}. ${A.state==='fight'?'Now: '+$('objt').textContent+'.':''}`:L.dataset.t;$('cpt').style.display=m?'':'none';if(m)$('cpt').textContent=A.state==='won'?'Play again':'Restart from checkpoint'}
+function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('mlist').style.display=A.on?'none':'';pauseText();if(!locked){for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
+document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){setLocked(document.pointerLockElement===canvas);if(!locked&&afterLock){const n=afterLock;afterLock=null;if(A.on)arenaLeave();setLocked(false);MS.brief(n)}if(locked){$('warn').textContent='';goFull()}}});
 document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);const[mx,my]=TILT.aim(e.movementX,e.movementY);P.yaw-=mx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-my*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
 document.addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0){mouseDown=true;shotThisPress=false}if(e.button===2){adsWant=S.adsToggle?!adsWant:true;if(cur.ads)sfx.aim()}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2&&!S.adsToggle)adsWant=false});
@@ -231,8 +237,9 @@ addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventD
   if(e.code==='Digit4')switchTo(WEP.shotgun);
   if(e.code==='Digit5')switchTo(WEP.dart);
   if(e.code==='KeyQ')switchTo(prev);
+  if(e.code==='KeyN'&&!e.repeat&&A.on&&A.mode==='mission'&&A.state==='won')goNext();
   if(e.code==='KeyE'&&!e.repeat)restartRound()});
-function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight')MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}
+function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight'&&(force||clock-MS.endT>(A.state==='won'?1:.35)))MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;mouseDown=false});
 

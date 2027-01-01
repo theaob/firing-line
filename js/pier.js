@@ -295,7 +295,7 @@ const PIER={id:'pier',key:'pier',title:'Last Ride',par:'Gold: no deaths, 50% acc
    if(f.st&&!f.go){f.st+=dt;if(f.st>2.6)m.power=true;const n=m.alive();m.count=n||null;if(f.st>5&&(!n||f.st>24)){f.go=1;m.count=null;c.want=2.3;sfx.lockS(true);m.obj('Ride through, and keep your head down');m.say('sable','I have put the current back on. Hold on!')}}
    if(s>=GPATH.len-.5){if(!f.out){f.out=.001;c.ride=false;f.px=P.pos.clone();m.open('gx');at(m.L.doors.gx.home,()=>sfx.doorS());m.obj('Go out to Sable');m.goal=[-7.6,1.4,-50.4]}f.out+=dt;const k=Math.min(1,f.out/.5);if(k<1){P.pos.lerpVectors(f.px,new V3(o-6.1,0,-46.4),k);P.pos.y+=Math.sin(k*3.14)*.3;P.vel.set(0,0,0)}else m.held0=null}
    return!!f.out&&m.lz<-50.5}},
- {name:'The big wheel',obj:'Talk to Sable',goal:null,cp:{pos:[-7.6,0,-51.3],yaw:0,nades:2},open:['gx'],
+ {name:'The big wheel',obj:'Listen to Sable',goal:null,cp:{pos:[-7.6,0,-51.3],yaw:0,nades:2},open:['gx'],
   // where Sable hides on the way to the carousel
   WAY:[[-6.3,-60.6],[-.5,-66.3],[1.9,-72.3],[-2.8,-75.2],[.4,-80.5],[-4.2,-87.6],[0,-91.1]],
   enter(m,r){PIER.reset(m,3);const f=m.f,w=m.def.w;for(const z of['m','ga','gb','gc'])m.drop(z);w.leg=0;const c=PIER.who(m,0,'run',-9.9,-52.6,-HW+.4);c.hid=0;c.ty=c.yaw;m.L.doors.gx.open=true;m.cols();if(!r)m.lines=[];

@@ -176,19 +176,19 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
   const h=m.timer!=null?1-m.timer/60:A.state==='won'?1.15:0;m.turn+=(h-m.turn)*Math.min(1,dt*1.5);const e=m.turn*m.turn*(3-2*Math.min(1,m.turn));w.env.rotation.set(-m.rockP,-e*1.25,-m.rockR);w.sea.rotation.set(-m.rockP,0,-m.rockR);w.wall.position.set(0,-3,-(m.i>=7?118-m.turn*48:m.i>=6?122:150));w.wall.visible=m.i>=5;
   if(m.cap&&m.cap.mode==='tied')m.cap.head.rotation.x=.25+Math.sin(clock*1.3)*.06},
  stages:[
- {name:'Stern ramp',obj:'Take out the two lookouts',goal:[5.4,1.4,64],cp:{pos:[1.4,0,77.2],yaw:-.25},
+ {name:'Stern ramp',obj:'Get past the two lookouts',goal:[5.4,1.4,64],cp:{pos:[1.4,0,77.2],yaw:-.25},
   enter(m){m.foe('deck',-1.7,50.4,{yaw:.25});m.foe('deck',4.2,51.5,{t:'runner',look:0,route:[[4.4,47.6],[4.2,51.8],[1.4,49]]});m.deckCrew(true);
    m.say('wren','Kestrel, you are aboard the Northern Lantern. Black Tide took her twenty minutes ago.');m.say('wren','Two lookouts past that windbreak, and nobody has seen you. Your silencers are on. Take your time.');
    m.tip(IS_TOUCH?'Push the stick gently to walk quietly':'Hold Shift to walk quietly · F takes the silencer off')},
-  tick(m){if(m.lz<63.5)m.goal=[0,1.4,46];return m.lz<45.2}},
+  tick(m){if(m.lz<63.5)m.goal=[0,1.4,45];if(!m.f.k&&!m.alive()){m.f.k=1;m.obj('Go forward to the car deck')}return m.lz<45.2}},
  {name:'Car deck',obj:'Clear the car deck',goal:[0,1.4,14],cp:{pos:[-6.4,0,48.4],yaw:-.55},
-  enter(m,retry){if(retry)m.deckCrew(false);else for(const e of foes)e.off=false;m.say('wren','Car deck. Five of them between the vehicles. Drop them out of sight of each other and they may never call it in.')},
+  enter(m,retry){if(retry)m.deckCrew(false);else for(const e of foes)if(e.off){e.off=false;e.st=m.i}m.say('wren','Car deck. Five of them between the vehicles. Drop them out of sight of each other and they may never call it in.')},
   tick(m){if(m.ly>2.9&&m.lz<16)return true;const n=m.alive();if(!m.f.more&&!m.f.loud&&n===0){m.f.more=1;m.open('hatch');pop('Car deck cleared unheard',true);m.say('wren','Not one call on their radio. Nice and quiet, Kestrel.')}
    if(!m.f.more&&m.f.loud&&n<=2){m.f.more=1;m.open('hatch');m.foe('deck',6.1,8.4,{awake:1,t:'runner'});m.foe('deck',7.2,7.2,{awake:1});m.say('wren','Crew hatch at the bow end is opening. Two more.')}
-   m.count=n;return m.f.more&&n===0}},
+   m.count=n||null;if(m.goal&&m.lz<30)m.goal=null;return m.f.more&&n===0}},
  {name:'The climb',obj:'Find another way up',goal:[-8,3.6,27],cp:{pos:[-1,0,17.5],yaw:2.6},open:['hatch'],
   enter(m){m.say('wren','They welded the stairwell shut. There is a catwalk on the port side, above the white van.');m.tip(IS_TOUCH?'Car, van roof, then hold Jump to crouch-jump':'Car, van roof, then crouch-jump: jump and hold crouch')},
-  tick(m){if(m.lz<27.2&&m.ly>3&&!m.f.up){m.f.up=1;m.S.goal=null;m.goal=[-7.6,7,5];m.obj('Reach the passenger deck')}return m.ly>5&&m.lz<7.2}},
+  tick(m){if(m.lz<27.2&&m.ly>3&&!m.f.up){m.f.up=1;m.goal=[-7.6,7,5];m.obj('Reach the passenger deck')}return m.ly>5&&m.lz<7.2}},
  {name:'Passenger lounge',obj:'Cross the lounge',goal:[-1,7.2,-12],cp:{pos:[-7.7,6,4.9],yaw:0},open:['hatch'],
   enter(m){clearFoes();m.power=true;m.foe('lounge',-2.6,-13.5,{yaw:-1.2});m.foe('lounge',3.6,-10.6,{t:'runner',yaw:0,look:-.6,route:[[-.2,-11],[4.6,-10.4]]});m.say('wren','Lounge ahead. Passengers are locked in the forward cabins, so anyone standing is hostile.')},
   tick(m,dt){if(!m.f.dark){if(m.lz<-5.5||m.alive()===0||(foes.some(e=>e.state!=='patrol')&&(m.f.w=(m.f.w||0)+dt)>5)){m.f.dark=1;m.f.t=0;m.power=false;sfx.powerDown();m.obj('Hold the lounge');m.goal=null;m.say('wren','They cut the power! Get behind something. Both doors at the far end.')}return false}

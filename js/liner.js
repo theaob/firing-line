@@ -334,7 +334,7 @@ const LINER={id:'liner',key:'liner',title:'Black Tide',par:'Gold: no deaths, 50%
   enter(m,r){LINER.reset(m,1);const G=(z,x,zz,t,q)=>m.foe(z,x,zz,{t,...q}),HE=Math.PI/2;if(r){P.pos.x=m.L.ox-9.9}
    G('d',-7.2,34.4,'deckhand',{yaw:0,look:0,route:[[-7.2,29],[-6.9,44.6]]});G('d',8.6,39.2,'deckhand',{yaw:-HE,look:-HE-.3});G('d',7.4,30.6,'stoker',{yaw:0,look:.4,route:[[8.2,32.4],[8.2,25.4],[2,25.6]]});G('d',-3.6,25.4,'deckhand',{yaw:Math.PI,look:2.8});
    G('c',-2.6,16.4,'deckhand',{yaw:0,look:0,route:[[-2.6,21.6],[-2.6,8.4]]});G('c',8.9,18.4,'deckhand',{yaw:-HE,look:-HE});G('c',1,14.2,'officer',{yaw:0,look:.2,route:[[1,14.3],[1.1,10.2],[9.6,10.1],[9.6,14.2]]});G('c',8.8,7.7,'deckhand',{yaw:HE,look:.3});G('c',-7.9,9.6,'deckhand',{yaw:.3,look:0,route:[[-8,7.2],[-8,21.4]]});G('c',-6,20,'stoker',{yaw:HE,look:HE});
-   setAlarm(m,-.42,LA,12.6,'c',[-1.2,12.6],()=>{m.open('ed');at(m.L.doors.ed.home,()=>sfx.doorS());for(const[x,z,t]of[[-2.6,7],[-2.2,7.4,'stoker'],[-3,7.8]].slice(-Math.max(1,Math.min(3,8-m.alive()))))m.foe('c',x,z,{awake:1,slow:1.1,t:t||'deckhand'})});
+   setAlarm(m,-.42,LA,12.6,'c',[-1.2,12.6],()=>{m.open('ed');at(m.L.doors.ed.home,()=>sfx.doorS());for(const[x,z,t]of[[-2.6,7],[-2.2,7.4,'stoker'],[-3,7.8]].slice(-Math.max(1,Math.min(3,8-m.about()))))m.foe('c',x,z,{awake:1,slow:1.1,t:t||'deckhand'})});
    m.say('wren','You are inside. Your guns are dry, and the silencers are on.');m.say('sable','Three berths. The third belongs to the Commodore, and it is empty. That means the boat is out, not the Commodore.');
    m.use(-2.6,6.5,LA,'Go down to the engine room',.5,()=>{m.open('ed');at(m.L.doors.ed.home,()=>sfx.doorS());m.f.go=1;m.goal=[-2.6,2,3]})},
   tick(m){const f=m.f;if(!f.a&&m.lz<23.6){f.a=1;m.goal=[-2.6,2.2,6.2];m.obj('Get through the crew deck');m.say('wren','Crew deck. Bunks on the left, laundry and mess on the right. There is an alarm panel in the corridor.')}
@@ -367,7 +367,7 @@ const LINER={id:'liner',key:'liner',title:'Black Tide',par:'Gold: no deaths, 50%
    if(f.e){f.t3+=dt;if(!f.g&&f.t3>3.4){f.g=1;if(!easy)wave('bd',hard?[['stoker',.2],['officer',.9],['deckhand',1.5]]:[['stoker',.2],['deckhand',1]]);if(hard)wave('be',[['stoker',.6]])}
     if(f.g&&f.t3>7&&n===0&&!f.h){f.h=1;m.count=null;m.open('bd');m.obj('Go up to the bridge');m.goal=[-7.9,8.4,-63.4];pop('Ballroom clear');m.say('wren','The stair behind the stage goes up to the bridge. Left-hand door.')}}
    m.count=f.b&&!f.h?n:null;if(f.h&&m.lz<-63.3)m.goal=[0,13,-65];return f.h&&m.ly>11.2}},
- {name:'The bridge',obj:'Take the bridge',goal:[0,12.8,-67],cp:{pos:[3.6,11.4,-65],yaw:Math.PI/2},
+ {name:'The bridge',hunt:1,obj:'Take the bridge',goal:[0,12.8,-67],cp:{pos:[3.6,11.4,-65],yaw:Math.PI/2},
   enter(m,r){LINER.reset(m,4);m.drop('f');TILT.reset(.1,0);m.say('commodore','(loudspeaker) So you are what came in with the tide. I have had this ship for eleven years, and nobody has ever boarded her without a ticket.');m.say('wren','The Commodore. Alive, please. We need to know who gets the money.');
    m.use(0,-66.4,LH,'Open the door',0,()=>{m.open('br');at(m.L.doors.br.home,()=>sfx.doorS());m.f.op=1;m.f.hv=5;m.goal=null;m.lines=[];const e=m.foe('b',0,-77.9,{t:'commodore',yaw:Math.PI,awake:1,slow:.9});m.f.bs=e;LINER.crew(m,'b',[[-6.2,-77.8,'officer',.5],[6.2,-77.8,'officer',1]],{yaw:Math.PI});m.say('commodore','Good evening! You are standing on my ship.')})},
   tick(m,dt){const f=m.f,w=m.def.w,n=m.alive(),e=f.bs;if(!f.op)return false;f.t=(f.t||0)+dt;

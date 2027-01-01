@@ -66,7 +66,7 @@ Object.assign(sfx,{bombS(){if(!AC)return;osc(AC.currentTime,'square',1750,0,.06,
 const BREACH={b:null,g:null,
  // door id, where to stand (local), floor height, which way it opens (into the room beyond)
  set(m,id,x,z,y,dx,dz,fn){const D=m.L.doors[id];this.b={m,D,p:D.home.clone(),dx,dz,fn,on:false,t:0};m.use(x,z,y,'Set the breaching charge',1.3,()=>{this.b.on=true;sfx.tock(true);sfx.magIn();if(!this.g){const g=this.g=new THREE.Group();bm(.3,.42,.05,mt(0xc9b06a),0,0,.03,g);bm(.34,.05,.06,mt(0x232438),0,.12,.03,g);bm(.34,.05,.06,mt(0x232438),0,-.12,.03,g);bm(.1,.14,.05,mt(0x2b3054),0,0,.07,g);bm(.05,.03,.02,mb(0xff4a3a),0,.03,.1,g);fuse(g);toonify(g);scene.add(g)}
-   const D=this.b.D;this.g.visible=true;this.g.position.set(D.home.x-dx*.09,y+1.25,D.home.z-dz*.09);this.g.rotation.y=Math.atan2(-dx,-dz);m.tip('Step back from the door')})},
+   const D=this.b.D;this.g.visible=true;this.g.position.set(D.home.x-dx*.09,y+1.25,D.home.z-dz*.09);this.g.rotation.y=Math.atan2(-dx,-dz);m.tip('Step back from the door');m.obj('Step back and blow the charge')})},
  step(dt){const b=this.b;if(this.g&&(!b||!b.on))this.g.visible=false;if(!b||!b.on)return;b.t-=dt;if(b.t<=0){b.t=1.1;at(b.p,()=>sfx.bombS(),4)}},
  call(){const b=this.b;if(!b||!b.on||A.state!=='fight')return null;const d=Math.hypot(P.pos.x-b.p.x,P.pos.z-b.p.z);if(d<2.5||d>17)return null;return{x:b.p.x,y:P.pos.y,z:b.p.z,id:'blow',hold:0,label:'Blow the charge',fn:()=>this.blow()}},
  blow(){const b=this.b,m=b.m,D=b.D;this.b=null;if(this.g)this.g.visible=false;D.open=true;D.fly={v:new V3(b.dx*6.5+rnd(-.6,.6),2.4,b.dz*6.5+rnd(-.6,.6)),s:rnd(3,5),t:0,dx:b.dx,dz:b.dz,y:D.col.min.y};m.cols();boom(new V3(b.p.x,b.p.y,b.p.z),{k:1.15});at(b.p,()=>sfx.bang(),20);

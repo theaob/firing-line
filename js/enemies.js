@@ -91,8 +91,16 @@ function hurtQuietly(e){wake(e);e.shout=.9}
 // a silenced round landing close by makes a guard look round
 function whiz(p){for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(p)<(sneaking()?5:3.2)){if(sneaking()){curious(e,p);continue}e.sus+=.45;e.path=null;e.wait=1.6;facePlayer(e)}}
 function noise(r){if(A.mode==='mission'&&MS.def.onNoise)MS.def.onNoise(r);r*=storm();for(const e of foes)if(e.state==='patrol'&&!e.off&&e.pos.distanceTo(P.pos)<r){alertAll(e);break}}
-function relocate(e,closer){if(e.z)GN=e.z;if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());return}setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
-const shooters=()=>foes.filter(e=>e.state==='peek'||e.state==='duel').length;
+// are you somewhere this one can walk to?
+const inMyArea=e=>{const z=e.z;return!z||P.pos.x>z.x0-.5&&P.pos.x<z.x0+z.w/2+.5&&P.pos.z>z.z0-.5&&P.pos.z<z.z0+z.h/2+.5&&Math.abs(P.pos.y-z.y)<2.6};
+function relocate(e,closer){if(e.z)GN=e.z;if(e.K.armour){claim(e,null);e.path=null;setState(e,'stalk',0);e.aimT=rnd(.5,.9);e.burst=0;return}const cv=pickCover(e,closer);if(cv){claim(e,cv);if(goTo(e,cv.p)){setState(e,'move',9);return}}claim(e,null);if(e.mag<=0){setState(e,'reload',1.9);at(e.pos,()=>sfx.magOut());return}
+  // nobody in sight and nowhere better to stand: hold the spot with the gun up, or go and look. Never stand in a gunfight with a wall
+  if(!e.see&&e.lost>1.4){const go=inMyArea(e)&&Math.random()<e.K.push*.6;setState(e,go?'push':'cover',go?0:rnd(1.6,3.4));return}
+  // in the open with others already shooting: wait for a turn
+  if(e.see&&A.mode==='mission'&&e.z&&!e.K.boss&&shooters()>=(S.diff==='hard'?3:2)){setState(e,'cover',rnd(.5,1.1));e.exp=0;return}
+  setState(e,'duel',0);e.aimT=rnd(.3,.5);e.burst=0}
+// how many are shooting, or about to: those who have lost sight of you do not keep the others waiting
+const shooters=()=>foes.filter(e=>(e.state==='peek'||e.state==='duel')&&(e.see||e.lost<1)).length;
 // what a round from m towards p meets first, if anything (within len metres)
 function foeRay(m,p,len){ray.set(m,p.clone().sub(m).normalize());ray.far=len;return ray.intersectObjects(statics,false)[0]}
 function foeFire(e){e.shots=(e.shots||0)+1;e.root.updateMatrixWorld(true);const kd=e.K,m=e.arms.localToWorld(new V3(.045,0,-kd.muz)),k=Math.random()*3|0;emit(worldFx,T.flash[k],m,new V3(),{s0:.34,s1:.42,life:.05});at(e.pos,()=>sfx.foeShot(kd.pitch),9);e.kick=1;if(flashLight.intensity<1.5){flashLight.position.copy(m);flashLight.intensity=4*FLASH_K;flashOwn=0}
@@ -143,7 +151,8 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   case'back':facePlayer(e);if(!e.cv){relocate(e);break}if(e.cv.low){setState(e,'cover',rnd(.9,2.1));break}if(!e.path){e.path=[e.cv.p];e.pi=0}if(walk(e,dt,2.8)){setState(e,'cover',rnd(.9,2.1))}else facePlayer(e);break;
   case'duel':if(over)break;if(e.mag<=0){relocate(e);break}if(gunfight(e,dt)){e.vol=1;relocate(e,true)}break;
   case'push':if(over){e.path=null;break}if(e.seeC&&d<16||e.see&&d<3){e.path=null;setState(e,'duel');e.aimT=rnd(.3,.45);e.burst=0;e.vol=2;e.lost=0;break}
-    if(e.mag<=0){relocate(e,true);break}if(e.t<=0||!e.path){e.t=1;goTo(e,P.pos)}if(e.path&&walk(e,dt,2.9)&&!e.see)facePlayer(e);break;
+    if(e.mag<=0){relocate(e,true);break}if(e.t<=0||!e.path){e.t=1;goTo(e,P.pos)}if(e.path&&walk(e,dt,2.9)&&!e.see){facePlayer(e);// as close as they can get: no crowding against the wall, back to a good place to wait
+      e.idle=(e.idle||0)+dt;if(e.idle>1.6&&!inMyArea(e)){e.idle=0;e.lost=9;relocate(e)}}else if(e.see)e.idle=0;break;
   // blinded by a flashbang: gun down, stumbling, no idea where you are
   case'blind':e.ty+=Math.sin(clock*2.3+e.sway)*dt*2.4;e.ct=.35;if(e.t<=0){if(over){setState(e,'cover',1);break}relocate(e);if(A.mode==='mission')MS.f.loud=1}break;
   // the armoured kind takes no cover: walks at you, fires long bursts, then has to let the gun cool

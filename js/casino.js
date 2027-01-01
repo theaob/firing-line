@@ -333,7 +333,7 @@ const CASINO={id:'casino',key:'casino',title:'House Edge',par:'Gold: no deaths, 
    m.say('wren','They heard that downstairs. There is a security post on the gallery, right-hand side, and they keep rifles in it.');
    m.extra.push({id:'rf',x:m.L.ox+15.9,y:GAL,z:-2.3,hold:.4,label:'Take the rifle',fn:()=>{w.g_rifle.visible=false;m.give('rifle');m.f.rf=1;m.goal=null;m.obj('Clear the gaming floor');m.lines=[];m.say('juno','Those chandeliers hang by one chain each. I am only saying.');m.tip('Shoot a chandelier to bring it down')}})},
   tick(m,dt){const f=m.f,n=m.alive();f.t=(f.t||0)+dt;
-   if(!f.w1&&(f.rf||m.ly<3)){f.w1=1;f.t1=0;for(const[x,z,t,s]of[[-6,-3.4,'suit',.8],[6.4,-5.8,'vest',1.2],[2.6,4.4,'suit',1.6],[-3.4,7.4,'vest',2.2]])m.foe('floor',x,z,{awake:1,slow:s,t})}
+   if(!f.w1&&(f.rf||m.ly<3)){f.w1=1;f.t1=0;if(!f.rf){m.obj('Clear the gaming floor');m.goal=null}for(const[x,z,t,s]of[[-6,-3.4,'suit',.8],[6.4,-5.8,'vest',1.2],[2.6,4.4,'suit',1.6],[-3.4,7.4,'vest',2.2]])m.foe('floor',x,z,{awake:1,slow:s,t})}
    if(f.w1&&!f.w2){f.t1+=dt;if(n<=1||f.t1>40){f.w2=1;m.open('sv');at(m.L.doors.sv.home,()=>sfx.doorS());m.say('wren','Service door, east side. They are sending the big one.');for(const[x,z,t,s]of[[18.2,-12.2,'vest',.4],[18.8,-12.9,'suit',.9],[19.5,-12.4,'bouncer',1.4]])m.foe('floor',x,z,{awake:1,slow:s,t})}}
    m.count=f.w1&&!f.cl?n||null:null;if(!f.rf&&!f.w1&&n===0)m.goal=[15.9,GAL+1.3,-2.3];
    if(f.w2&&!n&&!f.cl){f.cl=1;m.count=null;m.open('cg');at(m.L.doors.cg.home,()=>sfx.doorS());m.obj('Go through the cashier’s cage');m.lines=[];m.say('juno','The cage is open! Behind the counter, far left corner. The vault is through there.')}
@@ -350,7 +350,7 @@ const CASINO={id:'casino',key:'casino',title:'House Edge',par:'Gold: no deaths, 
    m.foe('vault',-6.4,-25.5,{awake:1,slow:1.8,t:'vest'});m.foe('vault',-11.4,-24.6,{awake:1,slow:2.4,t:'suit'});if(!m.guns.has(WEP.shotgun))m.extra.push({id:'sg',x:m.L.ox-14.5,y:0,z:-27.6,hold:.4,label:'Take the shotgun',fn:()=>{w.g_shotgun.visible=false;m.give('shotgun')}});
    m.lines=[];m.say('sable','Turn the lights off. Nobody leaves with my book.');m.say('wren','You have it. Back the way you came: the floor, the lobby, the front door. Rook is bringing the car.')},
   tick(m,dt){const f=m.f,w=m.def.w,n=m.alive();f.t=(f.t||0)+dt;
-   m.goal=f.got?null:m.lz<-22.2?[m.lx>-3.4?-3:-12.1,1.4,m.lx>-3.4?-27:-22.2]:m.lz<-16.5&&m.lx<-9.2?[-9.2,1.4,-19.95]:m.lz<12.2?[0,1.7,12.2]:m.lz<24?[0,1.6,24.1]:null;
+   m.goal=f.got?null:f.e?[1,1.2,36.7]:m.lz<-22.2?[m.lx>-3.4?-3:-12.1,1.4,m.lx>-3.4?-27:-22.2]:m.lz<-16.5&&m.lx<-9.2?[-9.2,1.4,-19.95]:m.lz<12.2?[0,1.7,12.2]:m.lz<24?[0,1.6,24.1]:null;
    if(!f.a&&(m.lz>-21.6&&m.ly<2)){f.a=1;for(const[x,z,t,s]of[[-5.4,-3,'suit',1],[4.4,-7.4,'vest',1.4],[7.8,4.4,'suit',1.8],[-2.6,6.6,'bouncer',1.2]])m.foe('floor',x,z,{awake:1,slow:s,t})}
    if(!f.b&&f.a&&m.lz>4.4){f.b=1;m.foe('floor',-3.6,16.4,{awake:1,slow:.9,t:'vest'});m.foe('floor',3.2,18.6,{awake:1,slow:1.3,t:'suit'});m.say('rook','One minute. There is a queue for the valet.')}
    if(!f.c&&m.lz>21.8){f.c=1;f.ct=0;m.drop('vault');for(const[x,z,t,s]of[[-6.6,30.2,'suit',1.2],[6.4,31.6,'vest',1.5],[3.6,35.4,'suit',2]])m.foe('court',x,z,{awake:1,slow:s,t})}

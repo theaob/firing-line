@@ -150,7 +150,7 @@ function buildMenu(){
   // the briefing's buttons stay in reach at the bottom while the text scrolls
   const f=document.createElement('div');f.id='bfoot';f.append($('bback'),$('bmedal'),$('bcont'),$('bgo'));$('brief').append(f);
   $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||performance.now()-TS.resT<450)return;const a=b.dataset.r;
-    if(a==='close'){C.res=false;$('res').style.display='none'}else if(a==='menu')toMenu();else if(a==='next'){const n=nextMission();toMenu();MS.brief(n)}
+    if(a==='close'){C.res=false;$('res').style.display='none'}else if(a==='menu')toMenu();else if(a==='next')goNext();
     else{if(a==='easier')setDiff(DIFFS[DIFFS.indexOf(S.diff)-1]);if(!A.on&&!inHall()){$('res').style.display='none';startRound()}else restartRound(true)}touchUI()});
   menuTab('play')}
 function menuTab(t){for(const k of['play','set','help']){const on=k===t,b=$('tab-'+k);b.setAttribute('aria-selected',on);$('pn-'+k).hidden=!on}$('tm').scrollTop=0}

@@ -188,7 +188,7 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
    for(const i of[0,1])m.extra.push(m.f['u'+i]={id:'whl'+i,x:m.L.ox+(i?12.9:-12.9),y:FG,z:-70,hold:5.2,keep:1,snips:0,label:'Turn the wheel',fn:()=>FLOOD.wheel(m,i)})},
   tick(m,dt){const f=m.f,T0=CLK(105);if(m.timer!=null){let b=null,bd=1e9;for(const i of[0,1])if(!f['w'+i]){const d=Math.abs(m.lx-(i?12.9:-12.9));if(d<bd){bd=d;b=[i?13.3:-13.3,FG+1.4,-70]}}m.goal=b;
     const el=T0-m.timer,add=(k,l,d)=>{f['a'+k]=1;for(const q of d||[])if(!m.L.doors[q].open){m.open(q);at(m.L.doors[q].home,()=>sfx.doorS())}for(const[x,z,t,s]of l)m.foe('t',x,z,{awake:1,t,slow:s})};
-    if(!f.a1&&el>5)add(1,[[-11.7,-45.6,,.2],[-12.6,-46.4,'runner',.4],[-10.6,-45.8,,1]]);if(!f.a2&&(el>32||f.w0||f.w1)&&m.alive()<4)add(2,[[-11.7,-45.6,'bulwark',.2],[-10.6,-46,'runner',.8]],['dl','dr']);if(!f.a3&&el>62&&m.alive()<4)add(3,[[-11.7,-45.6,'heavy',.2],[-12.6,-46.4,,.6],[-10.6,-45.8,'runner',.9]])}
+    if(!f.a1&&el>5)add(1,[[-11.7,-45.6,,.2],[-12.6,-46.4,'runner',.4],[-10.6,-45.8,,1]]);if(!f.a2&&(el>32||f.w0||f.w1)&&m.about()<4)add(2,[[-11.7,-45.6,'bulwark',.2],[-10.6,-46,'runner',.8]],['dl','dr']);if(!f.a3&&el>62&&m.about()<4)add(3,[[-11.7,-45.6,'heavy',.2],[-12.6,-46.4,,.6],[-10.6,-45.8,'runner',.9]])}
    return false}}],
  wheel(m,i){m.f['w'+i]=1;sfx.gate();m.shake=.012;if(!(m.f.w0&&m.f.w1)){pop('One sluice shut',true);m.say('juno','That is one of them. The other side, quick!');m.obj('Turn the other wheel');return}
   m.timer=null;pop('The barrier is shut',true);m.lines=[];m.say('juno','They are shut. They are both shut! The water is stopping.');for(const e of foes)if(e.state!=='dead')e.off=true,setState(e,'cover',99);

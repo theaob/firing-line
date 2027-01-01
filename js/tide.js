@@ -147,7 +147,7 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
   if(m.power)m.extra.push({id:'fuse',x:m.L.ox-15.3,y:QY,z:13.6,hold:.9,label:'Cut the power',fn:()=>{m.power=false;sfx.powerDown();m.say('wren','Lights are out, and the cameras with them. Someone will come to look at that box. Do not be next to it.');const e=foes.filter(e=>e.state==='patrol'&&e.z===m.Z.yard&&!e.off).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];if(e)curious(e,new V3(m.L.ox-14.4,QY,14))}})},
  wareKit(m){setAlarm(m,15.86,QY,-12,'ware',[15.2,-12],()=>{m.open('bk');sfx.doorS();for(const[x,z,t]of[[6,-32],[7.4,-32.4,'runner'],[6.6,-33.4],[5.2,-33,'heavy']].slice(-TIDE.room(m)))m.foe('shut',x,z,{awake:1,slow:.4,t}).z=m.Z.ware,TIDE.floor(m)})},
  // how many the alarm brings: four, or fewer if plenty are already up and about
- room(m){return Math.max(2,Math.min(4,10-m.alive()))},
+ room(m){return Math.max(2,Math.min(4,10-m.about()))},
  floor(m){for(const e of foes)if(e.pos.y<-20){e.pos.y=e.z.y;poseFoe(e,0)}},
  yardCrew(m){m.foe('yard',-9,30,{yaw:0,look:0,route:[[-9,28.6],[-9,35.2]]});m.foe('yard',2.9,30,{t:'runner',yaw:0,look:.5,route:[[2.9,28.4],[2.7,36]]});m.foe('yard',8.8,27,{t:'heavy',yaw:.4,look:.4,route:[[8.6,27.4],[8.2,23.2]]});m.foe('yard',-4.6,21.4,{yaw:-1.2,look:-1.4,route:[[-3,21],[-9,20]]});m.foe('nest',-13.4,29.4,{t:'marksman',yaw:-1.5,look:-1.4});m.foe('yard',2,13,{yaw:Math.PI/2,look:.2,route:[[5,12.8],[-6.6,12.6]]})},
  wareCrew(m){m.foe('ware',-6.1,-1,{yaw:0,look:0,route:[[-6.1,-10],[-6.1,3.6]]});m.foe('ware',6.1,-7,{t:'runner',yaw:0,look:.4,route:[[6.1,-10.4],[6.1,2.6]]});m.foe('ware',11.6,-4,{yaw:0,look:.3,route:[[11,-10.4],[11.2,-.4]]});m.foe('ware',0,-16.4,{t:'heavy',yaw:-1.4,look:-1.2,route:[[-3,-16.4],[7.4,-15.6]]});m.foe('ware',5,-23.6,{yaw:1.5,look:1.3,route:[[7.4,-23.6],[-2.6,-23.2]]})},
@@ -156,7 +156,7 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
   enter(m){m.foe('mud',-11.6,51.6,{yaw:.5,look:.5,route:[[-11.8,51.4],[-2,49.6]]});m.foe('jetty',6.6,50,{yaw:0,look:-1.2,route:[[6.4,47],[6.6,59]]});
    m.say('halden','Kestrel, Commander Halden. I asked for you by name tonight. Quiet in, quiet out, and nobody will ever know we were there.');m.say('wren','Wren here too. Tide is out for another twenty minutes. One guard on the mud, one on the jetty. The steps are to the left, past that barge.');
    m.tip(IS_TOUCH?'Shadow hides you. Push the stick gently to walk quietly':'Shadow hides you · Hold Shift to walk quietly')},
-  tick(m){if(m.lz<57&&!m.f.t){m.f.t=1;m.tip(IS_TOUCH?'Tap the yellow button right behind a guard to take them down':'Press E right behind a guard to take them down')}return m.ly>2.2&&m.lz<43.6}},
+  tick(m){if(m.lz<57&&!m.f.t){m.f.t=1;m.tip(IS_TOUCH?'Tap the yellow button right behind a guard to take them down':'Press E right behind a guard to take them down')}if(m.lz<49.4&&m.lx<-9&&!m.f.up){m.f.up=1;m.goal=[-11.7,3.8,42.6];m.obj('Go up the quay steps')}return m.ly>2.2&&m.lz<43.6}},
  {name:'Container yard',obj:'Get into the warehouse',goal:[-11.5,3.8,10.4],cp:{pos:[-11.8,QY,42.6],yaw:-1.2},
   enter(m){TIDE.yardCrew(m);TIDE.yardKit(m);m.say('wren','Six in the yard, one of them up on the platform with a long rifle. There are cameras too. Stay out of the light they throw.');m.say('wren','The alarm panel is by the gate house, the fuse box is by the west door. Cut either one and this gets easier. If somebody sees you, stop them before they reach that panel.');
    for(const[x,id]of[[-11.5,'ww'],[11.5,'we']])m.extra.push({id,x:m.L.ox+x,y:QY,z:10.7,hold:.5,label:'Open the door',fn:()=>{m.open(id);sfx.doorS()}})},
@@ -170,7 +170,8 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
   enter(m,r){m.f.tr=1;TIDE.wareKit(m);m.foe('up',-10.6,-16.2,{yaw:-1.5,look:-1.5});m.foe('up',-13.2,-27.4,{yaw:.2,look:.2,off:1});m.say('wren','The tracker is talking. That is what we came for, but there is a shift office up those stairs, and I would like to know who they answer to.');
    m.use(-12.5,-16.9,OY,'Open the office',0,()=>{m.open('of');sfx.doorS();for(const e of foes)if(e.z===m.Z.up)e.off=false;m.goal=[-12.4,7.3,-24.4];m.obj('Answer the phone');
     m.use(-12.35,-23.5,OY,'Pick up the phone',.6,()=>{m.f.go=1;sfx.click(AC?AC.currentTime:0,900)})})},
-  tick(m){return m.f.go&&!foes.some(e=>e.z===m.Z.up&&e.state!=='dead'&&e.state!=='patrol')}},
+  // nobody can listen to a phone with a guard shooting at them
+  tick(m){const e=foes.filter(e=>e.z===m.Z.up&&e.state!=='dead'&&e.state!=='patrol'&&!e.off).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];if(m.f.go&&e){if(!m.f.w){m.f.w=1;m.goal=null;m.obj('Deal with the guards up here first')}m.count=foes.filter(e=>e.z===m.Z.up&&m.mine(e)&&e.state!=='patrol').length}return m.f.go&&!e}},
  {name:'The call',obj:'Listen',cp:{pos:[-12.6,OY,-22.6],yaw:.2,nades:1},open:['ww','of'],
   enter(m,r){m.f.tr=1;m.alarm=null;m.extra=[];for(let i=foes.length;i--;)foes[i].off=true;for(const z of['up','ware','yard','nest'])m.drop(z);
    if(!r){m.say('halden','It loads at four. The embassy plans were the last of it, and nobody looks twice at paper with my name on.');m.say('halden','Kestrel is on the quay tonight. I sent them there myself. See that they do not leave it.')}
@@ -182,5 +183,6 @@ const TIDE={id:'tide',key:'tide',title:'Low Tide',par:'Gold: no deaths, the alar
  {name:'High water',obj:'Get to the quay steps',goal:[-11.7,3.8,43.4],cp:{pos:[-4.8,QY,14.6],yaw:Math.PI-.4,nades:1},open:['ww','of','roll','fire','bk'],
   enter(m){m.f.tr=1;m.power=false;m.foe('yard',-9,34,{yaw:Math.PI,look:Math.PI,route:[[-9,34],[-9,29.4]]});m.foe('yard',2.8,35,{t:'runner',yaw:Math.PI,look:-2.4,route:[[2.8,35],[2.8,29.4]]});m.foe('yard',6.6,42,{t:'heavy',yaw:Math.PI,look:Math.PI,route:[[6.6,42],[1,42.2]]});m.foe('yard',-6,42,{yaw:-2.4,look:-2.4,route:[[-6,42],[-12,42.2]]});m.foe('nest',-13.4,29.4,{t:'marksman',yaw:Math.PI,look:-2.6});
    m.say('wren','They are all watching the jetty, waiting for you to walk out on it. Use that. The mud is gone, the tide is right up to the steps.');m.say('marr','Kestrel, this is Marr. You will not remember my launch, but I remember you. Get to the steps and I will be there.');
-   m.use(-11.7,43.2,QY,'Jump aboard',0,()=>{if(m.f.won)return;m.f.won=1;m.lines=[];m.say('marr','Low tide is over. Get down, and hold on to something.');m.say('wren','The tracker is still talking. Wherever that box goes, we get there first. And Halden has no idea.');m.win()})},
-  tick(m){if(!m.f.boat&&(m.lz>34||!m.alive())){m.f.boat=1;m.say('marr','I see the quay. Coming in now, no lights.')}return false}}]};
+   m.f.jump=()=>m.use(-11.7,43.2,QY,'Jump aboard',0,()=>{if(m.f.won)return;m.f.won=1;m.lines=[];m.say('marr','Low tide is over. Get down, and hold on to something.');m.say('wren','The tracker is still talking. Wherever that box goes, we get there first. And Halden has no idea.');m.win()})},
+  tick(m){const f=m.f;if(!f.boat&&(m.lz>34||!m.alive())){f.boat=1;m.say('marr','I see the quay. Coming in now, no lights.')}
+   if(f.boat&&f.bk<1&&!f.wt&&m.lz>40&&m.lx<-7){f.wt=1;m.obj('Wait for the launch')}if(f.bk>=1&&!f.us){f.us=1;m.obj('Jump aboard');f.jump()}return false}}]};

@@ -60,13 +60,19 @@ const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ropeG=new THREE.CylinderGeometry(.018,.018,10.6,6);
 const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],timer:null,count:null,goal:null,power:true,lines:[],line:null,useAt:null,held:0,stats:null,dmg:0,deaths:0,lx:0,ly:0,lz:0,cap:null,capHits:0,turn:0,mix:null,
  /* -- called by the script -- */
- foe(z,x,zz,o={}){const e=mkFoe(this.L.ox+x,zz,o.yaw??Math.PI,this.Z[z],o.t);e.look=o.look;if(o.route){e.route=o.route.map(([a,b])=>new V3(this.L.ox+a,e.pos.y,b));e.ri=-1;e.wait=rnd(.2,1)}if(o.awake)setState(e,'react',rnd(.05,.4)+(o.slow||0));if(o.off)e.off=true;return e},
+ foe(z,x,zz,o={}){const e=mkFoe(this.L.ox+x,zz,o.yaw??Math.PI,this.Z[z],o.t);e.look=o.look;e.st=this.i;if(o.route){e.route=o.route.map(([a,b])=>new V3(this.L.ox+a,e.pos.y,b));e.ri=-1;e.wait=rnd(.2,1)}if(o.awake)setState(e,'react',rnd(.05,.4)+(o.slow||0));if(o.off)e.off=true;return e},
  deckCrew(off){for(const[x,z,r,t,look]of this.def.crew)this.foe('deck',x,z,{t,yaw:look,route:r,look,off})},
  // enemies left behind in a part of the level you have finished with
  drop(zone){const Z=this.Z[zone];for(let i=foes.length;i--;){const e=foes[i];if(e.z!==Z)continue;claim(e,null);scene.remove(e.root);if(e.beam){scene.remove(e.beam);e.beam.material.dispose()}e.mat.dispose();foes.splice(i,1)}},
- alive:()=>foes.filter(e=>e.state!=='dead').length,
+ // those who count for the stage you are in: its own people, and whoever followed you into it. Guards you slipped past earlier do not
+ mine(e){return e.state!=='dead'&&!e.off&&e.st===this.i},
+ alive(){return foes.filter(e=>this.mine(e)).length},
+ // everybody who is up and about, wherever they came from
+ about:()=>foes.filter(e=>e.state!=='dead'&&!e.off).length,
  open(id,now){const D=this.L.doors[id];if(D.open)return;D.open=true;if(now)D.k=1;this.cols()},
- say(who,text){this.lines.push([who,text])},
+ // after a retry, what a stage opens with is only said again if you did not hear it out
+ heard:new Set(),again:false,
+ say(who,text){if(this.again&&this.heard.has(text))return;this.lines.push([who,text,this.i,A.t])},
  tip(t){this.tipT=9;this.tipS=t},
  obj(t){$('objt').textContent=t;$('obj').classList.remove('new');void $('obj').offsetWidth;$('obj').classList.add('new')},
  use(x,z,y,label,hold,fn){this.held=0;return this.useAt={x:this.L.ox+x,y,z,label,hold,fn}},
@@ -99,7 +105,7 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
  diffChanged(){if(this.pick)this.showBest();if(A.on&&A.mode==='mission'&&A.state!=='won'&&DIFFS.indexOf(S.diff)<DIFFS.indexOf(this.diff))this.diff=S.diff},
  stagesOf(){return this.pick.stages},
  start(i,def=FERRY){this.pick=def;$('brief').style.display='none';if(A.on)arenaLeave();quitRange();this.load(def);A.on=true;A.mode='mission';document.body.classList.remove('course');document.body.classList.add('arena','mission');
-  Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.deaths=0;this.kills=0;this.dmg=0;this.alarms=0;this.fromStart=i===0;this.diff=S.diff;this.fell=[];this.snap=null;this.goCp(i);IS_TOUCH?touchStart():lock()},
+  Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.deaths=0;this.kills=0;this.dmg=0;this.alarms=0;this.fromStart=i===0;this.diff=S.diff;this.fell=[];this.snap=null;this.heard.clear();this.goCp(i);IS_TOUCH?touchStart():lock()},
  // stand at a checkpoint with the level as it was when the player first reached it
  goCp(i){CCTV.close(true);SWIM.reset();TILT.reset();clearFoes();clearDarts();ALLY.clear();resetSneak();const s=this.def.stages[i],sn=this.snap,c=s.cp;this.busy=false;this.held0=null;this.shake=0;ROOK.off();FL.on=false;this.guns=this.def.guns?new Set(this.def.guns(i,sn).map(k=>WEP[k])):null;if(this.guns&&this.guns.size&&!this.guns.has(cur))cur=[...this.guns].pop();dress(this.def.outfit||'field');Object.assign(A,{state:'fight',hp:100,calm:9,told:0,hurtA:0,flinch:0,queue:0,camp:0,blind:0,anchor:null});
   P.pos.set(this.L.ox+c.pos[0],c.pos[1],c.pos[2]);P.vel.set(0,0,0);P.yaw=c.yaw;P.pitch=0;P.h=1.8;P.eye=0;
@@ -109,25 +115,28 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   for(const it of this.L.items)it.g.visible=it.stage>=Math.min(i,6);
   this.power=this.def.sneak&&sn&&sn.power!=null&&i===this.cp?sn.power:this.def.powerAt(i);this.capHits=0;if(this.cap)this.captain(null);this.turn=0;this.lines=[];this.line=null;this.lineT=0;$('radio').style.display='none';this.tipT=0;document.body.classList.remove('over');$('res').style.display='none';msg('');
   this.enter(i,true);hudAmmo();touchUI()},
- enter(i,retry){const s=this.def.stages[i];this.i=i;this.S=s;this.f={};this.timer=null;this.count=null;this.useAt=null;this.goal=s.goal||null;this.obj(s.obj);
+ enter(i,retry){const s=this.def.stages[i];this.i=i;this.S=s;this.f={};this.timer=null;this.count=null;this.useAt=null;this.goal=s.goal?s.goal.slice():null;this.quiet=0;this.obj(s.obj);if(!retry)for(const e of foes)if(e.state!=='dead'&&e.state!=='patrol'&&!e.off&&e.see&&Math.abs(e.pos.y-P.pos.y)<2.5&&e.pos.distanceTo(P.pos)<16)e.st=i;
   if(s.cp){this.cp=i;if(!retry){this.snap={nades,power:this.power,guns:this.guns&&Object.keys(WEP).filter(k=>this.guns.has(WEP[k]))};for(const[k,w]of Object.entries(WEP))this.snap[k]=w.reserve;pop('Checkpoint')}const k=this.def.key;if(!(S[k].cp>=i)||!this.fromStart){S[k]={...S[k],cp:i};save()}}
-  s.enter(this,retry)},
- retry(){if(A.state==='won'){this.deaths=0;this.alarms=0;this.dmg=0;this.fromStart=true;this.diff=S.diff;this.fell=[];this.snap=null;Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.goCp(0)}else this.goCp(this.cp)},
- over(win,why){CCTV.close(true);A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.tipT=Math.min(this.tipT,.01);this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,go=t=>IS_TOUCH?'':'Press E '+t;
+  this.again=!!retry;s.enter(this,retry);this.again=false},
+ retry(){if(A.state==='won'){this.deaths=0;this.alarms=0;this.dmg=0;this.fromStart=true;this.diff=S.diff;this.fell=[];this.snap=null;this.heard.clear();Object.assign(A,{shots:0,hits:0,heads:0,kills:0,t:0});this.goCp(0)}else this.goCp(this.cp)},
+ endT:-9,
+ over(win,why){CCTV.close(true);this.endT=clock;A.state=win?'won':'dead';document.body.classList.add('over');msg('');this.tipT=Math.min(this.tipT,.01);this.useAt=null;const e=$('res'),acc=A.shots?Math.round(A.hits/A.shots*100):0,go=t=>IS_TOUCH?'':'Press E '+t;
   if(!win){this.deaths++;const n=this.fell[this.cp]=(this.fell[this.cp]||0)+1;mouseDown=false;adsWant=false;cur.rl=0;sfx.buzz();e.innerHTML=`<h2>${why||'You went down'}</h2><p>${IS_TOUCH?`Checkpoint: ${this.def.stages[this.cp].name.toLowerCase()}.`:`Press E to go again from ${this.def.stages[this.cp].name.toLowerCase()}.`}${n>2&&S.diff!=='easy'?` Too tough? You can change the difficulty${IS_TOUCH?'':' in the pause menu'}.`:''}</p>`}
   else{const full=this.fromStart,medal=full&&!this.deaths&&(this.def.sneak||this.def.faults?!this.alarms:acc>=50)&&A.t<this.def.goldT?'gold':this.deaths<=2&&full&&!(this.def.faults&&this.alarms>2)?'silver':'bronze',rank={gold:3,silver:2,bronze:1},k=this.def.key,d=this.diff,o=this.best(k,d);
    S[k]={...S[k],cp:0};if(!o.medal||rank[medal]>rank[o.medal]||(medal===o.medal&&A.t<o.time)){const r={medal,time:+A.t.toFixed(1)};d==='normal'?Object.assign(S[k],r):S[k][d]=r}save();
    const col={gold:'#ffc23c',silver:'#cfd6ea',bronze:'#d08a56'}[medal];
    e.innerHTML=`<h2><svg width="34" height="40" viewBox="0 0 34 40" style="vertical-align:-10px;margin-right:10px"><path d="M8 0h7l5 14h-7zM19 0h7l-5 14h-7z" fill="#ff7a2a"/><circle cx="17" cy="26" r="13" fill="${col}"/><circle cx="17" cy="26" r="8.5" fill="none" stroke="#1d1a30" stroke-opacity=".45" stroke-width="2"/></svg>${this.def.title} complete: ${medal} · ${DIFF[d].name}</h2><div class="g"><div><b>${fmtT(A.t)}</b><span>time</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${this.def.sneak||this.def.faults?this.alarms:A.heads}</b><span>${this.def.sneak?'alarms':this.def.faults||'headshots'}</span></div><div><b>${this.deaths}</b><span>deaths</span></div></div><p>${full?this.def.par:'Start from the beginning to earn silver or gold.'} ${go('to play again.')}</p>`}
-  resButtons();
+  resButtons();if(win&&!IS_TOUCH&&nextMission())e.insertAdjacentHTML('beforeend',`<p class="nx">Press N for the next mission: ${nextMission().title}</p>`);
   e.style.display='block';touchUI()},
  update(dt){const L=this.L;this.lx=P.pos.x-L.ox;this.ly=P.pos.y;this.lz=P.pos.z;
   this.ropes=this.ropes.filter(q=>(q.t-=dt)>0||(scene.remove(q.r),false));
   this.scenery(dt);if(this.people.length)updatePeople(dt);if(ALLY.list.length)ALLY.step(this,dt);
   for(const D of Object.values(L.doors)){if(D.fly){flyDoor(D,dt);continue}const t=D.open?1:0;if(D.k!==t){D.k+=Math.sign(t-D.k)*Math.min(Math.abs(t-D.k),dt*2.2)}const k=D.k*D.k*(3-2*D.k);D.g.position.set(D.home.x+D.slide[0]*k,D.home.y,D.home.z+D.slide[1]*k)}
   // radio, one line at a time
-  if(this.line){this.lineT-=dt;if(this.lineT<=0){this.line=null;$('radio').style.display='none'}}
-  if(!this.line&&this.lines.length){const[w,t]=this.line=this.lines.shift();this.lineT=Math.max(2.8,1.2+t.length*.052);$('rface').src=FACES[w]||(FACES[w]=drawFace(w));$('rname').textContent=NAMES[w];$('rtext').textContent=t;$('radio').style.display='flex';sfx.radio()}
+  if(this.line){this.lineT-=dt;if(this.lineT<=0){this.heard.add(this.line[1]);this.line=null;$('radio').style.display='none'}}
+  if(!this.line&&this.lines.length){
+   // what was meant for a part you have already run through is not worth hearing any more
+   if(this.lines.some(q=>q[2]===this.i))while(this.lines[0][2]<this.i&&A.t-this.lines[0][3]>6)this.lines.shift();const[w,t]=this.line=this.lines.shift();this.lineT=Math.max(2.8,1.2+t.length*.052);$('rface').src=FACES[w]||(FACES[w]=drawFace(w));$('rname').textContent=NAMES[w];$('rtext').textContent=t;$('radio').style.display='flex';sfx.radio()}
   if(this.tipT>0){this.tipT-=dt;if(!IS_TOUCH&&!this.useNow){$('use').style.display='block';$('uset').textContent=this.tipS}}
   if(IS_TOUCH)touchTip(this.tipT>0?this.tipS:'');
   if(A.state==='fight'){
@@ -152,9 +161,13 @@ const MS={def:null,L:null,Z:null,zones:[],i:0,S:null,f:{},people:[],crumbs:[],ti
   if(near){$('use').style.display='block';$('uset').innerHTML=`<kbd>E</kbd> ${u.hold?'Hold: ':''}${u.label}`;if(K.KeyE){this.held+=dt;if(u.keep){u.k=this.held;const n=Math.floor(this.held/u.hold*3);if(n>u.snips&&n<3){u.snips=n;sfx.snip()}}if(this.held>=u.hold){if(u===this.useAt)this.useAt=null;this.extra=this.extra.filter(q=>q!==u);this.held=0;this.busy=false;K.KeyE=false;u.fn()}}else if(!u.keep)this.held=0;$('useb').style.width=(u.hold?Math.min(1,this.held/u.hold)*100:0)+'%';if(IS_TOUCH)touchUse(u,u.hold?Math.min(1,this.held/u.hold):0)}
   else{this.held=0;this.useU=null;$('useb').style.width='0';if(!(this.tipT>0))$('use').style.display='none'}
   // waypoint
-  const w=$('way');if(!this.goal||A.state!=='fight'){w.style.display='none';return}
-  const g=new V3(this.L.ox+this.goal[0],this.goal[1],this.goal[2]),d=g.distanceTo(cam.position),v=g.applyMatrix4(cam.matrixWorldInverse),back=v.z>-.1;v.applyMatrix4(cam.projectionMatrix);let x=v.x,y=v.y;if(back){x=-x;y=-.7;const m=Math.max(Math.abs(x),.01);x=x/m*.92}
+  const w=$('way'),last=!this.goal&&A.state==='fight'&&this.straggler(dt);if(!this.goal&&!last||A.state!=='fight'){w.style.display='none';return}
+  w.classList.toggle('foe',!!last);const g=last?new V3(last.pos.x,last.pos.y+1.9,last.pos.z):new V3(this.L.ox+this.goal[0],this.goal[1],this.goal[2]),d=g.distanceTo(cam.position),v=g.applyMatrix4(cam.matrixWorldInverse),back=v.z>-.1;v.applyMatrix4(cam.projectionMatrix);let x=v.x,y=v.y;if(back){x=-x;y=-.7;const m=Math.max(Math.abs(x),.01);x=x/m*.92}
   x=Math.max(-.92,Math.min(.92,x));y=Math.max(-.62,Math.min(.66,y));w.style.display='block';w.style.transform=`translate(${(x+1)/2*innerWidth}px,${(1-y)/2*innerHeight}px)`;w.style.opacity=Math.max(.25,Math.min(1,(d-2)/4))*(ads>.5?.35:1);$('wayd').textContent=Math.round(d)+' m'},
+ // a stage that wants everybody down, and nobody seen or heard for a while: the nearest one left gets the marker
+ quiet:0,
+ straggler(dt){if(!this.count&&!this.S.hunt||this.timer!=null){this.quiet=0;return null}let b=null,bd=1e9;for(const e of foes){if(!this.mine(e))continue;if(e.see||e.burst>0||e.state==='rope'||e.state==='cross'){this.quiet=0;return null}const d=e.pos.distanceTo(P.pos);if(d<bd){bd=d;b=e}}
+  if(mouseDown)this.quiet=Math.min(this.quiet,4);this.quiet+=dt;return this.quiet>(S.diff==='easy'?7:S.diff==='hard'?18:11)?b:null},
  scenery(dt){const k=SWIM.look()||this.def.look(this),t=LOOKS[k],c=(h)=>new THREE.Color(h),f=this.mix?k!==this.mix&&(k==='under'||this.mix==='under')?1:Math.min(1,dt*(k==='dark'||k==='blackout'||k==='wdark'?9:4)):1;this.mix=k;
   scene.background.lerp(c(t[0]),f);scene.fog.color.lerp(c(t[0]),f);scene.fog.near+=((t[8]??16)-scene.fog.near)*f;scene.fog.far+=(t[1]-scene.fog.far)*f;hemi.color.lerp(c(t[2]),f);hemi.groundColor.lerp(c(t[3]),f);hemi.intensity+=(t[4]-hemi.intensity)*f;sun.color.lerp(c(t[5]),f);sun.intensity+=(t[6]-sun.intensity)*f;vmLevel=t[7]+FL.k*.14;
   const on=this.power?1:0;if(this.L.lampM)this.L.lampM.color.setRGB(.03+.97*on,.03+.82*on,.06+.56*on);const bl=!this.power&&(clock%1.4)<.8;if(this.L.redM)this.L.redM.color.setRGB(bl?1:.06,bl?.06:.01,bl?.04:.01);LT.ltK.value+=(on-LT.ltK.value)*Math.min(1,dt*14);LT.ltEm.value.setRGB(1,.16,.1).multiplyScalar((this.power?0:bl?1.15:.12)*(this.def.red||1));

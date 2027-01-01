@@ -159,10 +159,10 @@ const TRAIN={id:'train',key:'train',title:'Night Express',par:'Gold: no deaths, 
   if(m.f.br!=null){m.f.br+=dt;w.land.v=Math.max(0,27*Math.pow(Math.max(0,1-m.f.br/5.6),1.25)*m.f.br0);if(w.land.v>1)m.shake=Math.max(m.shake,.006);if(m.f.br>6.4&&A.state==='fight')m.win()}else w.land.v+=((m.i===5?38:27)-w.land.v)*Math.min(1,dt*.35);
   if(m.timer!=null&&A.state==='fight'){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%8===0)sfx.horn2();if(s<=10&&s>0)sfx.tock(true);if(s===25)m.say('wren','I can see the sea wall on the map, Kestrel. Twenty-five seconds!')}if(m.timer<=0){m.timer=null;sfx.boom&&sfx.boom();m.over(false,'The train left the line')}}},
  stages:[
- {name:'Last car',obj:'Go forward to the sleeping car',goal:[0,1.4,22.4],cp:{pos:[0,0,60.4],yaw:0},
+ {name:'Last car',obj:'Go forward to the sleeping car',goal:[0,1.4,44.6],cp:{pos:[0,0,60.4],yaw:0},
   enter(m,r){m.def.w.hatch=false;TRAIN.ppl(m);m.foe('c',1.4,36.4,{yaw:.1,look:.2,route:[[1.4,37],[-.2,33]]});m.foe('c',-1.2,32.4,{t:'runner',yaw:0,look:0});m.foe('c',.2,28,{yaw:0,look:-.3,route:[[.1,28.2],[-.1,24]]});m.foe('c',1.5,25.6,{t:'heavy',yaw:.4,look:.2});
    m.say('wren','You are aboard, Kestrel. Eight cars. Whoever paid Halden is in the private one, right behind the engine.');m.say('rook','I cannot land on a moving train. I will follow the line and pick up whatever is left.');
-   m.use(0,44.8,0,'Open the door',0,()=>{m.open('a1');sfx.doorS();m.tip('The wind covers your steps out there');m.use(0,23,0,'Open the sleeping car',.5,()=>{m.f.go=1})})},
+   m.use(0,44.8,0,'Open the door',0,()=>{m.open('a1');sfx.doorS();m.goal=[0,1.4,22.4];m.tip('The wind covers your steps out there');m.use(0,23,0,'Open the sleeping car',.5,()=>{m.f.go=1})})},
   tick(m){return!!m.f.go}},
  {name:'Sleeping car',obj:'Get through to the dining car',goal:[0,1.4,1.4],cp:{pos:[0,0,22.7],yaw:0},open:['a1','c0'],
   enter(m,r){if(!r){m.open('c0');sfx.doorS();m.drop('r')}TRAIN.ppl(m);const z=i=>cz0T(i)-1.68;m.foe('c',-.7,z(0),{yaw:-.6,look:-1.2,t:'runner'});m.foe('c',1.46,z(2)+.2,{yaw:0,look:.1,route:[[1.46,z(1)],[1.46,z(3)]]});m.foe('c',-.8,z(2)-.3,{yaw:-1.4,look:-1.2});m.foe('c',-.7,z(3),{t:'heavy',yaw:-1.2,look:-1.4});m.foe('c',1.4,4.4,{yaw:Math.PI,look:Math.PI});

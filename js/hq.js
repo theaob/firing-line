@@ -370,7 +370,7 @@ const INSIDE={id:'inside',key:'inside',title:'Inside Job',sneak:true,par:'Gold: 
    if(f.w2&&!f.w3&&f.t1>5&&(n<=1||f.t1>44)){f.w3=1;f.t1=0;m.open('c4');at(m.L.doors.c4.home,()=>sfx.doorS());m.say('wren','They are coming through the canteen as well. And something heavy at the front!');for(const[x,z,t,s]of[[-9,12.4,'runner',.3],[-8.9,11.6,'raider',.9]])m.foe('a',x,z,{t,awake:1,slow:s,yaw:-HW});m.foe('a',-.6,28.8,{t:'bulwark',awake:1,slow:1,yaw:0})}
    if(f.w3&&!f.cl&&f.t1>2&&!n){f.cl=1;m.count=null;pop('Atrium clear',true);m.lines=[];m.obj('Follow Crane down to the range');m.goal=[-8.1,.2,1.3];m.say('bell','That was the last of them. Where is the director?');m.say('wren','On the range, downstairs. There is a tunnel behind the targets. Go! We will hold up here.')}
    if(f.cl)m.goal=m.ly>-.5?[-8.1,.2,1.4]:[-8.1,LO+1.4,-7.8];return!!f.cl&&m.ly<-1.6&&m.lx<-5}},
- {name:'The firing line',obj:'Stop Director Crane',goal:[-8.1,-2.2,-8.1],cp:{pos:[-8.1,-3.6,-5.6],yaw:0,nades:2},
+ {name:'The firing line',hunt:1,obj:'Stop Director Crane',goal:[-8.1,-2.2,-8.1],cp:{pos:[-8.1,-3.6,-5.6],yaw:0,nades:2},
   enter(m,r){INSIDE.reset(m,5);if(cur===WEP.dart)switchTo(WEP.rifle);ALLY.clear();m.drop('a');m.drop('g');const f=m.f;if(!r)m.lines=[];m.say('crane','You shot your first target in this room, Kestrel. I signed the form myself.')},
   tick(m,dt){const f=m.f,w=m.def.w,o=m.L.ox;INSIDE.auto2(m);
    if(!f.a&&m.lz<-8.5){f.a=1;f.t=0;m.goal=null;const e=f.cr=m.foe('rg',-7,-36.4,{t:'crane',awake:1,slow:1.6,yaw:Math.PI});e.ph1=0}

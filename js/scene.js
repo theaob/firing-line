@@ -16,15 +16,15 @@ const SCN={on:false,hold:false,cut:null,ff:false,rate:1,t:0,gen:null,wait:null,t
  finish(){if(!this.on||this.ff)return;this.ff=true;VOICE.stop();this.pickOff();const w=this.wait;this.wait=null;if(w)this.over(w,true);for(const q of this.tracks)this.runOut(q);this.tracks=[];this.go()},
  runOut(q){let n=0;if(q.w){if(q.w.ff)q.w.ff();if(q.w.end)q.w.end()}for(;;){const r=q.g.next();if(r.done||++n>2000)break;const w=this.wrap(r.value);if(w){if(w.ff)w.ff();if(w.end)w.end()}}},
  close(){const q=this.tracks;this.tracks=[];for(const t of q)this.runOut(t);const o=this.o;this.clear();if(o.done)o.done(this.m)},
- clear(){const h=this.hold;this.on=this.hold=this.ff=false;this.gen=this.wait=this.turn=this.ride=null;this.cut=null;this.rate=1;if(this.o.black)this.fk=this.ft=1;else this.ft=0;this.fv=Math.max(1.6,this.fv);this.tk=0;this.press=0;K.KeyE=false;this.pickOff();this.sub();if(this.me)this.me.hide();$('sfade').style.opacity=this.fk;$('stitle').className='';document.body.classList.remove('scene','cut');if(h&&this.m){if(this.m.held0&&!this.o.keep)this.m.held0=null;P.vel.set(0,0,0)}if(IS_TOUCH)touchUI()},
+ clear(){const h=this.hold;if(this.cut)MS.mix=null;this.on=this.hold=this.ff=false;this.gen=this.wait=this.turn=this.ride=null;this.cut=null;this.rate=1;if(this.o.black)this.fk=this.ft=1;else this.ft=0;this.fv=Math.max(1.6,this.fv);this.tk=0;this.press=0;K.KeyE=false;this.pickOff();this.sub();if(this.me)this.me.hide();$('sfade').style.opacity=this.fk;$('stitle').className='';document.body.classList.remove('scene','cut');if(h&&this.m){if(this.m.held0&&!this.o.keep)this.m.held0=null;P.vel.set(0,0,0)}if(IS_TOUCH)touchUI()},
  // dropped in the middle: the level is being left or set up again
  stop(){if(this.gen)try{this.gen.return()}catch(e){}this.tracks=[];if(this.on)this.clear();this.cast={};this.me=null;this.zm=0;this.zoom=19;this.deaf=this.fk=this.ft=0;$('sfade').style.opacity=0;VOICE.stop()},
  /* -- what a script can say -- */
  also(fn){const q={g:fn.call(null,this,this.m),w:null};if(this.ff)this.runOut(q);else{this.tracks.push(q);this.track(q,0)}},
  track(q,dt){for(let n=0;n<50;n++){if(q.w){if(!q.w.until(dt))return true;if(q.w.end)q.w.end();q.w=null}const r=q.g.next();if(r.done)return false;q.w=this.wrap(r.value)}return true},
  // outside camera. from, to: where it is (and glides to), look, to look at (a point, a person or a function); on: points belong to this object
- shot(o){this.cut=Object.assign({t:0,d:6,fov:42,hand:1,ease:1},o);document.body.classList.add('cut');if(IS_TOUCH)touchUI();return this},
- first(){this.cut=null;this.zm=this.zoom;document.body.classList.remove('cut')},
+ shot(o){MS.mix=null;this.cut=Object.assign({t:0,d:6,fov:42,hand:1,ease:1},o);document.body.classList.add('cut');if(IS_TOUCH)touchUI();return this},
+ first(){if(this.cut)MS.mix=null;this.cut=null;this.zm=this.zoom;document.body.classList.remove('cut')},
  fade(to,t=.6){this.ft=to;this.fv=1/Math.max(.01,t);if(this.ff||t<=0)this.fk=to;const me=this;return{until:()=>me.fk===to,ff(){me.fk=to}}},
  title(a,b){if(this.ff)return;const e=$('stitle');e.innerHTML='';const h=document.createElement('b'),p=document.createElement('span');h.textContent=a;p.textContent=b||'';e.append(h,p);e.className='';void e.offsetWidth;e.className='on'},
  // turn the player's head, gently: the mouse can always pull it away

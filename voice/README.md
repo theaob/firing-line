@@ -4,7 +4,7 @@ Every line in the game is a sound file in this folder. They are spoken by a spee
 
 ## Put a recording in
 
-- `lines.csv` lists every spoken line: the mission, who says it, the words, and the file name. It opens in any spreadsheet.
+- `lines.csv` lists every spoken line: the mission, who says it, how it sounds (in person, radio, loudspeaker, tape), the words, and the file name. It opens in any spreadsheet.
 - Save the recording as an MP3 under that file name, over the one that is there.
 - Run `node voice/build.js`. It writes `js/voices.js`, which tells the game which files there are and how loud each one is from moment to moment, so that the mouths fit. That part needs `ffmpeg`; without it the mouths follow the written words.
 - The file name comes from the words of the line. If a line is changed, its recording needs the new name from `lines.csv`; the script says which files no longer fit. A line without a file is shown as a subtitle and the mouth still moves.

@@ -26,9 +26,9 @@ function arenaOver(win){if(A.mode==='mission')return MS.over(win);A.state=win?'w
   e.innerHTML=`<h2>${win?'Room cleared · '+DF.name:'You went down'}</h2><div class="g"><div><b>${A.t.toFixed(1)}</b><span>seconds</span></div><div><b>${A.kills}/9</b><span>enemies</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${A.heads}</b><span>headshots</span></div></div><p>${win?'':'Crouch behind the orange-lipped blocks and shoot between their bursts. '}${IS_TOUCH?'':'Press E to run it again.'}</p>`;resButtons();e.style.display='block';touchUI()}
 function updateArena(dt){updateCombat(dt);updateSneak(dt);A.mode==='mission'?MS.update(dt):updateWaves(dt)}
 function updateCombat(dt){
-  for(const e of foes)updateFoe(e,dt);
+  if(SCN.hold)for(const e of foes)standBy(e,dt);else for(const e of foes)updateFoe(e,dt);
   A.flinch*=Math.pow(.0002,dt);updateHealth(dt);
-  if(A.state!=='fight')return;A.t+=dt;
+  if(A.state!=='fight'||SCN.hold)return;A.t+=dt;
   // nobody has eyes on the player: after a few seconds the nearest one or two come looking
   // the same goes for a player who sits behind one block
   const an=A.anchor||(A.anchor=P.pos.clone());if(an.distanceTo(P.pos)>2.5){an.copy(P.pos);A.camp=0}else A.camp=(A.camp||0)+dt;

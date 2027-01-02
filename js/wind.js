@@ -195,7 +195,7 @@ const WIND={id:'wind',key:'wind',title:'Crosswind',par:'Gold: no deaths, 50% acc
  stages:[
  {name:'Exchange roof',obj:'Get to the window cleaners’ gangway',goal:[0,1.4,40.4],cp:{pos:[0,0,43.9],yaw:0},
   enter(m,r){m.f.gw0=1;WIND.juno(m,r,null);m.foe('a',-7.4,26.8,{yaw:.4,look:.2,route:[[-7.6,27],[-1.6,23]]});m.foe('a',8.6,26.4,{t:'runner',yaw:0,look:-.3,route:[[8.8,26.6],[4.6,29.4]]});m.foe('a',5.8,22.4,{yaw:Math.PI,look:Math.PI-.4});
-   m.say('wren','That is the Meridian, across the alley. Thirty floors, one lift, and Black Tide sits in the lobby. So we go over, not up.');m.say('wren','There is a gangway for the window cleaners at the edge of this roof. Let it down and walk across. I am told the trick is not to look.');m.tip(IS_TOUCH?'New: the shotgun, last gun in the row at the top':'New: press 4 for the shotgun');
+   m.say('wren','There is a gangway for the window cleaners at the edge of this roof. Let it down and walk across. I am told the trick is not to look.');m.tip(IS_TOUCH?'New: the shotgun, last gun in the row at the top':'New: press 4 for the shotgun');
    m.use(0,40.4,0,'Open the door',0,()=>{m.open('d0');sfx.doorS();m.goal=[5.9,1.4,20.8];m.use(5.9,20.9,0,'Let the gangway down',1.2,()=>{m.f.gw=1;m.goal=[5.9,1.4,13];sfx.creak();m.obj('Cross to the hotel')})})},
   tick(m){return!!m.f.gw&&m.lz<13.6}},
  {name:'Pool terrace',obj:'Reach the terrace doors',goal:[0,1.4,-10],cp:{pos:[5.9,0,15.4],yaw:0},open:['d0','gw'],
@@ -213,7 +213,7 @@ const WIND={id:'wind',key:'wind',title:'Crosswind',par:'Gold: no deaths, 50% acc
   enter(m,r){m.f.gw0=1;WIND.juno(m,r,'tied',-4.2,0,-33.8,2.3);if(!r)sfx.thunk(2);m.open('js');sfx.doorS();m.foe('t',-9.2,-28,{awake:1,slow:.55});m.foe('t',-10.4,-33.6,{t:'runner',awake:1,slow:.9});
    m.say('juno','Down here! Please do not shoot the clerk!')},
   tick(m){const c=m.people[0];if(!m.f.c)m.count=foes.filter(e=>e.state!=='dead'&&e.pos.z<-25&&!e.off).length||null;if(!m.f.c&&WIND.canFree(m)){m.f.c=1;m.count=null;m.goal=[-4.2,1.2,-33.8];m.obj('Untie Juno')}
-   if(c.mode==='follow'&&!m.f.k){m.f.k=1;ESC.reset(c);m.lines=[];m.goal=[10.9,1.4,-24.9];m.obj('Take Juno to the roof stairs');m.say('juno','You came over the roof? I thought I had imagined the last hour. I am Juno. I signed for those containers, and I never even opened one.');m.say('wren','Glad to have you, Juno. Kestrel, Rook has found us a helicopter. There is a pad above you. Get Juno there.');
+   if(c.mode==='follow'&&!m.f.k){m.f.k=1;ESC.reset(c);m.lines=[];m.line=null;m.goal=[10.9,1.4,-24.9];m.obj('Take Juno to the roof stairs');ACTS.play(m,'free');
     m.foe('t',3.2,-19.4,{awake:1,slow:1.4});m.foe('t',-.6,-14,{t:'runner',awake:1,slow:2});m.foe('t',5.6,-13.8,{t:'heavy',awake:1,slow:1.6});m.tip(IS_TOUCH?'Juno follows you and looks for cover when there is shooting':'Juno follows you, and looks for cover when there is shooting. E tells Juno to wait');
     m.use(10.9,-24.6,0,'Open the stair door',.4,()=>{m.open('st');sfx.doorS();m.goal=[10.9,UPY+1.4,-36.6];m.obj('Go up to the roof');WIND.roof(m)})}
    return!!m.f.go}},
@@ -229,7 +229,7 @@ const WIND={id:'wind',key:'wind',title:'Crosswind',par:'Gold: no deaths, 50% acc
      if(t<59)add(1,[[-11.8,-39.6,'runner'],[-10.6,-42.6,,.7],[-12,-41.2,,1.4]],'lf');if(t<42&&room()&&!f.w2){add(2,[[12.9,-61.6,,0,1],[12.8,-60.8,'heavy',1],[12.9,-59,'runner',0,-1]],'l2');m.say('wren','Two of them are running for the steps!')}if(t<25&&room())add(3,[[-11.8,-39.6,'marksman'],[-10.6,-42.6,'runner',.6],[12.9,-61.6,,0,1]]);if(t<9&&room())add(4,[[12.9,-61.6,'runner',0,-1],[-11.8,-39.6,,.5]]);
      if(t<26&&f.ht==null)f.ht=t;if(t<11&&!f.r){f.r=1;ROOK.post(m,0,PADY+20,-73,Math.PI);ROOK.mute=1;ROOK.auto=.6;m.say('rook','I have you, Kestrel. Point at them and I will do the rest.');m.tip(IS_TOUCH?'Aim at an enemy and tap the yellow button: Rook shoots':'Aim at an enemy and press E: Rook shoots')}
      if(t<=0){m.timer=null;f.l=1;m.obj('Cover Juno');m.say('rook','We are down. Juno first!');c.mode='follow';c.board=new V3(m.L.ox-1.75,PADY,HELI[1]+.5);c.path=null;c.on=0;m.goal=[-1.4,PADY+1.4,HELI[1]+.5]}}
-   if(f.l&&!f.j&&c.there){f.j=1;pop('Juno is aboard',true);c.mode='safe';c.root.visible=false;m.obj('Get in');m.use(-1.8,HELI[1]+.5,PADY,'Get in',.3,()=>{m.goal=null;m.lines=[];m.say('juno','They were never weapons. They were gate controllers, for the tidal barrier. With those, somebody inside can open it, and nobody outside can close it.');m.say('wren','Spring tide is at two o’clock. If Halden opens the barrier then, the old town is under four metres of sea.');m.say('rook','Then I suppose we are not going home. Turning north.');m.win()})}
+   if(f.l&&!f.j&&c.there){f.j=1;pop('Juno is aboard',true);c.mode='safe';c.root.visible=false;m.obj('Get in');m.use(-1.8,HELI[1]+.5,PADY,'Get in',.3,()=>{m.goal=null;m.win()})}
    return false}}]};
 // the roof door waits for both of you
 WIND.roof=m=>{const c=m.people[0];m.use(10.9,-36.3,UPY,'Open the roof door',.6,()=>{if(c.pos.distanceTo(P.pos)>7||c.pos.y<1.5){m.say('wren','Not without Juno, Kestrel.');WIND.roof(m)}else m.f.go=1})};

@@ -19,10 +19,7 @@ CAST = {
     'wren': (3, 'us', .95, 1), 'juno': (2, 'us', 1.02, 1), 'sable': (21, 'gb', .97, 1), 'bell': (25, 'gb', 1.06, 1), 'rook': (16, 'us', 1.03, 1),
     'marr': (29, 'us', 1.0, 1), 'reyne': (30, 'us', 1.0, 1), 'halden': (24, 'gb', 1.0, 1), 'crane': (22, 'gb', 1.0, .97), 'broker': (14, 'us', .95, .92),
     'marrow': (33, 'us', 1.0, 1), 'hat': (17, 'us', .92, 1), 'hare': (18, 'us', 1.06, 1.06), 'commodore': (27, 'gb', .95, .97), 'narrator': (26, 'gb', .98, 1),
-    'dealer': (5, 'us', 1.02, 1), 'door': (11, 'us', .98, .95), 'talk_for': (32, 'us', .95, 1), 'talk_lan': (35, 'us', 1.02, 1), 'talk_noo': (41, 'us', 1.05, 1)}
-# who stands in front of you instead of talking over the radio, and where
-NEAR = {'dealer', 'door', 'talk_for', 'talk_lan', 'talk_noo', 'hat', 'marrow', 'broker', 'crane', 'bell', 'narrator', 'reyne', 'marr'}
-NEAR_IN = {('sable', 'House Edge'), ('halden', 'Floodgate'), ('halden', 'Inside Job')}
+    'keeper': (20, 'gb', .86, .95), 'dealer': (5, 'us', 1.02, 1), 'door': (11, 'us', .98, .95), 'talk_for': (32, 'us', .95, 1), 'talk_lan': (35, 'us', 1.02, 1), 'talk_noo': (41, 'us', 1.05, 1)}
 RADIO = 'highpass=f=260,highpass=f=260,lowpass=f=3700,acompressor=threshold=-24dB:ratio=3:attack=4:release=90'
 SPEAKER = 'highpass=f=380,lowpass=f=3200,acompressor=threshold=-24dB:ratio=4:attack=4:release=90,aecho=0.9:0.7:90|170:0.28|0.16'
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
@@ -78,7 +75,19 @@ def level(x, want=.1):
     return np.where(np.abs(x) > .7, np.sign(x) * (.7 + .28 * np.tanh((np.abs(x) - .7) / .28)), x)
 
 
-def speak(model, who, mission, text, threads=2, speed=1.0):
+def tape(x):
+    """An old reel-to-reel: no highs, a little wow and flutter, hiss and crackle all the way through."""
+    x = np.concatenate([np.zeros(int(.3 * SR), np.float32), level(x), np.zeros(int(.35 * SR), np.float32)])
+    t = np.arange(len(x)) / SR
+    x = np.interp(np.arange(len(x)) + 26 * np.sin(t * 2 * np.pi * .9) + 3.5 * np.sin(t * 2 * np.pi * 7.3), np.arange(len(x)), x)
+    r = np.random.default_rng(len(x))
+    hiss = r.normal(0, .009, len(x))
+    for i in r.integers(0, len(x) - 200, int(len(x) / SR * 7)):
+        hiss[i:i + 60] += r.uniform(.04, .12) * np.exp(-np.arange(60) / 9) * r.choice([-1, 1])
+    return ffmpeg((np.tanh(x * 2.2) / 1.9 + hiss).astype(np.float32), '-af', 'highpass=f=240,lowpass=f=3100,lowpass=f=3100', '-f', 'f32le')
+
+
+def speak(model, who, how, text, threads=2, speed=1.0):
     sid, lang, rate, pitch = CAST[who]
     rate *= speed * (1.05 if text.endswith('!') else 1)
     parts = [p for p in re.split(r'…\s*', spoken(text)) if re.search(r'\w', p)]  # somebody stops to think: a real pause
@@ -91,10 +100,11 @@ def speak(model, who, mission, text, threads=2, speed=1.0):
     x = np.concatenate(out)
     if pitch != 1:
         x = np.interp(np.arange(0, len(x) - 1, pitch), np.arange(len(x)), x).astype(np.float32)
-    near = mission == 'Water Board' or who in NEAR or (who, mission) in NEAR_IN
-    if who in ('hare', 'commodore') or text.startswith('(loudspeaker)'):
+    if how == 'tape':
+        x = tape(x)
+    elif how == 'loudspeaker':
         x = ffmpeg(np.concatenate([x, np.zeros(int(.25 * SR), np.float32)]), '-af', SPEAKER, '-f', 'f32le')
-    elif not near:
+    elif how == 'radio':
         x = ffmpeg(x, '-af', RADIO, '-f', 'f32le')
     return level(x)
 
@@ -107,7 +117,7 @@ def save(x, path):
 def lines():
     with open(os.path.join(HERE, 'lines.csv'), encoding='utf-8-sig', newline='') as f:
         for r in csv.DictReader(f):
-            yield r['Mission'], r['File name'].rsplit('-', 1)[0], r['Line'], r['File name']
+            yield r['How'], r['File name'].rsplit('-', 1)[0], r['Line'], r['File name']
 
 
 if __name__ == '__main__':
@@ -117,7 +127,7 @@ if __name__ == '__main__':
         sys.exit('Not in the dictionary, add to voice/words-*.txt: ' + ', '.join(f'{w} ({k})' for k, w in gone))
     todo = [q for q in lines() if not os.path.exists(os.path.join(HERE, q[3]))]
     todo = sorted(todo, key=lambda q: CAST[q[1]][1])  # one dictionary after the other
-    for mission, who, text, name in todo[part - 1::of]:
-        x = speak(sys.argv[1], who, mission, text, max(1, (os.cpu_count() or 2) // of))
+    for how, who, text, name in todo[part - 1::of]:
+        x = speak(sys.argv[1], who, how, text, max(1, (os.cpu_count() or 2) // of))
         save(x, os.path.join(HERE, name))
         print(f'{len(x) / SR:5.1f}s {name} {text}', flush=True)

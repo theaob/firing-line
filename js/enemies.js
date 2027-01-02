@@ -174,6 +174,8 @@ function think(e,dt){GN=e.z;e.seeT-=dt;if(e.seeT<=0){e.seeT=.1;const y=e.pos.y+1
   const tp=e.ready0?0:Math.atan2(P.pos.y+P.h*.62-1.4-e.pos.y,Math.max(.5,d));e.pit+=(tp-e.pit)*Math.min(1,dt*10);
   if(e.spd>2){e.stepT-=e.spd*dt;if(e.stepT<=0){e.stepT=e.K.armour?1.15:1.5;at(e.pos,()=>e.K.armour?sfx.stomp():sfx.step(),e.K.armour?11:3)}}}
 function nudge(e,x,z){if(!GN.b[cellOf(e.pos.x+x,e.pos.z)])e.pos.x+=x;if(!GN.b[cellOf(e.pos.x,e.pos.z+z)])e.pos.z+=z}
+// while a scene is on, patrols go on walking and everybody else holds still: nobody sees, shoots or is shot at
+function standBy(e,dt){if(e.act){e.act(e,dt);return}if(e.state==='dead'&&e.dead<1||e.state==='patrol'){e.seeT=1;e.see=e.seeC=false;e.sus=0;updateFoe(e,dt);e.see=e.seeC=false;e.sus=0;return}if(e.state==='dead')return;e.burst=0;e.want=0;e.spd*=Math.pow(.01,dt);if(e.beam)laser(e,false);poseFoe(e,dt)}
 function updateFoe(e,dt){if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.mat.emissive.setHex(FOE_EM)}e.flinch=Math.max(0,e.flinch-dt*5);e.kick=Math.max(0,(e.kick||0)-dt*12);
   if(e.doze>0)stepDoze(e,dt);if(e.asleep)dreams(e,dt);if(e.state==='dead'){if(e.pos.y>e.z.y){e.vy=(e.vy||0)+18*dt;e.pos.y=Math.max(e.z.y,e.pos.y-e.vy*dt);e.root.position.y=e.pos.y}if(e.dead>=1)return;const was=e.dead;e.dead=Math.min(1,e.dead+dt*1.9);const k=e.dead,f=k*k*(2.2-1.2*k);if(was<.75&&k>=.75)at(e.pos,()=>sfx.body());e.spd*=.9;e.c+=(.25-e.c)*Math.min(1,dt*6);poseFoe(e,dt);
     e.body.rotation.x=e.fall*f*(Math.PI/2-.06);e.body.rotation.z=e.side*f;e.body.position.y=.13*f;e.arms.rotation.x-=.7*f;e.head.rotation.x+=e.fall*.3*f;e.shadow.scale.set(.6+.3*f,1,.6+1.2*f);e.shadow.position.z=e.fall*.75*f;return}

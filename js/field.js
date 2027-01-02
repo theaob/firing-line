@@ -25,7 +25,7 @@ function mkCharge(B,x,y,z,ry,o={}){const g=new THREE.Group(),k=o.k||1;g.position
   const led=[0xff3a2a,0x5affa0].map(c=>{const q=new THREE.Mesh(new THREE.SphereGeometry(.024,10,8),new THREE.MeshBasicMaterial({color:c}));q.position.set(.2,.125,.14);q.userData.noInk=true;g.add(q);return q});
   toonify(g);casts(g);B.L.live.add(g);const c={g,led,face,p:g.position,off:false};c.set=off=>{c.off=off;led[0].visible=!off;led[1].visible=off;face.visible=!off};c.set(false);(B.L.charges=B.L.charges||[]).push(c);return c}
 // the clock of a mission stage: shows on every live charge, ticks when you are close, and goes off at nought
-function chargeTick(m,dt,why){if(m.timer==null)return;const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);chargeClock(fmtT(s));let near=99,c0=null;for(const c of m.L.charges){if(c.off)continue;c.led[0].visible=(m.timer%1)<.5;const d=c.p.distanceTo(P.pos);if(d<near){near=d;c0=c}}
+function chargeTick(m,dt,why){if(m.timer==null||SCN.hold)return;const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);chargeClock(fmtT(s));let near=99,c0=null;for(const c of m.L.charges){if(c.off)continue;c.led[0].visible=(m.timer%1)<.5;const d=c.p.distanceTo(P.pos);if(d<near){near=d;c0=c}}
   if(s!==was&&s>0){if(s<=10)sfx.tock(true);else if(near<9)at(c0.p,()=>sfx.tock(false),4)}
   if(s!==was&&s===30)m.say('wren','Thirty seconds, Kestrel!');
   if(m.timer<=0&&A.state==='fight'){m.timer=null;const p=c0?c0.p.clone():P.pos.clone();boom(p,{k:3});flashA=1;flashH=.5;flashR=.7;m.over(false,why||'The charge went off')}}

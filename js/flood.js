@@ -149,7 +149,7 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
   L.pit.offset.set(Math.sin(clock*.2)*.05,clock*.03%1);for(const[i,g]of L.bcn.entries()){g.rotation.y=clock*3.4+i;g.visible=i<2?FLOOD.left(w)>0||m.i<1:m.i>=3&&A.state==='fight'}
   for(const[i,q]of L.wheels.entries()){const u=m.f['u'+i],t=m.f['w'+i]?11:u?(u.k||0)/u.hold*11:0;q.a+=(t-q.a)*Math.min(1,dt*8);q.g.rotation.x=(i?-1:1)*q.a}
   if(m.i>=3&&m.people[0].mode==='held'){const c=m.people[0];c.yaw+=angD(Math.atan2(-(P.pos.x-c.pos.x),-(P.pos.z-c.pos.z)),c.yaw)*Math.min(1,dt*3);c.ty=c.yaw}
-  if(m.timer!=null&&A.state==='fight'){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%4===0)sfx.stormS();if(s<=10&&s>0)sfx.tock(true);if(s===30)m.say('wren','Thirty seconds, Kestrel!')}if(m.timer<=0){m.timer=null;sfx.wave(1.4);m.over(false,'The sea came in')}}},
+  if(m.timer!=null&&A.state==='fight'&&!SCN.hold){const was=Math.ceil(m.timer);m.timer=Math.max(0,m.timer-dt);const s=Math.ceil(m.timer);if(s!==was){if(s%4===0)sfx.stormS();if(s<=10&&s>0)sfx.tock(true);if(s===30)m.say('wren','Thirty seconds, Kestrel!')}if(m.timer<=0){m.timer=null;sfx.wave(1.4);m.over(false,'The sea came in')}}},
  // where to go next in the hall: the nearest gate still open
  near(m){let b=null,bd=1e9;for(const[i,G]of GATES.entries())if(!m.def.w.got[i]){const d=Math.hypot(9.8-m.lx,G.z-m.lz)+Math.abs(G.y-m.ly)*4;if(d<bd){bd=d;b=[10.4,G.y+1.2,G.z]}}return b},
  wave(m,n){if(!m.L.doors.nf.open){m.open('nf');at(m.L.doors.nf.home,()=>sfx.doorS(),14)}for(const[x,z,t,s]of n)m.foe('h',x,z,{awake:1,t,slow:s})},
@@ -161,7 +161,7 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
  stages:[
  {name:'Barrier road',obj:'Get to the gate hall',goal:[-4.9,1.4,18.4],cp:{pos:[0,0,58.6],yaw:0},
   enter(m,r){if(!r)m.def.w.got=[0,0,0];m.def.w.got.fill(0);m.f.snapG=1;FLOOD.hal(m,null);m.foe('r',-3.2,32.6,{yaw:.3,look:.2,route:[[-3.4,33],[3,31.8]]});m.foe('r',5.6,27.2,{t:'heavy',yaw:0,look:.5});m.foe('r',-7.4,25.8,{t:'runner',yaw:-.4,look:0,route:[[-7.4,26],[-7.6,35.4]]});m.foe('r',-3.6,20.4,{yaw:0,look:0,route:[[-3.8,20.2],[2.6,20]]});
-   m.say('rook','This is as close as I can put her down in this wind. I will be back when it lets me.');m.say('wren','The gate hall is along the road, Kestrel. Four of them outside, and the storm will cover your steps.');
+   m.say('wren','The gate hall is along the road, Kestrel. Four of them outside, and the storm will cover your steps.');
    m.use(-4.9,18.5,0,'Open the hall door',.6,()=>{m.f.go=1})},
   tick(m){return!!m.f.go}},
  {name:'Gate hall',obj:'Pull out the three controllers',cp:{pos:[-4.9,0,19.3],yaw:0,nades:1},open:['hd'],
@@ -189,9 +189,13 @@ const FLOOD={id:'flood',key:'flood',title:'Floodgate',par:'Gold: no deaths, 50% 
   tick(m,dt){const f=m.f,T0=CLK(105);if(m.timer!=null){let b=null,bd=1e9;for(const i of[0,1])if(!f['w'+i]){const d=Math.abs(m.lx-(i?12.9:-12.9));if(d<bd){bd=d;b=[i?13.3:-13.3,FG+1.4,-70]}}m.goal=b;
     const el=T0-m.timer,add=(k,l,d)=>{f['a'+k]=1;for(const q of d||[])if(!m.L.doors[q].open){m.open(q);at(m.L.doors[q].home,()=>sfx.doorS())}for(const[x,z,t,s]of l)m.foe('t',x,z,{awake:1,t,slow:s})};
     if(!f.a1&&el>5)add(1,[[-11.7,-45.6,,.2],[-12.6,-46.4,'runner',.4],[-10.6,-45.8,,1]]);if(!f.a2&&(el>32||f.w0||f.w1)&&m.about()<4)add(2,[[-11.7,-45.6,'bulwark',.2],[-10.6,-46,'runner',.8]],['dl','dr']);if(!f.a3&&el>62&&m.about()<4)add(3,[[-11.7,-45.6,'heavy',.2],[-12.6,-46.4,,.6],[-10.6,-45.8,'runner',.9]])}
-   return false}}],
+   return!!f.ar&&!SCN.hold}},
+ // the charges under the tower have gone off: across the deck before it goes too
+ {name:'Way out',obj:'Get Halden out',goal:[0,FG+1.4,-60],cp:{pos:[.3,FG,-73.4],yaw:Math.PI},open:['hd','nd','cl','cr','of'],
+  enter(m,r){m.f.snapG=1;m.def.w.got.fill(1);m.timer=null;m.useAt=null;m.extra=[];m.count=null;for(const e of[...foes])if(e.state!=='dead')ACTS.gone(e);FLOOD.hal(m,null);m.f.t=0;m.f.lim=S.diff==='easy'?17:S.diff==='hard'?10.5:13;m.say('wren','Out, out, out! Back over the storm deck!')},
+  tick(m,dt){const f=m.f;f.t+=dt;if(m.lz>-61)m.goal=[1.8,FG+1.4,-51];if(m.lz>-54.6){m.win();return false}if(f.t>f.lim)m.over(false,'The tower went into the sea, and you with it');return false}}],
  wheel(m,i){m.f['w'+i]=1;sfx.gate();m.shake=.012;if(!(m.f.w0&&m.f.w1)){pop('One sluice shut',true);m.say('juno','That is one of them. The other side, quick!');m.obj('Turn the other wheel');return}
   m.timer=null;pop('The barrier is shut',true);m.lines=[];m.say('juno','They are shut. They are both shut! The water is stopping.');for(const e of foes)if(e.state!=='dead')e.off=true,setState(e,'cover',99);
   for(const e of foes)if(e.state!=='dead'&&e.pos.distanceTo(P.pos)>3){downFoe(e,new V3(0,0,1),'Surrendered',false);A.kills--}
-  m.goal=[0,FG+1.4,-75.2];m.obj('Arrest Commander Halden');m.use(0,-74.9,FG,'Open the office',.5,()=>{m.open('of');sfx.doorS();m.goal=[0,FG+1.2,-77.1];m.say('halden','You have no idea how much money is standing behind me.');
-   m.use(0,-77.1,FG,'Arrest Halden',1.4,()=>{const c=m.people[0];putCiv(c,'tied',0,FG,-77.1,Math.PI);c.mode='held';c.c=1.25;sfx.twist();m.goal=null;m.lines=[];m.say('wren','Commander Halden, this is Wren. You are off shift.');m.say('halden','They leave Port Aster at four, on the night express. Ask them who gave the orders. I only opened the doors.');m.say('juno','The old town never even woke up.');m.say('wren','Then let it sleep. Kestrel, how do you feel about trains?');m.win()});m.useAt.y=FG})}};
+  m.goal=[0,FG+1.4,-75.2];m.obj('Arrest Commander Halden');m.use(0,-74.9,FG,'Open the office',.5,()=>{m.open('of');sfx.doorS();m.goal=[0,FG+1.2,-77.1];
+   m.use(0,-77.1,FG,'Arrest Halden',1.4,()=>{sfx.twist();m.goal=null;m.lines=[];m.line=null;m.f.ar=1;ACTS.play(m,'talk')});m.useAt.y=FG})}};

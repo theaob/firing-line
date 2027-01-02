@@ -46,7 +46,7 @@ renderer.autoClear=false;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x1c2348);
 scene.fog=new THREE.Fog(0x1c2348,18,80);
-const cam=new THREE.PerspectiveCamera(74,1,0.05,200);cam.rotation.order='YXZ';
+const cam=new THREE.PerspectiveCamera(74,1,0.05,320);cam.rotation.order='YXZ';
 const vmScene=new THREE.Scene();
 const vmCam=new THREE.PerspectiveCamera(66,1,0.01,10);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}

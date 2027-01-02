@@ -2,6 +2,15 @@
 // Plain scripts sharing one global scope, loaded in the order listed in index.html.
 // Local coordinates: the ship sails towards -z, starboard is +x. Car deck y 0, catwalk 3.3, passenger deck 6, bridge 7.8.
 const FERRY_X=500;
+// a fuel truck, the same size as the other trucks
+function tanker(B,x,z){B.model(x,0,z,0,g=>{const cyl=(r,l,m,u,y)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,26).rotateX(Math.PI/2),mt(m));q.position.set(0,y,u);g.add(q);return q};cyl(1.06,4.9,0xe7e4ee,1.0,1.98);for(const u of[-1.46,3.46]){const q=cyl(1.0,.16,0xb9c1d6,u,1.98);q.scale.set(1,1,1)}for(const u of[-.7,1,2.7])cyl(1.085,.1,0x8f98ba,u,1.98).userData.noInk=true;
+    for(const k of[-1,1]){bm(.03,.3,4.8,mt(0xff7a2a),k*1.055,2.1,1.0,g);bm(.1,.5,4.6,mt(0x3a3f5c),k*.9,1.0,1.0,g)}bm(.5,.1,4.3,mt(0x3a3f5c),0,3.06,1,g);for(const u of[-.4,1,2.4]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.26,.28,.16,16),mt(0x3a3f5c));q.position.set(0,3.14,u);g.add(q)}
+    bm(2.1,.3,6.7,mt(0x3a3f5c),0,.7,.05,g);bm(2.2,.16,.1,mt(0x3a3f5c),0,.55,3.5,g);bm(1.5,.5,.3,mt(0xc8503a),0,1.05,3.5,g);for(const k of[-.45,0,.45]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,12).rotateX(Math.PI/2),mt(0xd9a441));q.position.set(k,1.05,3.7);g.add(q)}
+    for(let i=0;i<7;i++)bm(.5,.035,.04,mt(0xb9c1d6),-.55,1.35+i*.28,3.58,g);for(const k of[-.8,-.3])bm(.04,2,.04,mt(0xb9c1d6),k,2.2,3.58,g);
+    ext([[1.62,.5],[3.4,.5],[3.5,.9],[3.44,1.5],[3.1,2.45],[1.62,2.55]],2.2,mt(0xc8503a),g,.06);ext([[3.5,1.5],[3.16,2.34],[3.06,2.34],[3.38,1.48]],1.9,mt(GLASS),g,.01);
+    for(const k of[-1,1]){bm(.03,.62,.8,mt(GLASS),k*1.11,1.9,-2.4,g);bm(.4,.2,.06,mb(0xfff0c0),k*.75,.95,-3.5,g);bm(.16,.3,.06,mb(0xe0483a),k*1.0,.75,3.52,g)}
+    wheels(g,[2.5,-1.5,-2.5],1.04,.46)});B.sign('FUEL',x-1.1,2.1,z+1,-Math.PI/2,1.7,.56,'#1a0d04','#ffc23c');
+  B.solid(x-1.2,0,z-1.55,x+1.2,3.1,z+3.55);B.solid(x-1.1,0,z-3.5,x+1.1,2.55,z-1.55);B.shade(x,.012,z,3,8)}
 function buildFerry(){return buildLevel(FERRY_X,B=>{const{b,d,solid,model,sign,rail,door,shade,L,X}=B;
 const tx=(w,h,f)=>ctex(w,h,f,1),
  plate=(c,l)=>tx(256,256,(g,w,h)=>{speckle(g,w,h,c,260,.035);g.strokeStyle=l;g.lineWidth=3;g.strokeRect(1,1,w-2,h-2);g.fillStyle=l;for(const x of[14,w/2,w-14])for(const y of[14,h-14]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}}),
@@ -69,7 +78,7 @@ for(let i=0;i<3;i++)d(-7.9,3.32,25.9-i*.8,-7.7,3.325,26.4-i*.8,YE,{hit:false});
 // the rest of the traffic
 car(B,-3.4,41,false,0x5f8fd0);truck(B,-3.4,31.4,false,'PORT ASTER ICE','#4f86c9',0x4f86c9);car(B,-3.3,21.6,false,0xf0c04a);car(B,-3.5,15.2,false,0x8d6bb8);
 car(B,1.4,38.6,false,0x5fae8a);car(B,1.5,28.6,false,0xe7e2ee);van(B,1.4,20.2,false,0x4f78c4);
-truck(B,6.5,40.4,false,'SALT & TIDE','#c8503a',0xc8503a);car(B,6.5,31.4,false,0x47507c);car(B,6.4,25,false,0xe98a4a);car(B,6.5,17.4,false,0x7fb069);
+tanker(B,6.5,40.4);car(B,6.5,31.4,false,0x47507c);car(B,6.4,25,false,0xe98a4a);car(B,6.5,17.4,false,0x7fb069);
 b(-.5,0,13.6,1.9,1.15,14.6,crateM,{kind:'wood'});b(-6.3,0,17.8,-5.4,1.1,18.9,0x5f8f5a);
 /* ---- stairwell, port side ---- */
 b(-9,3,9.3,-5.6,3.3,9.7,tm(deckT,2,.3));for(let i=0;i<9;i++)b(-9,3,8.94-i*.36,-5.6,3.6+i*.3,9.3-i*.36,i%2?0x7a86b4:0x6f7ba6);
@@ -167,18 +176,18 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
   w.rain=makeRain(IS_TOUCH?420:800,[[o-9.6,-1,10,o+9.6,5.9,45.7],[o-9.5,2,-25.3,o+6.2,9.3,10],[o-12.2,7,-61.5,o+12.2,10.9,-46.7]]);L.root.add(w.rain);
   // everything that turns when the ship does
   const E=w.env=new THREE.Group();E.position.set(o,0,-55);L.root.add(E);
-  nightSky(E);
+  {const n=nightSky(E);n.sk.geometry.dispose();n.sk.geometry=new THREE.CylinderGeometry(178,178,30,48,1,true,Math.PI*1.5+.85,Math.PI*2-1.7)} // open sea to port, the city everywhere else
   const H=w.wall=new THREE.Group(),bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);H.add(q);return q};
   const wm=new THREE.MeshToonMaterial({color:new THREE.Color(0x8f98ba).convertSRGBToLinear(),gradientMap:grad});bx(150,9,8,0,.5,0,wm);bx(150,1,8.6,0,5.4,0,mb(0xc7cde2));for(let i=-9;i<=9;i++){bx(1.4,8,1,i*7.6,.2,4.4,wm);bx(.5,2.4,.5,i*7.6,6.8,3,mb(0x3a4170));bx(.8,.5,.8,i*7.6,8.1,3,mb(i%2?0xff5a4a:0xffe2a8))}
   const lt=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.8,16,16),new THREE.MeshBasicMaterial({color:0xf3efe8}));lt.position.set(30,12,0);H.add(lt);for(const y of[8,14])bx(4.6,1.6,4.6,30,y,0,mb(0xc8503a));bx(2.6,2.2,2.6,30,21,0,mb(0xffe9a0));bx(3.2,.6,3.2,30,22.4,0,mb(0xc8503a));E.add(H);
   L.root.traverse(q=>{if(q.isMesh)q.updateMatrixWorld()})},
  scenery(m,dt,w){w.rain.material.uniforms.t.value=clock%1000;w.rain.material.uniforms.c.value.copy(cam.position);w.sea.material.map.offset.y=(clock*.055)%1;w.sea.material.map.offset.x=Math.sin(clock*.1)*.02;
-  const h=m.timer!=null?1-m.timer/60:A.state==='won'?1.15:0;m.turn+=(h-m.turn)*Math.min(1,dt*1.5);const e=m.turn*m.turn*(3-2*Math.min(1,m.turn));w.env.rotation.set(-m.rockP,-e*1.25,-m.rockR);w.sea.rotation.set(-m.rockP,0,-m.rockR);w.wall.position.set(0,-3,-(m.i>=7?118-m.turn*48:m.i>=6?122:150));w.wall.visible=m.i>=5;
+  const h=m.timer!=null?1-m.timer/60:A.state==='won'||m.f.end0?1.15:0;m.turn+=(h-m.turn)*Math.min(1,dt*1.5);const e=m.turn*m.turn*(3-2*Math.min(1,m.turn));w.env.rotation.set(-m.rockP,-e*1.25,-m.rockR);w.sea.rotation.set(-m.rockP,0,-m.rockR);w.wall.position.set(0,-3,-(m.i>=7?118-m.turn*48:m.i>=6?122:150));w.wall.visible=m.i>=5;
   if(m.cap&&m.cap.mode==='tied')m.cap.head.rotation.x=.25+Math.sin(clock*1.3)*.06},
  stages:[
  {name:'Stern ramp',obj:'Get past the two lookouts',goal:[5.4,1.4,64],cp:{pos:[1.4,0,77.2],yaw:-.25},
   enter(m){m.foe('deck',-1.7,50.4,{yaw:.25});m.foe('deck',4.2,51.5,{t:'runner',look:0,route:[[4.4,47.6],[4.2,51.8],[1.4,49]]});m.deckCrew(true);
-   m.say('wren','Kestrel, you are aboard the Northern Lantern. Black Tide took her twenty minutes ago.');m.say('wren','Two lookouts past that windbreak, and nobody has seen you. Your silencers are on. Take your time.');
+   m.say('wren','Two lookouts past that windbreak, and nobody has seen you. Your silencers are on. Take your time.');
    m.tip(IS_TOUCH?'Push the stick gently to walk quietly':'Hold Shift to walk quietly · F takes the silencer off')},
   tick(m){if(m.lz<63.5)m.goal=[0,1.4,45];if(!m.f.k&&!m.alive()){m.f.k=1;m.obj('Go forward to the car deck')}return m.lz<45.2}},
  {name:'Car deck',obj:'Clear the car deck',goal:[0,1.4,14],cp:{pos:[-6.4,0,48.4],yaw:-.55},
@@ -188,7 +197,7 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
    m.count=n||null;if(m.goal&&m.lz<30)m.goal=null;return m.f.more&&n===0}},
  {name:'The climb',obj:'Find another way up',goal:[-8,3.6,27],cp:{pos:[-1,0,17.5],yaw:2.6},open:['hatch'],
   enter(m){m.say('wren','They welded the stairwell shut. There is a catwalk on the port side, above the white van.');m.tip(IS_TOUCH?'Car, van roof, then hold Jump to crouch-jump':'Car, van roof, then crouch-jump: jump and hold crouch')},
-  tick(m){if(m.lz<27.2&&m.ly>3&&!m.f.up){m.f.up=1;m.goal=[-7.6,7,5];m.obj('Reach the passenger deck')}return m.ly>5&&m.lz<7.2}},
+  tick(m){if(m.lz<27.2&&m.ly>3&&!m.f.up){m.f.up=1;m.goal=[-7.6,7,5];m.obj('Reach the passenger deck')}if(!(m.ly>5&&m.lz<7.2))return false;if(!m.f.bl){m.f.bl=1;ACTS.play(m,'blast');return false}return true}},
  {name:'Passenger lounge',obj:'Cross the lounge',goal:[-1,7.2,-12],cp:{pos:[-7.7,6,4.9],yaw:0},open:['hatch'],
   enter(m){clearFoes();m.power=true;m.foe('lounge',-2.6,-13.5,{yaw:-1.2});m.foe('lounge',3.6,-10.6,{t:'runner',yaw:0,look:-.6,route:[[-.2,-11],[4.6,-10.4]]});m.say('wren','Lounge ahead. Passengers are locked in the forward cabins, so anyone standing is hostile.')},
   tick(m,dt){if(!m.f.dark){if(m.lz<-5.5||m.alive()===0||(foes.some(e=>e.state!=='patrol')&&(m.f.w=(m.f.w||0)+dt)>5)){m.f.dark=1;m.f.t=0;m.power=false;sfx.powerDown();m.obj('Hold the lounge');m.goal=null;m.say('wren','They cut the power! Get behind something. Both doors at the far end.')}return false}
@@ -204,15 +213,15 @@ const FERRY={id:'ferry',title:'Night Ferry',par:'Gold: no deaths, 50% accuracy, 
  {name:'Bridge',obj:'Breach the bridge',goal:[3.7,9,-49],cp:{pos:[5.6,7.8,-47.3],yaw:.7},open:['hatch','star'],
   enter(m){m.captain('tied');m.foe('bridge',-4.2,-53.4,{yaw:.3,off:1});m.foe('bridge',3.9,-57.6,{yaw:.9,off:1,t:'runner'});m.foe('bridge',-6,-56.8,{yaw:-.9,off:1,t:'heavy'});m.say('wren','Three inside, watching the captain and not the door. Go in when you are ready, and watch your fire.');
    m.use(3.7,-48.4,7.8,'Breach the bridge',0,()=>{m.open('br');sfx.doorS();m.drop('outer');m.f.o=1;m.goal=null;m.obj('Take the bridge');for(const e of foes)e.off=false})},
-  tick(m){if(!m.f.o)return false;m.count=m.alive()||null;if(!m.alive()&&!m.f.c){m.f.c=1;m.goal=[0,9.2,-58.6];m.obj('Free the captain');m.use(0,-58.6,7.8,'Cut the captain loose',1.6,()=>{m.f.go=1})}return m.f.go}},
+  tick(m){if(!m.f.o)return false;m.count=m.alive()||null;if(!m.alive()&&!m.f.c){m.f.c=1;m.goal=[0,9.2,-58.6];m.obj('Free the captain');m.use(0,-58.6,7.8,'Cut the captain loose',1.6,()=>{m.f.go=1;m.goal=null;sfx.snip();ACTS.play(m,'meet')})}return m.f.go}},
  {name:'Hold the bridge',obj:'Hold until the ferry turns',cp:{pos:[1.4,7.8,-57.6],yaw:Math.PI},open:['hatch','star','br'],
   enter(m){m.captain('helm');m.timer=60;m.f.q=[[52,'ba','bridge',[[-6.6,-47.6],[-8.4,-47.4,'runner']]],[40,'bp','bridge',[[-10,-55.4,'heavy'],[-10,-57.4]]],[27,'bs','bridge',[[10,-55.4,'runner'],[10,-57.4]]],[14,null,'bridge',[[-6.6,-47.6,'heavy'],[-10,-57.4,'runner']]]];
-   m.say('marr','They locked her on course for the harbour wall! Give me a minute at the wheel.');m.say('wren','Movement on both wings. Pick your cover, you have a few seconds.')},
+   m.say('wren','Movement on both wings. Pick your cover, you have a few seconds.')},
   tick(m,dt){m.timer=Math.max(0,m.timer-dt);const q=m.f.q[0];m.f.idle=m.alive()?0:(m.f.idle||0)+dt;
    // a cleared room does not stay quiet for long: the next lot come early, and if they run out two more try the wings
    if(!q&&m.f.idle>3&&m.timer>9)m.f.q.push([99,null,'bridge',m.timer%2>1?[[10,-55.4],[10,-57.4,'runner']]:[[-10,-55.4],[-6.6,-47.6,'runner']]]);
    if(q&&(m.timer<=q[0]||m.f.idle>3.5&&m.timer<53)&&m.alive()<=3){m.f.q.shift();if(q[1]){m.open(q[1]);sfx.doorS()}for(const[x,z,t]of q[3])m.foe(q[2],x,z,{awake:1,t})}
    for(const[t,w,l]of[[44,'marr','She is answering. Slowly!'],[28,'wren','Harbour wall, four hundred metres. Keep them off the captain.'],[12,'marr','Come on, old girl. Come on...']])if(m.timer<t&&!m.f['l'+t]){m.f['l'+t]=1;m.say(w,l)}
-   if(m.timer<=0){sfx.horn();m.say('marr','She is clear! We are clear!');m.win();return false}}}],
+   if(m.timer<=0){sfx.horn();m.win();return false}}}],
  // who patrols the car deck, with the way each one looks when he stops; off = not listening yet, so the fight on the stern stays small
  crew:[[-1,29,[[-1,24.5],[-1,28.5]],'runner',0],[3.9,27,[[3.9,30],[3.9,23]],,1.4],[-5.8,27,[[-5.8,33],[-5.8,25]],,-1.4],[4,15.4,[[4,15.4],[3.7,12.4]],'marksman',-1.3],[-1.6,11.8,[[3,11.8],[-3.4,11.8]],'heavy',1.3]]};

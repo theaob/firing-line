@@ -205,22 +205,19 @@ if(!IS_TOUCH)addEventListener('beforeunload',e=>{if(locked){e.preventDefault();e
 let ctrlT=-1e9,lockTry=false;
 // Mouse first, full screen once it is caught: one click is good for both only in that order. Right after Esc the browser refuses
 // the mouse for about a second, so a refusal is tried once more before the player is told
-function lock(){initAudio();const ask=o=>{try{return Promise.resolve(canvas.requestPointerLock(o))}catch(e){return Promise.reject(e)}};
+function lock(){initAudio();if(document.pointerLockElement===canvas){setLocked(true);return} // still caught from the mission before
+  const ask=o=>{try{return Promise.resolve(canvas.requestPointerLock(o))}catch(e){return Promise.reject(e)}};
   lockTry=true;ask({unadjustedMovement:true}).catch(()=>ask()).catch(()=>new Promise(r=>setTimeout(r,1300)).then(()=>locked||ask())).then(()=>{lockTry=false},()=>{lockTry=false;lockFail()})}
 function lockFail(){$('warn').textContent='The browser blocked mouse capture here. Open the page on its own tab and try again.'}
 $('go').addEventListener('click',()=>IS_TOUCH?touchStart():lock());
 $('cpt').addEventListener('click',()=>{if(!A.on||A.mode!=='mission')return;A.state==='fight'?MS.goCp(MS.cp):MS.retry();lock()});
-$('mode').addEventListener('click',()=>{A.on?arenaLeave():arenaEnter();IS_TOUCH?touchStart():lock()});
 
-canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH)lock()});
+canvas.addEventListener('click',()=>{if(!locked&&!IS_TOUCH&&inBrief()){if(performance.now()-MS.briefT>500)$('bgo').click()}else if(!locked&&!IS_TOUCH)lock()});
 document.addEventListener('pointerlockerror',()=>{if(!lockTry)lockFail()});
-let afterLock=null;
-// straight to the briefing of the mission after this one
-function goNext(){const n=nextMission();if(!n)return;if(IS_TOUCH||!document.pointerLockElement){toMenu();MS.brief(n)}else{afterLock=n;document.exitPointerLock()}}
-// what the pause screen says in the middle of a mission
-function pauseText(){const m=!locked&&!IS_TOUCH&&A.on&&A.mode==='mission',L=document.querySelector('.lede');L.dataset.t=L.dataset.t||L.textContent;L.textContent=m?`${MS.def.title}, ${MS.S.name.toLowerCase()}. ${A.state==='fight'?'Now: '+$('objt').textContent+'.':''}`:L.dataset.t;$('cpt').style.display=m?'':'none';if(m)$('cpt').textContent=A.state==='won'?'Play again':'Restart from checkpoint'}
-function setLocked(l){locked=l;$('menu').style.display=locked?'none':'grid';document.body.classList.toggle('paused',!locked);$('go').textContent=locked?'':(A.on||R.active||R.count>0?'Resume':'Enter the range');if(!locked)showDiff();$('mode').textContent=A.on?'Back to the range':'Combat test';$('mlist').style.display=A.on?'none':'';pauseText();if(!locked){VOICE.hush();for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
-document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){setLocked(document.pointerLockElement===canvas);if(!locked&&afterLock){const n=afterLock;afterLock=null;if(A.on)arenaLeave();setLocked(false);MS.brief(n)}if(locked){$('warn').textContent='';goFull()}}});
+// on to the briefing of the mission after this one; the mouse stays caught. After the last one, back to the menu
+function goNext(){const n=nextMission();if(!n){toMenu();if(document.pointerLockElement)document.exitPointerLock();return}arenaLeave();setLocked(false);MS.brief(n)}
+function setLocked(l){locked=l;$('menu').style.display=locked||inBrief()||inDebug()?'none':'grid';document.body.classList.toggle('paused',!locked);STORY.hint();if(locked)document.body.classList.remove('story');else{showDiff();VOICE.hush();for(const k in K)K[k]=false;mouseDown=false;adsWant=false;J.on=false;J.x=J.y=0;TS.crouch=false;TS.jumpId=null;touchUI();menuUI()}}
+document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH){if(inBrief()){STORY.hint();return}setLocked(document.pointerLockElement===canvas);if(locked){$('warn').textContent='';goFull()}}});
 document.addEventListener('mousemove',e=>{if(!locked)return;const m=S.sens*.022*DEG*Math.tan(cam.fov*DEG/2)/Math.tan(HIP_FOV*DEG/2);const[mx,my]=TILT.aim(e.movementX,e.movementY);P.yaw-=mx*m;P.pitch=Math.max(-89*DEG,Math.min(89*DEG,P.pitch-my*m));vmSway.x+=e.movementX*m;vmSway.y+=e.movementY*m});
 document.addEventListener('mousedown',e=>{if(!locked)return;if(SCN.hold){if(e.button===0)SCN.click();return}if(e.button===0){mouseDown=true;shotThisPress=false}if(e.button===2){adsWant=S.adsToggle?!adsWant:true;if(cur.ads)sfx.aim()}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2&&!S.adsToggle)adsWant=false});
@@ -229,7 +226,7 @@ document.addEventListener('wheel',e=>{if(locked&&!SCN.wheel(e.deltaY))nextGun(e.
 addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventDefault();if(e.code!=='Escape'&&SCN.key(e))return;if(e.repeat&&e.code==='Space')return;if(e.key==='Control'&&!ctrlSafe()){if(clock-ctrlT>6){ctrlT=clock;msg('Crouch with C. In a window, Ctrl + W closes the tab',3)}return}K[e.code]=true;
   if(e.code==='KeyE'&&!e.repeat)MS.tap=true;
   if(e.code==='Space')jumpQ=true;
-  if(e.code==='KeyR')startReload();
+  if(e.code==='KeyR')wonIt()?e.repeat||restartRound():startReload();
   if(e.code==='KeyF'&&!e.repeat)toggleSil();if(e.code==='KeyT'&&!e.repeat)FL.toggle();
   if(e.code==='KeyG'&&!e.repeat)throwNade();
   if(e.code==='Digit1')switchTo(WEP.rifle);
@@ -238,9 +235,9 @@ addEventListener('keydown',e=>{if(!locked)return;if(e.code!=='Escape')e.preventD
   if(e.code==='Digit4')switchTo(WEP.shotgun);
   if(e.code==='Digit5')switchTo(WEP.dart);
   if(e.code==='KeyQ')switchTo(prev);
-  if(e.code==='KeyN'&&!e.repeat&&A.on&&A.mode==='mission'&&A.state==='won')goNext();
-  if(e.code==='KeyE'&&!e.repeat)restartRound()});
-function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight'&&(force||clock-MS.endT>(A.state==='won'?1:.35)))MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}
+  if(e.code==='KeyE'&&!e.repeat){if(!wonIt())restartRound();else if(performance.now()-MS.endT>900)goNext()}});
+const wonIt=()=>A.on&&A.mode==='mission'&&A.state==='won';
+function restartRound(force){if(A.on&&A.mode==='mission'){if(A.state!=='fight'&&(force||performance.now()-MS.endT>(A.state==='won'?900:350)))MS.retry();return}if(A.on){if(force||A.state!=='fight')arenaStart();return}if(inHall()){courseReset();return}if(R.active||R.count>0){R.active=false;R.count=0;for(const t of targets)resetTarget(t);msg('')}startRound();touchUI()}
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;mouseDown=false});
 

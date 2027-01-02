@@ -16,6 +16,7 @@ Qualification,Wren,"Open the door, throw a flashbang in and look away until it g
 Qualification,Commander Halden,Untidy in places. You will do. I will find you something suitable.,halden-a02190.mp3
 Qualification,Commander Halden,Clean work. I will remember that. I will find you something suitable.,halden-544570.mp3
 Qualification,Wren,"Kestrel, it is me. Forget the paperwork. The car ferry Northern Lantern has stopped answering, and she is not where she should be. Get your coat.",wren-500c52.mp3
+Qualification,Narrator,"Your last evening before the response team takes you on. Commander Halden is up in the gallery with a clipboard, and Wren has the radio. Shoot straight, move well, and look at the hands before you fire.",narrator-1b2b36.mp3
 Night Ferry,Wren,"Kestrel, you are aboard the Northern Lantern. Black Tide took her twenty minutes ago.",wren-83e53e.mp3
 Night Ferry,Wren,"Two lookouts past that windbreak, and nobody has seen you. Your silencers are on. Take your time.",wren-0abddc.mp3
 Night Ferry,Wren,Car deck. Five of them between the vehicles. Drop them out of sight of each other and they may never call it in.,wren-64eeb6.mp3
@@ -35,6 +36,7 @@ Night Ferry,Captain Marr,She is answering. Slowly!,marr-a22fef.mp3
 Night Ferry,Wren,"Harbour wall, four hundred metres. Keep them off the captain.",wren-49d0aa.mp3
 Night Ferry,Captain Marr,"Come on, old girl. Come on...",marr-5959a3.mp3
 Night Ferry,Captain Marr,She is clear! We are clear!,marr-e4ccc3.mp3
+Night Ferry,Narrator,"Black Tide has taken the car ferry Northern Lantern and set it on course for the harbour wall. You are Kestrel, first night on the response team. Wren is on the radio.",narrator-d02a88.mp3
 Glasshouse,Wren,"Kestrel, that is the Corvane embassy. Black Tide has four people inside and three of their own in the garden.",wren-fa3bbb.mp3
 Glasshouse,Wren,"Silencers are on. Slip in by the service gate, and go when you are ready.",wren-2eb3c2.mp3
 Glasshouse,Wren,"The service door is straight ahead, on the right-hand side of the building.",wren-24367d.mp3
@@ -52,6 +54,7 @@ Glasshouse,Wren,"Roof is clear. The response van is two minutes out, at the main
 Glasshouse,Wren,"Four left in the garden, watching the main gate with their backs to you. Clear a path before you bring everyone out.",wren-f411a2.mp3
 Glasshouse,Wren,Garden is clear and the van is at the gate. Walk them out.,wren-ac9daa.mp3
 Glasshouse,Ambassador Reyne,I will not forget this. And I will find out who printed those plans.,reyne-df235a.mp3
+Glasshouse,Narrator,"Black Tide walked into a reception at the Corvane embassy and shut the doors behind them. Four people are still inside. Kestrel goes in through the garden, and nobody leaves without them.",narrator-e9d004.mp3
 Low Tide,Wren,"Lights are out, and the cameras with them. Someone will come to look at that box. Do not be next to it.",wren-c086d6.mp3
 Low Tide,Commander Halden,"Kestrel, Commander Halden. I asked for you by name tonight. Quiet in, quiet out, and nobody will ever know we were there.",halden-052aae.mp3
 Low Tide,Wren,"Wren here too. Tide is out for another twenty minutes. One guard on the mud, one on the jetty. The steps are to the left, past that barge.",wren-4032f9.mp3
@@ -72,6 +75,7 @@ Low Tide,Captain Marr,"Kestrel, this is Marr. You will not remember my launch, b
 Low Tide,Captain Marr,"Low tide is over. Get down, and hold on to something.",marr-567ba4.mp3
 Low Tide,Wren,"The tracker is still talking. Wherever that box goes, we get there first. And Halden has no idea.",wren-4bbcca.mp3
 Low Tide,Captain Marr,"I see the quay. Coming in now, no lights.",marr-1719be.mp3
+Low Tide,Narrator,"The plans that got four people taken at the embassy came from inside the city. Black Tide is moving something out of Pier 9 on the morning tide, and the unit wants to know where it goes. Go in across the mud, put a tracker on container KTL 4471, and leave the way you came. Nobody should know you were there.",narrator-223ebc.mp3
 Switchyard,Rook,"That is better. I am with you again, Kestrel.",rook-97842a.mp3
 Switchyard,Wren,"The tracker stopped moving an hour ago. Container KTL 4471 is somewhere in this yard, on a flat wagon. I have told nobody at Halcyon.",wren-4293b4.mp3
 Switchyard,Rook,"Except me. Rook. Retired, until about midnight. I am on the water tower to your right, and I can see most of this yard.",rook-264fbd.mp3
@@ -95,6 +99,8 @@ Switchyard,Rook,"Four more, behind the van on the west side.",rook-75c2a8.mp3
 Switchyard,Wren,They came up from below. That building has been shut for thirty years.,wren-6b8bfd.mp3
 Switchyard,Wren,"That is the old Line 6. The charges were never about the train, Kestrel. They wanted a lid on this.",wren-86bf84.mp3
 Switchyard,Rook,I cannot follow you down there. Take a light.,rook-426fba.mp3
+Switchyard,Narrator,"The tracker on container KTL 4471 stopped moving in the Port Aster marshalling yard, an hour before dawn. Wren has told nobody at Halcyon. But one old friend with a long rifle owed them a favour, and is sitting on the water tower.",narrator-96c86e.mp3
+Switchyard,Wren,"Two in the yard below you, coming for the windows.",wren-d95664.mp3
 Deep Line,Wren,"You are breaking up already, Kestrel. That is what forty metres of wet concrete does.",wren-2a6c1a.mp3
 Deep Line,Wren,"The shutter ahead has rusted shut. I packed you three breaching charges. Set one, step well back, and let it do the talking.",wren-13c4bd.mp3
 Deep Line,Wren,"Lamps, five of them. They are looking for something, or making sure nobody else is.",wren-64126c.mp3
@@ -111,6 +117,7 @@ Deep Line,Wren,"Double doors, last charge. Six of them on the other side by the 
 Deep Line,Wren,Quiet at last. Anything that did not go in the fire?,wren-14f2b6.mp3
 Deep Line,Wren,"Juno Farrow. Shipping clerk at Keller Maritime, signed for every one of those containers, and then went missing on Tuesday.",wren-490a83.mp3
 Deep Line,Wren,They are holding Farrow at the top of the Meridian hotel. Halden wants them gone by nightfall. So we go in at dusk.,wren-6ce63d.mp3
+Deep Line,Narrator,"Harbour Cross station has been shut since the flood thirty years ago. Somebody wanted it buried this morning. There is no power down there, no signal, and there are men with lamps where nobody should be.",narrator-d7cc32.mp3
 Crosswind,Wren,"That is the Meridian, across the alley. Thirty floors, one lift, and Black Tide sits in the lobby. So we go over, not up.",wren-5f0644.mp3
 Crosswind,Wren,There is a gangway for the window cleaners at the edge of this roof. Let it down and walk across. I am told the trick is not to look.,wren-401cc1.mp3
 Crosswind,Wren,"Pool, bar, private party. Five of them, and nobody is swimming.",wren-efc361.mp3
@@ -132,6 +139,9 @@ Crosswind,Juno Farrow,"They were never weapons. They were gate controllers, for 
 Crosswind,Wren,"Spring tide is at two o’clock. If Halden opens the barrier then, the old town is under four metres of sea.",wren-73e4ae.mp3
 Crosswind,Rook,Then I suppose we are not going home. Turning north.,rook-0e4bd5.mp3
 Crosswind,Wren,"Not without Juno, Kestrel.",wren-925804.mp3
+Crosswind,Narrator,"Juno Farrow signed for the containers, so Juno Farrow knows what was in them. Black Tide is holding the clerk at the top of the Meridian hotel until nightfall. The lobby is full of guards. The roof next door is not.",narrator-c25d17.mp3
+Crosswind,Juno Farrow,They are shooting at me!,juno-b23158.mp3
+Crosswind,Juno Farrow,"Kestrel, I am hit!",juno-269a2d.mp3
 Floodgate,Wren,"Thirty seconds, Kestrel!",wren-bf3a49.mp3
 Floodgate,Juno Farrow,That is one! The gate drops by its own weight once nobody is telling it otherwise.,juno-4b0d9a.mp3
 Floodgate,Commander Halden,They are pulling the controllers. Send the walker down. Now.,halden-b85866.mp3
@@ -156,6 +166,7 @@ Floodgate,Wren,"Commander Halden, this is Wren. You are off shift.",wren-f9d8f6.
 Floodgate,Commander Halden,"They leave Port Aster at four, on the night express. Ask them who gave the orders. I only opened the doors.",halden-832514.mp3
 Floodgate,Juno Farrow,The old town never even woke up.,juno-6054e1.mp3
 Floodgate,Wren,"Then let it sleep. Kestrel, how do you feel about trains?",wren-be82cc.mp3
+Floodgate,Narrator,"At two in the morning the spring tide reaches its height. Commander Halden has the tidal barrier, and three stolen controllers to open it with. Below it, the old town is asleep under four metres of sea that have not arrived yet.",narrator-90aeed.mp3
 Night Express,Wren,"I can see the sea wall on the map, Kestrel. Twenty-five seconds!",wren-ae7b38.mp3
 Night Express,Wren,"You are aboard, Kestrel. Eight cars. Whoever paid Halden is in the private one, right behind the engine.",wren-a1484b.mp3
 Night Express,Rook,I cannot land on a moving train. I will follow the line and pick up whatever is left.,rook-fced76.mp3
@@ -172,6 +183,7 @@ Night Express,Wren,The emergency brake is in the cab. Go!,wren-be23be.mp3
 Night Express,Wren,It is slowing. It is slowing! Two hundred people on that train just kept their Tuesday.,wren-79e317.mp3
 Night Express,Juno Farrow,"I have the ledger pages you sent. It is all radio times, and one place, over and over: a weather station on Mount Skarn.",juno-dfaf62.mp3
 Night Express,Rook,A weather station with a payroll. Pack something warm.,rook-2f7147.mp3
+Night Express,Narrator,"Halden only opened doors. Somebody else paid for the ferry, the embassy, the bombs and the barrier, and that somebody has a private car on the 4 o’clock express out of Port Aster. You are on the last car. The private one is right behind the engine.",narrator-dc68de.mp3
 Whiteout,Wren,One of them has found your tracks. The snow keeps them until the wind fills them in.,wren-541ae5.mp3
 Whiteout,Wren,The searchlight is out. Someone will come to look at that generator. Do not be next to it.,wren-aa8f5e.mp3
 Whiteout,Rook,"This is as far as the cable goes, and nothing flies in this. From here you walk.",rook-a0d1fb.mp3
@@ -195,6 +207,7 @@ Whiteout,Rook,"Coming up on your left. Do not wave, you will fall off.",rook-b43
 Whiteout,Rook,Hold on to something. Not that.,rook-7e7b0d.mp3
 Whiteout,Wren,The relay is gone. The only ones who know about tomorrow night are the Broker and us.,wren-cfc800.mp3
 Whiteout,Juno Farrow,I have never been to the night market. Is it true about the dumplings?,juno-f94464.mp3
+Whiteout,Narrator,"The ledger from the train names one place over and over: a weather station on Mount Skarn that has not reported any weather in two years. Every order Black Tide gets goes out through its mast. It is dark, it is snowing sideways, and nothing can fly up there. That is why it will work.",narrator-40a8e3.mp3
 Night Market,Wren,One of the lookouts is on the phone about you. They will put more people in the tea house. Do not let a second one see your face.,wren-8a05cc.mp3
 Night Market,Wren,"Lantern Street. Somewhere at the far end is the usual table, and tonight the Broker sits at it.",wren-a2df54.mp3
 Night Market,Wren,"Black Tide has lookouts in the crowd: dark coats, orange scarves. Keep the gun out of sight and stay close to other people.",wren-268b41.mp3
@@ -233,10 +246,19 @@ Night Market,Rook,Somebody turn the stove off. And save me two.,rook-85b2b1.mp3
 Night Market,Wren,"No radio, no money, no boat. Wrong stall, Kestrel. Think about the bag.",wren-6baa3e.mp3
 Night Market,Marrow,"Ah. It was the name, was it not? Thirty years, and I give myself away over good manners.",marrow-895f69.mp3
 Night Market,Marrow,Boys! The shop is closing.,marrow-841eb5.mp3
+Night Market,Narrator,"Tonight, the usual table, and then the Broker shuts the shop for good. The table is in a tea house at the end of Lantern Street, and Lantern Street is the busiest place in Port Aster after dark. Black Tide has lookouts in the crowd. You have the crowd.",narrator-0c1335.mp3
+Night Market,Fortune teller,"I tell people what they want to hear. If you want to know what they really said, ask whoever feeds them. They all talk with their mouths full.",talk_for-7f1e75.mp3
+Night Market,Lantern seller,"The one in the hat? Sat upstairs every week and never ate a thing. The bags went up full and came down empty, mind you.",talk_lan-da8a57.mp3
+Night Market,Noodle cook,Business? I have not made money since spring. One of us bought a boat. It was not me.,talk_noo-16ba71.mp3
+Night Market,Fortune teller,Me? I have been trying to get somebody to look into this for a year!,talk_for-4e9e2b.mp3
+Night Market,Lantern seller,Me? I have been trying to get somebody to look into this for a year!,talk_lan-4e9e2b.mp3
+Night Market,Noodle cook,Me? I have been trying to get somebody to look into this for a year!,talk_noo-4e9e2b.mp3
 House Edge,Juno Farrow,Behind the table! Stay down!,juno-631852.mp3
 House Edge,Dealer,No more bets.,dealer-8c3166.mp3
 House Edge,Juno Farrow,See? Magnets. Now black.,juno-865b8d.mp3
 House Edge,Juno Farrow,They changed something. I have lost the wheel! …Wait. Look at the chips. The house always lets the smaller pile win.,juno-97801e.mp3
+House Edge,Juno Farrow,"I said red! Fine, I have put the money back on your account. Again.",juno-475b18.mp3
+House Edge,Juno Farrow,"I said black! Fine, I have put the money back on your account. Again.",juno-871eb6.mp3
 House Edge,Juno Farrow,"The other one. The house wants the big pile to lose. I topped you up, go again.",juno-4c0fe6.mp3
 House Edge,Juno Farrow,"You are at work, you know.",juno-41fcee.mp3
 House Edge,Wren,The Meridian. Every crew that ever came after you was paid through this building.,wren-dd9d81.mp3
@@ -247,6 +269,7 @@ House Edge,Doorman,Nothing on you at all. Enjoy your evening.,door-834bc9.mp3
 House Edge,Juno Farrow,"Oh, look to your left. There is a mirror. …You should dress like that for every mission.",juno-751e01.mp3
 House Edge,Wren,Sable only sees people who win. Three spins in a row at the roulette table should do it.,wren-bfd009.mp3
 House Edge,Juno Farrow,"I have a magnet under the wheel. Table on the right, past the machines. Put it all on red.",juno-8de286.mp3
+House Edge,Dealer,"Congratulations. The owner would like to meet you. Up the stairs, through the red doors.",dealer-e7b4ec.mp3
 House Edge,Wren,"That is the invitation. Remember, whoever is in that room did not walk through a metal detector.",wren-e2efa7.mp3
 House Edge,Sable,Come in. Close the doors. Sit.,sable-25f3e2.mp3
 House Edge,Sable,Three spins in a row. My wheel does not do that by itself.,sable-7ee0aa.mp3
@@ -270,6 +293,43 @@ House Edge,Rook,That is me at the kerb. Do not scratch the paint.,rook-3da471.mp
 House Edge,Rook,Nice jacket. Did you win anything?,rook-6a9524.mp3
 House Edge,Juno Farrow,"Four hundred pages. Dates, amounts, names. Kestrel, everybody is in here.",juno-fd3a1b.mp3
 House Edge,Wren,"Then we start with page one. …Juno, why is there a Control account number on the last page?",wren-685661.mp3
+House Edge,Narrator,"The Broker is in a cell, and the money is still moving. Every crew that came for you was paid through the Meridian, the casino on the harbour. Its owner, Sable, writes every payment in a ledger, on paper, and keeps it in the vault. There is a metal detector at the door, so you go in with a dinner jacket and nothing else.",narrator-1d3624.mp3
+House Edge,Dealer,"1, red. The guest in the dinner jacket wins.",dealer-04bc89.mp3
+House Edge,Dealer,"2, black. The guest in the dinner jacket wins.",dealer-46b589.mp3
+House Edge,Dealer,"3, red. The guest in the dinner jacket wins.",dealer-41ba22.mp3
+House Edge,Dealer,"4, black. The guest in the dinner jacket wins.",dealer-008fb4.mp3
+House Edge,Dealer,"5, red. The guest in the dinner jacket wins.",dealer-1a7f92.mp3
+House Edge,Dealer,"6, black. The guest in the dinner jacket wins.",dealer-84bf3a.mp3
+House Edge,Dealer,"7, red. The guest in the dinner jacket wins.",dealer-d9efa9.mp3
+House Edge,Dealer,"8, black. The guest in the dinner jacket wins.",dealer-6d8116.mp3
+House Edge,Dealer,"9, red. The guest in the dinner jacket wins.",dealer-dfb457.mp3
+House Edge,Dealer,"10, black. The guest in the dinner jacket wins.",dealer-881fda.mp3
+House Edge,Dealer,"11, black. The guest in the dinner jacket wins.",dealer-f974b6.mp3
+House Edge,Dealer,"12, red. The guest in the dinner jacket wins.",dealer-0b43f8.mp3
+House Edge,Dealer,"13, black. The guest in the dinner jacket wins.",dealer-a5de0b.mp3
+House Edge,Dealer,"14, red. The guest in the dinner jacket wins.",dealer-faecd4.mp3
+House Edge,Dealer,"15, black. The guest in the dinner jacket wins.",dealer-81eaf0.mp3
+House Edge,Dealer,"16, red. The guest in the dinner jacket wins.",dealer-cc24bb.mp3
+House Edge,Dealer,"17, black. The guest in the dinner jacket wins.",dealer-976403.mp3
+House Edge,Dealer,"18, red. The guest in the dinner jacket wins.",dealer-2c78ee.mp3
+House Edge,Dealer,"19, red. The guest in the dinner jacket wins.",dealer-30fe76.mp3
+House Edge,Dealer,"20, black. The guest in the dinner jacket wins.",dealer-92138a.mp3
+House Edge,Dealer,"21, red. The guest in the dinner jacket wins.",dealer-303417.mp3
+House Edge,Dealer,"22, black. The guest in the dinner jacket wins.",dealer-2e61b6.mp3
+House Edge,Dealer,"23, red. The guest in the dinner jacket wins.",dealer-d2466e.mp3
+House Edge,Dealer,"24, black. The guest in the dinner jacket wins.",dealer-588eae.mp3
+House Edge,Dealer,"25, red. The guest in the dinner jacket wins.",dealer-445fee.mp3
+House Edge,Dealer,"26, black. The guest in the dinner jacket wins.",dealer-e98da2.mp3
+House Edge,Dealer,"27, red. The guest in the dinner jacket wins.",dealer-ad8ffb.mp3
+House Edge,Dealer,"28, black. The guest in the dinner jacket wins.",dealer-681dd0.mp3
+House Edge,Dealer,"29, black. The guest in the dinner jacket wins.",dealer-0e08f1.mp3
+House Edge,Dealer,"30, red. The guest in the dinner jacket wins.",dealer-8a664e.mp3
+House Edge,Dealer,"31, black. The guest in the dinner jacket wins.",dealer-b8cdb3.mp3
+House Edge,Dealer,"32, red. The guest in the dinner jacket wins.",dealer-caf636.mp3
+House Edge,Dealer,"33, black. The guest in the dinner jacket wins.",dealer-349e2d.mp3
+House Edge,Dealer,"34, red. The guest in the dinner jacket wins.",dealer-f230c6.mp3
+House Edge,Dealer,"35, black. The guest in the dinner jacket wins.",dealer-7ac401.mp3
+House Edge,Dealer,"36, red. The guest in the dinner jacket wins.",dealer-b5332d.mp3
 Inside Job,Wren,One of them has woken the other up. They will look twice from now on.,wren-3c502e.mp3
 Inside Job,Wren,Somebody is looking at me!,wren-c36311.mp3
 Inside Job,Wren,"Port Aster Water Board. I still laugh at that sign. Come in, it is quiet tonight.",wren-49b508.mp3
@@ -326,6 +386,7 @@ Inside Job,Wren,"I am behind the counter. The atrium is next, and it is as brigh
 Inside Job,Wren,A phone in the meeting room. Nobody can leave a phone alone.,wren-fd9ef8.mp3
 Inside Job,Wren,Got them. They are knocking on the glass. That looks angry.,wren-b36e81.mp3
 Inside Job,Wren,"Dark. I can hardly see my own hands. They will go to the fuse box by the stairs, wait for that.",wren-97315e.mp3
+Inside Job,Narrator,"The last page of the casino ledger has a Control account number on it. Somebody in your own building has been paid by the other side for years. You are taking the ledger in tonight, on the night shift, when it is quiet. Wren will be at the big screen. Nobody else knows you are coming.",narrator-041333.mp3
 Last Ride,Wren,"Out of season, they call it. Everything is shut until spring. Sable is waiting behind the hall of mirrors, at the far end of all those stalls.",wren-62f2d3.mp3
 Last Ride,Wren,"You are not the only visitor. I count nine, and they are all wearing paper masks. Animals. I hate it already.",wren-5fc184.mp3
 Last Ride,Wren,"The gate is lit. The stairs on the left go under the deck, if you like the dark better.",wren-6c2e06.mp3
@@ -367,6 +428,9 @@ Last Ride,Sable,"There is no name. Black Tide is not a company, Kestrel, and it 
 Last Ride,Wren,A ship. …Which ship?,wren-93f8a7.mp3
 Last Ride,Sable,"The one you can see over there, with no flag and no number. I built its casino.",sable-49ab70.mp3
 Last Ride,Juno Farrow,Then we should probably turn off our lights.,juno-cb341e.mp3
+Last Ride,Narrator,"Sable, who owned the casino, called Control an hour ago. Sable knows who runs Black Tide and will trade the name for a way out. The meeting is on the old pleasure pier, which is closed for the winter. Somebody in a paper mask had the same idea: the pier is full of them.",narrator-8e1709.mp3
+Last Ride,Sable,They see me!,sable-0d4fb5.mp3
+Last Ride,Sable,I am hit!,sable-d97f2c.mp3
 Black Tide,The Commodore,"Enough! Enough. She is going down, and I would rather go by boat.",commodore-6c126f.mp3
 Black Tide,Wren,Down! Get under and stay under until they lose you.,wren-e9a13d.mp3
 Black Tide,Juno Farrow,"I see you! Over here. Swim, and do not look behind you!",juno-845afc.mp3
@@ -412,6 +476,7 @@ Black Tide,Juno Farrow,Keep coming! The gap in the rail. Straight over!,juno-be4
 Black Tide,Wren,One. That will have rung a bell. They are coming down the stairs.,wren-3c95e3.mp3
 Black Tide,Sable,"Two! She is starting to lean. You can feel it, yes?",sable-c75c64.mp3
 Black Tide,Wren,Three! That is all of them. Here it comes!,wren-546423.mp3
+Black Tide,Narrator,"Black Tide is not a company and it is not a person. It is a ship: the old liner Aster Queen, sold for scrap eleven years ago and never scrapped. She lies outside the bay with no flag, no number and a casino that Sable built. Whoever gives the orders gives them from her bridge. Nobody has ever come alongside her and lived, so you swim.",narrator-6c3553.mp3
 Water Board,Juno Farrow,Sorry about that last wave.,juno-119a18.mp3
 Water Board,Juno Farrow,And the one before it.,juno-9aa4ba.mp3
 Water Board,Sable,You steer the way you play cards.,sable-f5ac6d.mp3
@@ -490,5 +555,6 @@ Water Board,Wren,Bell! Say something!,wren-1def43.mp3
 Water Board,Wren,That is the water main. Somebody should call the Water Board.,wren-7ccdfe.mp3
 Water Board,Wren,Ssh. Listen... knocking!,wren-6ebfdc.mp3
 Water Board,Bell,Good morning. I am under this.,bell-7acfe8.mp3
+Water Board,Narrator,"The Aster Queen is on the bottom, the Commodore is in handcuffs, and Juno is taking you home. It is five in the morning. Wren has come down to the water to meet you, which Wren never does, and the kettle is on.",narrator-a78c26.mp3
 Any mission,Wren,"The alarm is up, more of them are coming. Find cover.",wren-5346c3.mp3
 Any mission,Wren,One of them is running for the alarm panel. Stop them!,wren-482172.mp3

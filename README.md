@@ -1,12 +1,13 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and fifteen story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style. It plays as one story, from a last training evening through fifteen missions in three chapters. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
 ## What's in it
 
-- **Qualification**, a training mission in five stages: the firing line, obstacles, a plywood kill house with no-shoot targets to leave standing, a quiet takedown, and instructors who shoot back with marker rounds
+- One story from start to finish: each mission leads into the briefing of the next, read aloud, and Continue takes you back to where you were. Difficulty can be changed at any time
+- **Qualification**, the prologue, a training mission in five stages: the firing line, obstacles, a plywood kill house with no-shoot targets to leave standing, a quiet takedown, and instructors who shoot back with marker rounds
 - **Night Ferry**, a story mission in eight stages: board a hijacked car ferry at night, clear its decks, free the captain and hold the bridge. Checkpoints, radio calls and medals
 - **Glasshouse**, a hostage rescue in seven stages: slip through an embassy garden, flash the library, take a glass-roofed atrium and walk four people out to the van. Freed hostages follow the path you walked, get down when shooting starts, and can be told to wait
 - **Low Tide**, a stealth mission in six stages: cross the mud at low tide, slip through a container yard and a warehouse, plant a tracker, and get out before the water is back
@@ -23,9 +24,9 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Black Tide**, aboard an old ocean liner that the enemy lives on, in six stages: swim up to her at night and dive under the searchlights, with only the air in your lungs; come up in the boat dock inside the hull and get through the crew deck; open the sea cocks in the engine room and let the water lift you out; cross the ballroom while the ship leans over and the gaming tables slide at you, and at them; take the bridge from the Commodore in the dark; and run the length of the deck while she goes down by the bow
 - **Water Board**, the start of the last chapter and the first mission told mostly in scenes, in three stages and without a shot fired: ride home by boat at dawn and choose what you say, meet Wren on the quay, watch headquarters blow up and come down, then walk into the ruin and get somebody out
 - Scenes with people who talk, look at you, gesture and wait for an answer. Conversations stay in first person; other cameras are kept for openings, endings and big explosions. Hold E (or the button in the corner on phones) to skip one
-- Everybody speaks a made-up language with subtitles, in voices of their own. Each line can be replaced by a recording: see [voice/README.md](voice/README.md)
+- Everybody speaks, with subtitles: 559 lines in twenty voices, made with a speech model. Each line can be replaced by a recording: see [voice/README.md](voice/README.md)
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
-- A marker points the way, and turns red to show the last enemies of a stage when they have gone quiet. Guards you slip past are left behind and do not hold up a later stage. After a win, N (or a button on phones) goes straight to the next mission; the pause menu can restart from the checkpoint
+- A marker points the way, and turns red to show the last enemies of a stage when they have gone quiet. Guards you slip past are left behind and do not hold up a later stage. The pause menu can restart from the checkpoint
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
 - Stealth: guards notice by sight and sound, shout to each other and react to bodies, and arcs round the crosshair show who is noticing you. The rifle and pistol take a silencer, and you can take a guard down from right behind
 - In Low Tide, shadow hides you, guards come to look at what they saw or heard, cameras sweep the ground (shoot them, or cut the power) and a guard who sees you runs for the alarm
@@ -43,7 +44,8 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - 60-second rounds of pop-up and moving targets, scored on headshots, reaction time, distance and combo
 - Timed movement course through the door behind the booth: peek walls, a hurdle, a crouch-jump wall, a crouch tunnel, a long-jump pit, stair hops and 14 pop-up and moving targets. Missed targets add 3 s and falls add 2 s
 - Crouch-jumping: crouch in mid-air to tuck your legs and clear higher obstacles (on touch, hold Jump)
-- Combat test (from the menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank
+- A debug menu, opened from the main menu, with every mission and every checkpoint, the firing range with its movement course, and the combat test. Nothing played from there moves your place in the story
+- Combat test (from the debug menu): one room, three waves of enemies that patrol, take cover, peek, reload and flank
 - Everything is modelled and drawn in code: cel-shaded weapons, silhouette targets, per-surface bullet marks, dust, sparks, muzzle flash and ejected brass
 - Touch controls on phones and tablets: floating joystick, drag to look (also from a button), tap a weapon to take it, and one yellow button for doors, hostages and takedowns. Buttons can be moved, resized, faded or mirrored for left-handed play in Settings
 
@@ -66,7 +68,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | E | Yellow button; Start / Restart / Reset; buttons on the result card | Start or restart a round or the course; in a mission, hold to use things, call Rook's shot, or retry |
 | 1 · 2 · 3, or W / S and E | Tap an answer | Answer somebody in a conversation |
 | Hold E | Hold to skip, top right | Skip a scene |
-| N | Next, on the result card | After a win, go to the next mission |
+| E · R | Next · Play again, on the result card | After a win: go on with the story, or play the mission again |
 | Esc | Pause, or the phone's Back | Pause |
 
 ## Project layout
@@ -74,7 +76,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - `index.html` — page, styles and menus
 - `js/` — the game (plain JavaScript, no build step), loaded in the order listed in `index.html`
 - `css/touch.css` — everything about the look of phones and tablets; `js/touch.js` is the matching code
-- `voice/` — the list of spoken lines, and the place for recordings of them
+- `voice/` — every spoken line as a sound file, the list of them, and the script that made them
 - `three.min.js` — three.js r128, bundled so the game works offline
 - `fonts/`, `fonts.css` — Barlow and Barlow Condensed (SIL Open Font License), bundled
 - `android/` — a minimal WebView app that packages the game as an APK
@@ -98,3 +100,4 @@ The APK is written to `android/firing-line.apk`. The first build creates `androi
 
 - [three.js](https://threejs.org) (MIT)
 - Barlow fonts by Jeremy Tribby (SIL Open Font License 1.1)
+- Voices spoken by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), run with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)

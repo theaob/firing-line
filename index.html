@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Firing line</title>
-<meta name="claude:search" content="A first-person 3D shooter with tactical-shooter controls and a cel-shaded anime look. Qualification is a training mission with a kill house and no-shoot targets. Night Ferry is a story mission: board a hijacked car ferry in the rain, fight through its decks, free the captain and hold the bridge. Glasshouse is a hostage rescue in an embassy atrium with flashbangs and breakable glass. Low Tide is a stealth mission through a container yard at night. There is also a shooting range with timed rounds, a movement course and a combat test room. Plays with mouse and keyboard or touch.">
+<meta name="claude:search" content="A first-person 3D shooter that plays as one spoken story, with tactical-shooter controls and a cel-shaded anime look. You are Kestrel, the newest member of a response team in a harbour city, from a last training evening through fifteen missions: a hijacked ferry, an embassy, a flooded underground line, a moving train, a casino, a sinking liner. Characters talk in scenes with voices and subtitles. A debug menu opens every mission and checkpoint, a shooting range, a movement course and a combat test room. Plays with mouse and keyboard or touch.">
 <link href="fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--or:#ff6a1a;--ink:#f3efe8;--mut:#b9b1a4;--bg:#1c1f38;--xh:#5dff6e}
@@ -37,7 +37,15 @@ body.course #top{display:none}body.course #crs{display:block}
 #flash{position:absolute;inset:0;background:#f4f6ff;opacity:0}#uw{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 40%,rgba(24,104,120,.1),rgba(3,30,46,.55) 72%,rgba(1,12,26,.86))}#air{display:none;position:absolute;left:50%;bottom:21%;width:200px;margin-left:-100px;height:7px;background:rgba(5,10,26,.62);outline:2px solid rgba(5,10,26,.55)}#air i{display:block;height:100%;background:#8fe3f2}#air::before{content:'Air';position:absolute;right:calc(100% + 10px);top:-8px;font-size:17px;font-weight:600;color:#8fe3f2}#air.low i{background:#ff5a4a}#air.low::before{color:#ff8a7a}#nade,#ppl{display:none}#nade{position:absolute;right:24px;bottom:104px;font-size:17px;color:var(--mut);font-weight:600}#nade b{font-size:28px;color:#ffc23c}body.mission #ppl{display:block;position:absolute;left:24px;bottom:24px;font-size:17px;font-weight:600;color:#ffc23c}
 #hurt{position:absolute;inset:0;opacity:0;background:center/100% 100% no-repeat;transform-origin:50% 50%;will-change:opacity,transform}
 #spot{position:absolute;left:50%;top:50%}#spot i{display:none;position:absolute;left:-34px;top:-112px;width:68px;height:7px;transform-origin:34px 112px;background:rgba(12,14,34,.65);clip-path:polygon(0 100%,10% 0,90% 0,100% 100%)}#spot b{display:block;height:100%;margin:0 auto}@media(max-height:620px){#spot i{top:-84px;transform-origin:34px 84px}}#dmg{position:absolute;left:50%;top:50%}#dmg i{position:absolute;left:-55px;top:-150px;width:110px;height:16px;border-radius:55px 55px 0 0/16px 16px 0 0;background:#ff4a3a;transform-origin:55px 150px;opacity:0}
-#mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:0 0 10px}#mlist button{background:#ffc23c;padding-left:10px;padding-right:10px;white-space:nowrap}@media(min-width:900px){#mlist{grid-template-columns:repeat(4,1fr);gap:7px}#mlist button{padding-left:2px;padding-right:2px;font-size:17px}}#mlist button:hover{background:#ffd06a}#mode,#cpt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mut)}#cpt:not([style*="none"])~.best{display:none}
+.gh{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mut)}
+#scard{position:relative;height:clamp(118px,23vh,190px);overflow:hidden;background:#33407e;margin:0 0 8px}#scard svg{position:absolute;inset:0;width:100%;height:100%}#scard::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,20,52,.05) 20%,rgba(16,20,52,.94) 82%)}
+#scard div{position:absolute;z-index:1;left:16px;right:16px;bottom:11px;display:grid;font-family:'Barlow Condensed',sans-serif}#scard span{font-weight:600;font-size:17px;color:#ffc23c}#scard b{font-size:34px;line-height:1.05;color:#fff}#scard i{font-style:normal;font-weight:600;font-size:16px;line-height:1.25;color:#ccd4f2}
+#strip{display:flex;gap:10px;margin:0 0 16px}#strip span{display:flex;gap:3px}#strip i{width:clamp(12px,1.9vw,22px);height:6px;background:#4a4f78}#strip [data-m=gold]{background:#ffc23c}#strip [data-m=silver]{background:#cfd6ea}#strip [data-m=bronze]{background:#d08a56}#strip [data-m=seen]{background:#8f98c4}#strip .now{background:#ff7a2a;box-shadow:0 0 0 2px #ff7a2a}
+#sask p{margin:0 0 12px}.story #hud{visibility:hidden}#dbgb{background:transparent;color:var(--mut);font-size:17px;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}#dbgb:hover{color:var(--ink)}
+#debug{position:fixed;inset:0;display:none;justify-items:center;align-items:start;overflow:auto;background:#1b2550;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}#dcard{width:min(1120px,100%)}#dhead{display:flex;justify-content:space-between;align-items:center;gap:16px}#dhead h2{font:700 44px/1 'Barlow Condensed',sans-serif;margin:0}#dcard p{color:#ccd4f2;margin:8px 0 14px}#dhead button{min-height:44px;padding:10px 22px;font-size:19px}#drange,#mode{min-height:46px;padding:10px 22px;font-size:19px}
+#mlist h3{font:700 22px/1 'Barlow Condensed',sans-serif;color:#ffc23c;margin:22px 0 8px}.dr{display:grid;grid-template-columns:168px minmax(0,1fr);gap:8px;padding:4px 0;align-items:start}.dr>div{display:flex;flex-wrap:wrap;gap:6px}#mlist button{font-size:18px;min-height:40px;padding:6px 12px;letter-spacing:0}.dr>button{background:#ffc23c;text-align:left}.dr>button:hover{background:#ffd06a}.dr>button:not([data-m=""])::after{content:"";float:right;width:10px;height:10px;border-radius:5px;background:#1a0d04;margin-top:4px}.dr div button{background:#33407e;color:#eef0fb;font-weight:600}.dr div button:hover{background:#45549c}
+#bchap{font:600 20px/1 'Barlow Condensed',sans-serif;color:#ffc23c!important;margin:0 0 6px!important}#bhint{display:none;font-size:17px;color:var(--ink)!important}#bhint kbd{font:700 16px 'Barlow Condensed',sans-serif;background:#ffc23c;color:#1a0d04;padding:2px 9px}.caught #bhint{display:block}.caught #bcard .row,.caught #brief .dif{display:none}
+#chap{position:fixed;inset:0;z-index:5;display:none;place-content:center;text-align:center;background:#0b0e22;color:#eef0fb;pointer-events:none}#chap p{font:600 clamp(20px,3vw,30px)/1 'Barlow Condensed',sans-serif;color:#ffc23c;margin:0 0 10px}#chap h2{font:700 clamp(52px,11vw,128px)/.95 'Barlow Condensed',sans-serif;margin:0}#chap.on{display:grid;animation:chap 3.2s both}@keyframes chap{0%{opacity:1}78%{opacity:1}100%{opacity:0;visibility:hidden}}#chap.on>*{animation:chapt 1s both}#chap.on h2{animation-delay:.25s}@keyframes chapt{from{opacity:0;transform:translateY(18px)}}@media(prefers-reduced-motion:reduce){#chap.on>*{animation:none}}
 body.mission #crs,body.mission #tRound{display:none}body.mission.over #tRound{display:grid}
 #scope,#hold{display:none}#scope{position:absolute;inset:-12vmax;background:radial-gradient(circle at 50% 50%,transparent 0 41vmin,rgba(4,5,12,.55) 42.5vmin,#04050c 44.5vmin)}#scope svg{position:absolute;left:50%;top:50%;width:88vmin;height:88vmin;transform:translate(-50%,-50%)}body.scoped #xh,body.scoped #top{visibility:hidden}
 body.scoped:not(.touch) #hold{display:block;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);text-align:center;font-size:16px;font-weight:600;color:var(--mut)}#hold u{display:block;width:120px;height:4px;margin:5px auto 0;background:rgba(255,255,255,.18)}#hold i{display:block;height:100%;background:#ffc23c}
@@ -151,7 +159,10 @@ body.arena #spd{display:none}
 <div id="cmarks"><canvas id="cmap" width="216" height="288"></canvas><div id="cbar"><button id="cprev" aria-label="Previous camera">&#9664;</button><b id="cname"></b><button id="cnext" aria-label="Next camera">&#9654;</button><span><kbd>A</kbd> <kbd>D</kbd> change camera</span></div></div>
 <div id="arrbar"><p>Drag a button to move it.</p><button id="arrless" class="ghost" aria-label="Smaller">&minus;</button><button id="arrmore" class="ghost" aria-label="Bigger">+</button><button id="arrreset" class="ghost">Reset</button><button id="arrdone">Done</button></div>
 <div id="scn"><div id="sfade"></div><div id="stitle"></div><div id="ask"></div><div id="sub"><img id="subf" alt=""><p><b id="subn"></b><span id="subt"></span></p></div><button id="skip"><i id="skipk"></i><span>Hold <kbd>E</kbd> to skip</span></button></div>
-<div id="brief"><div id="bcard"><div><h2 id="btitle">Night Ferry</h2><p id="btext"></p><ol id="bsteps"></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bmedal" style="margin:14px 0 0"></p></div><fieldset id="dif2" class="dif"></fieldset><svg id="map-ferry" viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
+<div id="debug"><div id="dcard"><div id="dhead"><h2>Debug menu</h2><button id="dback" class="gh">Close</button></div><p>Every mission and every checkpoint. Nothing played from here moves your place in the story.</p>
+  <div class="row"><button id="drange">Firing range</button><button id="mode">Combat test</button><div class="best">Range best <b id="bestv">0</b> · course <b id="bestc">–</b></div></div><div id="mlist"></div></div></div>
+<div id="chap" aria-hidden="true"></div>
+<div id="brief"><div id="bcard"><div><p id="bchap"></p><h2 id="btitle">Night Ferry</h2><p id="btext"></p><ol id="bsteps"></ol><div class="row"><button id="bgo">Board the ferry</button><button id="bcont"></button><button id="bback">Back</button></div><p id="bhint">Press <kbd>E</kbd> or click to start. <kbd>Esc</kbd> gives you the mouse.</p><p id="bmedal" style="margin:14px 0 0"></p></div><fieldset id="dif2" class="dif"></fieldset><svg id="map-ferry" viewBox="0 0 600 300" role="img" aria-label="Side view of the ferry, bow to the left, with the six areas of the mission numbered" font-family="Barlow Condensed,sans-serif" font-weight="700"><circle cx="520" cy="46" r="22" fill="#fff3d2"/>
 <path d="M0 238h600v62H0z" fill="#22306a"/><path d="M20 256q20-9 40 0t40 0 40 0M330 274q20-9 40 0t40 0 40 0M470 254q20-9 40 0t40 0" fill="none" stroke="#6f86cf" stroke-width="3"/>
 <path d="M14 172H574V246H70Q34 240 14 172Z" fill="#33407e"/><path d="M52 226H574v8H58z" fill="#ff7a2a"/>
 <path d="M330 128H508V172H330z" fill="#e4e2ea"/><path d="M340 138H498V172H340z" fill="#6f7ba6"/><path d="M196 104H330V172H196z" fill="#f0e4cc"/><path d="M196 104H330v-8H196z" fill="#3a4170"/>
@@ -164,15 +175,16 @@ body.arena #spd{display:none}
   <div id="card">
     <div>
       <h1>Firing <em>line</em></h1>
-      <p class="lede">New here? Start with Qualification. Then fifteen story missions, from a hijacked ferry to an ocean liner that you sink yourself, and what comes home with you afterwards. Or practise on the range: shoot the green board or press E for a 60 second round. The door behind the booth leads to a timed movement course.</p>
-      <div id="mlist"><button id="m-qual">Qualification</button><button id="m-ferry">Night Ferry</button><button id="m-glass">Glasshouse</button><button id="m-tide">Low Tide</button><button id="m-rail">Switchyard</button><button id="m-deep">Deep Line</button><button id="m-wind">Crosswind</button><button id="m-flood">Floodgate</button><button id="m-train">Night Express</button><button id="m-snow">Whiteout</button><button id="m-market">Night Market</button><button id="m-casino">House Edge</button><button id="m-inside">Inside Job</button><button id="m-pier">Last Ride</button><button id="m-liner">Black Tide</button><button id="m-home">Water Board</button></div>
-      <div class="row"><button id="go">Enter the range</button><button id="cpt" style="display:none">Restart from checkpoint</button><button id="mode">Combat test</button><div class="best">Best <b id="bestv">0</b> · course <b id="bestc">–</b></div></div>
+      <p class="lede"></p>
+      <div id="scard"></div><div id="strip"></div>
+      <div class="row" id="srow"><button id="cont">Continue</button><button id="newg">Start the story</button><button id="go">Resume</button><button id="cpt" class="gh">Restart from checkpoint</button><button id="quit" class="gh">Quit to menu</button><button id="dbgb">Debug menu</button></div>
+      <div id="sask" style="display:none"><p>Start again from Qualification? You lose your place in the story. Your medals stay.</p><div class="row"><button id="newy">Start again</button><button id="newn" class="gh">Keep my place</button></div></div>
       <fieldset id="dif1" class="dif"></fieldset>
       <label for="sens" id="sensl">Mouse sensitivity</label>
       <div class="sens"><input id="sens" type="range" min="0.3" max="6" step="0.05"><output id="sensv">2.00</output></div>
       <label class="chk"><input id="adst" type="checkbox"> Toggle aim instead of hold</label>
       <label class="chk" id="fsl"><input id="fsc" type="checkbox"> Full screen while playing</label>
-      <label class="chk" id="vcl"><input id="vcb" type="checkbox"> Voices (a made-up language for now)</label>
+      <label class="chk" id="vcl"><input id="vcb" type="checkbox"> Voices</label>
       <p class="note">Same scale as the classic Source engine yaw (0.022°/count). <span id="warn"></span></p>
       <fieldset id="gfxs" class="dif"></fieldset>
     </div>
@@ -186,7 +198,7 @@ body.arena #spd{display:none}
       <kbd>R · F · G · T</kbd><span>Reload · silencer · flashbang · light</span>
       <kbd>1 – 4 · Q</kbd><span>Rifle · pistol · sniper · shotgun · last (or wheel)</span>
       <kbd>E</kbd><span>Start a round · doors and hostages · retry</span>
-      <kbd>N</kbd><span>Next mission, after a win</span>
+      <kbd>E · R</kbd><span>After a win: go on · play it again</span>
       <kbd>Crouch in air</kbd><span>Tucks your legs to clear higher walls</span>
       <kbd>Esc</kbd><span>Pause and free the mouse</span>
     </div>
@@ -243,5 +255,6 @@ body.arena #spd{display:none}
 <script src="js/blast.js"></script>
 <script src="js/mission.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/story.js"></script>
 <script src="js/main.js"></script>
 </body></html>

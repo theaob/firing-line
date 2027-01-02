@@ -12,12 +12,12 @@ const DIFF={easy:{name:'Easy',dmg:.6,acc:.8,aim:1.35,see:.75,wait:3,rate:45,text
   normal:{name:'Normal',dmg:1,acc:1,aim:1,see:1,wait:4,rate:34,text:'The standard game.'},
   hard:{name:'Hard',dmg:1.35,acc:1.15,aim:.8,see:1.3,wait:5,rate:28,text:'Enemies notice you sooner, aim faster and hit harder. Stay behind cover.'}},DIFFS=Object.keys(DIFF);
 const MKEYS=['qual','ferry','glass','tide','rail','deep','wind','flood','train','snow','market','casino','inside','pier','liner','home']; // what each mission saves under
-const S={diff:DIFF[saved.diff]?saved.diff:'normal',sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,full:saved.full!==false,voice:saved.voice!==false,bestCourse:+saved.bestCourse||0,...Object.fromEntries(MKEYS.map(k=>[k,saved[k]&&typeof saved[k]==='object'?saved[k]:{}])),touch:saved.touch&&typeof saved.touch==='object'?saved.touch:null,gfx:saved.gfx&&typeof saved.gfx==='object'?saved.gfx:{}};
+const S={diff:DIFF[saved.diff]?saved.diff:'normal',sens:+saved.sens||2,best:+saved.best||0,adsToggle:!!saved.adsToggle,full:saved.full!==false,voice:saved.voice!==false,bestCourse:+saved.bestCourse||0,...Object.fromEntries(MKEYS.map(k=>[k,saved[k]&&typeof saved[k]==='object'?saved[k]:{}])),touch:saved.touch&&typeof saved.touch==='object'?saved.touch:null,story:saved.story&&typeof saved.story==='object'?saved.story:{},gfx:saved.gfx&&typeof saved.gfx==='object'?saved.gfx:{}};
 function save(){try{localStorage.setItem('firingline',JSON.stringify(S))}catch(e){}}
-W.claude?.hot?.snapshot(()=>({diff:S.diff,sens:S.sens,best:S.best,adsToggle:S.adsToggle,full:S.full,voice:S.voice,bestCourse:S.bestCourse,...Object.fromEntries(MKEYS.map(k=>[k,S[k]])),touch:S.touch,gfx:S.gfx}));
+W.claude?.hot?.snapshot(()=>({diff:S.diff,sens:S.sens,best:S.best,adsToggle:S.adsToggle,full:S.full,voice:S.voice,bestCourse:S.bestCourse,...Object.fromEntries(MKEYS.map(k=>[k,S[k]])),touch:S.touch,gfx:S.gfx,story:S.story}));
 let DF=DIFF[S.diff];
 for(const id of['dif1','dif2']){$(id).innerHTML=`<legend>Difficulty</legend><div class="seg">${DIFFS.map(k=>`<label><input type="radio" name="${id}" value="${k}"><span>${DIFF[k].name}</span></label>`).join('')}</div><p></p>`;$(id).addEventListener('change',e=>setDiff(e.target.value))}
-function showDiff(){for(const id of['dif1','dif2']){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===S.diff;$(id).querySelector('p').textContent=DF.text+(A.on&&A.mode==='mission'?' It changes at once; the result counts at the easiest setting you used.':'')}tileText()}
+function showDiff(){for(const id of['dif1','dif2']){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===S.diff;$(id).querySelector('p').textContent=DF.text+(A.on&&A.mode==='mission'?' It changes at once; the result counts at the easiest setting you used.':'')}STORY.menu()}
 // takes effect at once, also in the middle of a mission
 function setDiff(k){if(!DIFF[k])return;S.diff=k;DF=DIFF[k];MS.diffChanged();showDiff();save()}
 const sensEl=$('sens');

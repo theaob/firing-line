@@ -116,16 +116,13 @@ function arrSize(f){const n=TS.pick;if(!n)return;const q=[...padAt(n)];q[3]=Math
 /* ---------- menu ---------- */
 function buildMenu(){
   const M=$('menu'),tm=document.createElement('div');tm.id='tm';
-  tm.innerHTML=`<nav><h1>Firing line</h1><div role="tablist" aria-label="Menu"><button role="tab" id="tab-play" data-tab="play">Missions</button><button role="tab" id="tab-set" data-tab="set">Settings</button><button role="tab" id="tab-help" data-tab="help">Controls</button></div><p id="rot">Turn your phone sideways to play.</p></nav>
-  <section id="pn-play" role="tabpanel" aria-labelledby="tab-play"><div id="tlist"><div id="tiles"></div><div class="row" id="tmore"></div></div>
-    <div id="tpause"><h2 id="tpt"></h2><p id="tpo"></p><div id="tpb"><button id="tcp"></button><button id="tquit" class="ghost">Quit to missions</button></div></div></section>
+  tm.innerHTML=`<nav><h1>Firing line</h1><div role="tablist" aria-label="Menu"><button role="tab" id="tab-play" data-tab="play">Story</button><button role="tab" id="tab-set" data-tab="set">Settings</button><button role="tab" id="tab-help" data-tab="help">Controls</button></div><p id="rot">Turn your phone sideways to play.</p></nav>
+  <section id="pn-play" role="tabpanel" aria-labelledby="tab-play"><div id="tlist"></div>
+    <div id="tpause"><h2 id="tpt"></h2><p id="tpo"></p><div id="tpb"><button id="tcp"></button><button id="tquit" class="ghost">Quit to menu</button></div></div></section>
   <section id="pn-set" role="tabpanel" aria-labelledby="tab-set"><div id="setA"></div><div id="setB"></div></section>
   <section id="pn-help" role="tabpanel" aria-labelledby="tab-help"><div id="thelp"></div></section>`;
   M.appendChild(tm);
-  // missions, each with the picture from its briefing
-  for(const def of MISSIONS()){const b=$(def.btn),v=$('map-'+def.key).cloneNode(true);v.removeAttribute('id');v.setAttribute('aria-hidden','true');v.removeAttribute('role');v.style.display='';for(const t of v.querySelectorAll('text,circle[r="11"],[stroke-dasharray]'))t.remove();
-    v.setAttribute('preserveAspectRatio','xMidYMid slice');b.innerHTML=`<b>${def.title}</b><span></span>`;b.prepend(v);b.dataset.key=def.key;$('tiles').append(b)}
-  $('tmore').append($('go'),$('mode'),document.querySelector('.best'));
+  $('tlist').append($('scard'),$('strip'),$('srow'),$('sask'));$('tpb').prepend($('go'));tm.querySelector('nav').append($('dbgb'));
   // settings
   const range=(id,name,min,max,step)=>`<label for="${id}">${name}<output id="${id}v"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}">`,chk=(id,name)=>`<label class="chk"><input id="${id}" type="checkbox"> ${name}</label>`;
   $('setA').append($('dif1'));$('setA').insertAdjacentHTML('beforeend',`<label for="sens">Look speed<output id="sens2v"></output></label>`);$('setA').append($('sens'));
@@ -154,18 +151,15 @@ function buildMenu(){
     else{if(a==='easier')setDiff(DIFFS[DIFFS.indexOf(S.diff)-1]);if(!A.on&&!inHall()){$('res').style.display='none';startRound()}else restartRound(true)}touchUI()});
   menuTab('play')}
 function menuTab(t){for(const k of['play','set','help']){const on=k===t,b=$('tab-'+k);b.setAttribute('aria-selected',on);$('pn-'+k).hidden=!on}$('tm').scrollTop=0}
-function toMenu(){if(A.on)arenaLeave();setLocked(false)}
-function menuUI(){if(!IS_TOUCH)return;touchDrop();const on=A.on,mis=on&&A.mode==='mission';menuTab('play');$('tab-play').textContent=on?'Paused':'Missions';$('tlist').style.display=on?'none':'';$('tpause').style.display=on?'':'none';$('mode').style.display=on?'none':'';
-  on?$('tpb').prepend($('go')):$('tmore').prepend($('go'));
-  if(on){$('tpt').textContent=mis?MS.def.title:'Combat test';$('tpo').textContent=mis?A.state==='fight'?`${MS.def.stages[MS.cp].name}. ${$('objt').textContent}.`:'':'Clear the room, three waves.';$('tcp').textContent=mis?A.state==='won'?'Play again':'Restart from checkpoint':'Start over'}
-  tileText();$('menu').scrollTop=0}
+function toMenu(){if(A.on)arenaLeave();else quitRange();STORY.range=false;VOICE.stop();setLocked(false)}
+function menuUI(){if(!IS_TOUCH)return;touchDrop();const on=A.on||STORY.range,mis=A.on&&A.mode==='mission';menuTab('play');$('tab-play').textContent=on?'Paused':'Story';$('tlist').style.display=on?'none':'';$('tpause').style.display=on?'':'none';$('tcp').style.display=A.on?'':'none';
+  if(on){$('tpt').textContent=mis?MS.def.title:A.on?'Combat test':'Firing range';$('tpo').textContent=mis?A.state==='fight'?`${MS.def.stages[MS.cp].name}. ${$('objt').textContent}.`:'':A.on?'Clear the room, three waves.':'The door behind the booth leads to a timed movement course.';$('tcp').textContent=mis?A.state==='won'?'Play again':'Restart from checkpoint':'Start over'}
+  $('menu').scrollTop=0}
 function nextMission(){const l=MISSIONS();return l[l.indexOf(MS.def)+1]}
-function tileText(){if(!IS_TOUCH||!$('tiles'))return;const any=MISSIONS().some(d=>S[d.key].medal||S[d.key].cp||S[d.key].easy||S[d.key].hard);
-  for(const b of $('tiles').children){const d=MISSIONS().find(q=>q.key===b.dataset.key),s=S[d.key],m=MS.best(d.key,S.diff).medal;b.querySelector('span').textContent=m==='seen'?'Played':m?m[0].toUpperCase()+m.slice(1)+' on '+DF.name:s.cp>0&&d.stages[s.cp]?'Reached: '+d.stages[s.cp].name:!any&&d===QUAL?'Start here':'Not finished yet';b.dataset.medal=m||''}}
 
 /* ---------- result card ---------- */
 function resButtons(){if(!IS_TOUCH)return;TS.resT=performance.now();const mis=A.on&&A.mode==='mission',won=A.state==='won',l=[];
   if(mis){if(won){if(nextMission())l.push(['next','Next: '+nextMission().title]);l.push(['again','Play again'])}else{l.push(['again','Try again']);if((MS.fell[MS.cp]||0)>2&&S.diff!=='easy')l.push(['easier','Try on '+DIFF[DIFFS[DIFFS.indexOf(S.diff)-1]].name])}}
   else l.push(['again','Go again']);
-  l.push(A.on?['menu','Missions']:['close','Close']);
+  l.push(A.on?['menu',won&&mis&&!nextMission()?'To the menu':'Menu']:['close','Close']);
   $('res').insertAdjacentHTML('beforeend',`<div class="rb">${l.map(([a,t],i)=>`<button data-r="${a}"${i?' class="ghost"':''}>${t}</button>`).join('')}</div>`);buzz(30)}

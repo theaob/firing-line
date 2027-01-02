@@ -10,7 +10,7 @@ function updateHealth(dt){
     if(A.hp<45){A.beat=(A.beat||0)-dt;if(A.beat<=0){A.beat=.62+A.hp*.006;sfx.heart()}}}
   A.hurtA=Math.max(0,A.hurtA-dt*1.6);const L=A.state==='dead'?1:1-A.hp/100,pulse=L>.55&&A.state==='fight'&&!CALM?Math.sin(clock*7)*.06:0,o=Math.min(1,Math.max(A.hurtA*.55,L>.08?L*1.12+pulse:0)),e=$('hurt');
   e.style.opacity=o;e.style.transform=`scale(${(1.5-.5*Math.min(1,L*1.25+A.hurtA*.3)).toFixed(3)})`;
-  if(muffle)muffle.frequency.setTargetAtTime(SWIM.under?430:L>.5&&A.on&&A.state!=='idle'?Math.max(700,5200-L*4800):19000,AC.currentTime,.12)}
+  if(muffle)muffle.frequency.setTargetAtTime(SCN.deaf>0?Math.max(260,19000*Math.pow(.0135,Math.min(1,SCN.deaf))):SWIM.under?430:L>.5&&A.on&&A.state!=='idle'?Math.max(700,5200-L*4800):19000,AC.currentTime,.12)}
 const alive=()=>foes.filter(e=>e.state!=='dead').length+A.queue;
 function hudFoes(){if(A.mode==='mission')return;$('crst').textContent=A.state==='won'?'CLEAR':alive();$('crsn').textContent=A.state==='won'?'room secured':`${alive()===1?'enemy':'enemies'} left · wave ${A.wave} of ${WAVES.length}`}
 function clearFoes(){for(const e of foes){scene.remove(e.root);if(e.beam){scene.remove(e.beam);e.beam.material.dispose()}e.mat.dispose()}foes.length=0;for(const z of[arenaZone].concat(MS.zones||[]))for(const c of z.covers)c.by=null}

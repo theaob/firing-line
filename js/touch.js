@@ -80,7 +80,7 @@ if(IS_TOUCH){const T=$('touch'),B=document.body;B.classList.add('touch');
       if(a==='reload')startReload();
       if(a==='sil')toggleSil();if(a==='lamp')FL.toggle();
       if(a==='nade')throwNade();
-      if(a==='use'){K.KeyE=true;TS.useId=e.pointerId}
+      if(a==='use'){K.KeyE=MS.tap=true;TS.useId=e.pointerId}
       if(a==='round')restartRound(true);
       if(a==='pause'){setLocked(false);TS.menuT=performance.now();return}
       // a thumb that slides off a button goes on turning the view
@@ -131,7 +131,7 @@ function buildMenu(){
   $('setA').append($('dif1'));$('setA').insertAdjacentHTML('beforeend',`<label for="sens">Look speed<output id="sens2v"></output></label>`);$('setA').append($('sens'));
   $('setA').insertAdjacentHTML('beforeend',range('tsAds','Look speed while aiming',.4,1.6,.05));
   $('setB').innerHTML=range('tsSize','Button size',.8,1.25,.05)+range('tsOp','Button visibility',.3,1,.05)+chk('tsL','Left-handed layout')+chk('tsF','Second fire button')+(navigator.vibrate?chk('tsV','Vibrate on touch'):'');$('setA').insertAdjacentHTML('beforeend','<button id="tarr" class="ghost">Move the buttons</button>');
-  $('setB').prepend($('gfxs'));
+  $('setB').prepend($('gfxs'));$('setA').append($('vcl'));
   const pct=v=>Math.round(v*100)+'%',show=()=>{const t=S.touch;$('sens2v').textContent=S.sens.toFixed(1);$('tsAds').value=t.ads;$('tsAdsv').textContent=pct(t.ads);$('tsSize').value=t.size;$('tsSizev').textContent=pct(t.size);$('tsOp').value=t.op;$('tsOpv').textContent=pct(t.op);$('tsL').checked=t.lefty;$('tsF').checked=t.fire2;if($('tsV'))$('tsV').checked=t.vib};
   W.touchSettings=show;show();
   $('sens').addEventListener('input',show);
@@ -161,7 +161,7 @@ function menuUI(){if(!IS_TOUCH)return;touchDrop();const on=A.on,mis=on&&A.mode==
   tileText();$('menu').scrollTop=0}
 function nextMission(){const l=MISSIONS();return l[l.indexOf(MS.def)+1]}
 function tileText(){if(!IS_TOUCH||!$('tiles'))return;const any=MISSIONS().some(d=>S[d.key].medal||S[d.key].cp||S[d.key].easy||S[d.key].hard);
-  for(const b of $('tiles').children){const d=MISSIONS().find(q=>q.key===b.dataset.key),s=S[d.key],m=MS.best(d.key,S.diff).medal;b.querySelector('span').textContent=m?m[0].toUpperCase()+m.slice(1)+' on '+DF.name:s.cp>0&&d.stages[s.cp]?'Reached: '+d.stages[s.cp].name:!any&&d===QUAL?'Start here':'Not finished yet';b.dataset.medal=m||''}}
+  for(const b of $('tiles').children){const d=MISSIONS().find(q=>q.key===b.dataset.key),s=S[d.key],m=MS.best(d.key,S.diff).medal;b.querySelector('span').textContent=m==='seen'?'Played':m?m[0].toUpperCase()+m.slice(1)+' on '+DF.name:s.cp>0&&d.stages[s.cp]?'Reached: '+d.stages[s.cp].name:!any&&d===QUAL?'Start here':'Not finished yet';b.dataset.medal=m||''}}
 
 /* ---------- result card ---------- */
 function resButtons(){if(!IS_TOUCH)return;TS.resT=performance.now();const mis=A.on&&A.mode==='mission',won=A.state==='won',l=[];

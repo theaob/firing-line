@@ -1,6 +1,6 @@
 # Firing Line
 
-A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and fourteen story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
+A first-person 3D shooter prototype with tactical-shooter controls, drawn in a cel-shaded anime style: a training mission and fifteen story missions, plus a range, a movement course and a combat room to train in. It runs in the browser on desktop and mobile, and as an Android app.
 
 **Play:** https://theaob.github.io/firing-line/
 
@@ -21,6 +21,9 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - **Inside Job**, in your own headquarters in six stages: hand in your guns for the night shift and find your own face on the big screen; get past colleagues without hurting anyone, with a dart gun that puts them to sleep until a friend wakes them; guide Wren out of the building from the security desk, with its cameras, locks, telephones and lights; get your guns back and find a file between rolling shelves in the archive; hold the atrium with the guards now on your side; and finish it on the shooting range
 - **Last Ride**, on a pleasure pier that is closed for the winter, in six stages: slip past guards in paper animal masks, over the deck or along the walkway under it; find the way out of a hall of mirrors, where you see yourself and every enemy several times over and a wrong shot breaks the glass; ride the ghost train and duck under its beams while you shoot; cover somebody running across the square with a sniper rifle from a turning big wheel; fight on a spinning carousel; and run for the lifeboat while the pier falls into the sea behind you
 - **Black Tide**, aboard an old ocean liner that the enemy lives on, in six stages: swim up to her at night and dive under the searchlights, with only the air in your lungs; come up in the boat dock inside the hull and get through the crew deck; open the sea cocks in the engine room and let the water lift you out; cross the ballroom while the ship leans over and the gaming tables slide at you, and at them; take the bridge from the Commodore in the dark; and run the length of the deck while she goes down by the bow
+- **Water Board**, the start of the last chapter and the first mission told mostly in scenes, in three stages and without a shot fired: ride home by boat at dawn and choose what you say, meet Wren on the quay, watch headquarters blow up and come down, then walk into the ruin and get somebody out
+- Scenes with people who talk, look at you, gesture and wait for an answer. Conversations stay in first person; other cameras are kept for openings, endings and big explosions. Hold E (or the button in the corner on phones) to skip one
+- Everybody speaks a made-up language with subtitles, in voices of their own. Each line can be replaced by a recording: see [voice/README.md](voice/README.md)
 - Flashbangs that bounce, blind enemies and blind you if you look; glass walls, balustrades and roof panes that break. The garden fountain leaks where you shoot it
 - A marker points the way, and turns red to show the last enemies of a stage when they have gone quiet. Guards you slip past are left behind and do not hold up a later stage. After a win, N (or a button on phones) goes straight to the next mission; the pause menu can restart from the checkpoint
 - Every checkpoint starts out of sight: enemies are unaware until you are seen or heard, so you pick the moment
@@ -61,6 +64,8 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 | G | Flash | Throw a flashbang (when you have one) |
 | T | Light, beside the weapons | Flashlight, in the dark levels |
 | E | Yellow button; Start / Restart / Reset; buttons on the result card | Start or restart a round or the course; in a mission, hold to use things, call Rook's shot, or retry |
+| 1 · 2 · 3, or W / S and E | Tap an answer | Answer somebody in a conversation |
+| Hold E | Hold to skip, top right | Skip a scene |
 | N | Next, on the result card | After a win, go to the next mission |
 | Esc | Pause, or the phone's Back | Pause |
 
@@ -69,6 +74,7 @@ A first-person 3D shooter prototype with tactical-shooter controls, drawn in a c
 - `index.html` — page, styles and menus
 - `js/` — the game (plain JavaScript, no build step), loaded in the order listed in `index.html`
 - `css/touch.css` — everything about the look of phones and tablets; `js/touch.js` is the matching code
+- `voice/` — the list of spoken lines, and the place for recordings of them
 - `three.min.js` — three.js r128, bundled so the game works offline
 - `fonts/`, `fonts.css` — Barlow and Barlow Condensed (SIL Open Font License), bundled
 - `android/` — a minimal WebView app that packages the game as an APK

@@ -117,3 +117,8 @@ body.arr #touch{background:rgba(16,20,48,.55)}body.arr #guns,body.arr #tPause,bo
 @media(max-height:350px) and (min-width:601px){#tm h1{font-size:34px}#tm [role=tab]{min-height:46px}#tiles{grid-auto-rows:minmax(80px,1fr)}body.touch #radio p{font-size:13px;line-height:1.2}#ttip{font-size:14px;padding:3px 8px}body.touch #tinfo{gap:5px}}
 @media(max-height:335px) and (min-width:601px){body.touch #radio b{display:none}}
 @media(prefers-reduced-motion:reduce){body.touch #obj.new{animation:none}}
+body.touch #skip,body.touch #ask button,body.touch #sub{pointer-events:auto}
+body.touch #skip{min-height:44px;padding:7px 16px}body.touch #skip kbd{display:none}body.touch #ask kbd{display:none}body.touch #ask button{padding-left:16px}
+
+/* scenes: the pause button stays above the black bars, and what people say while you walk sits clear of the buttons */
+body.touch.cut #touch{z-index:5;pointer-events:none}body.touch.cut #touch #tPause{pointer-events:auto}body.touch:not(.scene) #sub{bottom:auto;top:calc(var(--t) + 62px)}@media(orientation:portrait){body.touch:not(.scene) #sub{top:calc(var(--t) + 96px)}body.touch #scn::before,body.touch #scn::after{height:7vh}}

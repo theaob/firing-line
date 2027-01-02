@@ -17,6 +17,9 @@ function litShader(sh){Object.assign(sh.uniforms,LT);gxUniforms(this,sh);
   vLP=(modelMatrix*lq).xyz;vLN=mat3(modelMatrix)*ln;}`+gxVert);
   sh.fragmentShader=gxHead()+'varying vec3 vLP;varying vec3 vLN;uniform sampler2D ltMap;uniform vec4 ltRect;uniform float ltSplit;uniform float ltK;uniform vec3 ltEm;uniform vec3 ltDim;uniform float flN;uniform vec4 flP[3];uniform vec4 flD[3];uniform vec3 flC[3];\n'+gxFragHead+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',gxSoft()).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+gxPre).replace('#include <lights_fragment_begin>',gxSunOnly).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   #ifdef RIM
+  #if RIM==2
+  reflectedLight.indirectDiffuse*=1.55; // faces stay readable with the light behind them
+  #endif
   reflectedLight.indirectDiffuse*=ltDim.x*2.;reflectedLight.directDiffuse*=ltDim.y*2.;
   #ifndef GX_RIM
   {float rm=1.-abs(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=smoothstep(.5,.74,rm)*vec3(.085,.105,.19);}

@@ -87,7 +87,7 @@ const gxLamp=`
   #endif
   #ifdef GX_ROUGH
   {float pw=mix(9.,170.,gxG*gxG),s=pow(max(dot(gP,normalize(gL+gV)),0.),pw)*(.1+gxG);s=mix(s,smoothstep(.22,.34,s)*.55,.6);reflectedLight.directDiffuse+=lc*s*.75;
-  float sp=pow(max(dot(normal,normalize(directLight.direction+geometry.viewDir)),0.),pw)*(.08+gxG);reflectedLight.directDiffuse+=directLight.color*smoothstep(.18,.5,sp)*mix(.5,.16,gFl);
+  float sp=pow(max(dot(normal,normalize(directLight.direction+geometry.viewDir)),0.),pw)*(.08+gxG);reflectedLight.directDiffuse+=directLight.color*smoothstep(.18,.5,sp)*mix(.5*smoothstep(9.5,6.,vLP.y),.16,gFl);
   // a wet floor shows the pools of the lamps further on
   if(gFl>.5){vec3 r=reflect(-gV,normalize(mix(gN,gP,.35)));vec2 far=r.xz/max(r.y,.04)*2.7;far*=min(1.,11./max(length(far),.01));vec2 u2=clamp((vLP.xz+far-ltRect.xy)/ltRect.zw,.004,.996);u2.y=(u2.y+step(ltSplit,vLP.y))*.5;vec4 l2=texture2D(ltMap,u2);reflectedLight.directDiffuse+=l2.rgb*mix(1.,ltK,l2.a)*gxG*(.06+.85*pow(1.-max(gV.y,0.),3.));}}
   #endif
@@ -107,7 +107,13 @@ const gxLamp=`
   reflectedLight.directDiffuse+=tint*ss*(lc*mix(1.,ltK,lm.a)*(leaf?.55+1.7*thru:1.15*band)+sl*ltDim.y*3.*(leaf?.3*bs+1.4*ts:.8*bs));}}
   #endif
   #if defined(GX_RIM)&&defined(RIM)
-  {float f=1.-max(dot(normal,geometry.viewDir),0.);f=.75*smoothstep(.34,.74,f)+.7*pow(f,2.5);vec3 up=mix(vec3(.07,.12,.3),directionalLights[0].color*.75,.35+.35*ln.y);reflectedLight.directDiffuse+=f*(up*.65+lc*.9);}
+  {float f=1.-max(dot(normal,geometry.viewDir),0.);
+  #if RIM==2
+  f=.34*smoothstep(.55,.9,f)+.4*pow(f,4.); // people seen from close by: a thin edge, so that an arm held out does not turn white
+  #else
+  f=.75*smoothstep(.34,.74,f)+.7*pow(f,2.5);
+  #endif
+  vec3 up=mix(vec3(.07,.12,.3),directionalLights[0].color*.75,.35+.35*ln.y);reflectedLight.directDiffuse+=f*(up*.65+lc*.9);}
   #endif`;
 // soft shadow edges: find how far the caster is, then blur by that much
 const gxSoft=()=>THREE.ShaderChunk.shadowmap_pars_fragment.replace('float getShadow(',`
@@ -233,9 +239,9 @@ function gxSize(w,h){if(!GM){GM={vol:gxVol(),blur:gxBlur(),lay:gxLay(),down:gxDo
   const hw=Math.max(1,w>>1),hh=Math.max(1,h>>1);GB.H=[0,1].map(()=>new THREE.WebGLRenderTarget(hw,hh,o));GB.B=[];for(let i=1,a=hw,b=hh;i<=(GX.lite?5:6)&&a>3&&b>3;i++,a=a>>1,b=b>>1)GB.B.push(new THREE.WebGLRenderTarget(a,b,o))}
 
 /* ---------- per place: [wet floor, mist, moon through the mist] ---------- */
-const GXL={out:[1,1.7,.9],car:[.62,.26,.35],lounge:[.4,.2,.2],dark:[.5,.4,.4],bridge:[.4,.25,.5],garden:[.85,1.4,1],hall:[.7,.16,.3],atrium:[.8,.24,.8],blackout:[.8,.45,.8],shore:[.9,2.2,1],yard:[1,2.2,1],ware:[.55,.4,.35],wdark:[.6,.7,.5],train:[.4,.16,.2],dawn:[.7,1.7,.7],shed:[.55,.3,.3],cabin:[.35,.15,.4],hush:[.6,.35,.1],plat:[.75,.55,.1],tube:[1,.8,.1],pump:[.8,.35,.1],ctrl:[.45,.18,.2],dusk:[.6,1.3,.6],pent:[.55,.2,.2],roofs:[.6,1.4,.6],storm:[1,2.1,.35],gates:[.62,.5,.2],tower:[.45,.18,.25],rails:[.45,1.5,.9],mail:[.3,.3,.35],salon:[.35,.2,.25],snow:[.05,1.6,.5],gust:[.05,1.2,.5],lodge:[.35,.2,.25],clear:[.05,1.2,.6],market:[1,1.2,.35],house:[.42,.3,.2],fish:[.8,.5,.2],canal:[.9,.95,.6],court:[1,1.1,.4],lobby:[.95,.2,.2],casino:[.3,.32,.2],private:[.3,.26,.2],count:[.85,.2,.2],qdark:[.45,.35,.3],hqout:[1,1.1,.4],foyer:[.95,.22,.25],ops:[.3,.22,.2],desks:[.3,.2,.2],files:[.6,.3,.1],lanes:[.55,.3,.1],rdark:[.55,.45,.1],cctv:[.6,.15,.2],nv:[.6,.15,.2],pier:[.95,1.7,.9],mirrors:[.08,.18,.1,0],arcade:[.4,.3,.15],ghost:[.5,.5,.1],fair:[.95,1.4,.6],wreck:[.9,1.7,.95],swell:[.9,1.8,.9],under:[0,.45,.5,0],dock:[.95,.5,.2],crewd:[.6,.25,.15],engine:[.8,.5,.1],ballr:[.3,.3,.2],helm:[.55,.25,.4],flares:[.5,.6,.1],sink:[.9,1.5,.95],founder:[.9,.9,1],range:[.4,.16,.2]};
+const GXL={out:[1,1.7,.9],car:[.62,.26,.35],lounge:[.4,.2,.2],dark:[.5,.4,.4],bridge:[.4,.25,.5],garden:[.85,1.4,1],hall:[.7,.16,.3],atrium:[.8,.24,.8],blackout:[.8,.45,.8],shore:[.9,2.2,1],yard:[1,2.2,1],ware:[.55,.4,.35],wdark:[.6,.7,.5],train:[.4,.16,.2],dawn:[.7,1.7,.7],shed:[.55,.3,.3],cabin:[.35,.15,.4],hush:[.6,.35,.1],plat:[.75,.55,.1],tube:[1,.8,.1],pump:[.8,.35,.1],ctrl:[.45,.18,.2],dusk:[.6,1.3,.6],pent:[.55,.2,.2],roofs:[.6,1.4,.6],storm:[1,2.1,.35],gates:[.62,.5,.2],tower:[.45,.18,.25],rails:[.45,1.5,.9],mail:[.3,.3,.35],salon:[.35,.2,.25],snow:[.05,1.6,.5],gust:[.05,1.2,.5],lodge:[.35,.2,.25],clear:[.05,1.2,.6],market:[1,1.2,.35],house:[.42,.3,.2],fish:[.8,.5,.2],canal:[.9,.95,.6],court:[1,1.1,.4],lobby:[.95,.2,.2],casino:[.3,.32,.2],private:[.3,.26,.2],count:[.85,.2,.2],qdark:[.45,.35,.3],hqout:[1,1.1,.4],foyer:[.95,.22,.25],ops:[.3,.22,.2],desks:[.3,.2,.2],files:[.6,.3,.1],lanes:[.55,.3,.1],rdark:[.55,.45,.1],cctv:[.6,.15,.2],nv:[.6,.15,.2],pier:[.95,1.7,.9],mirrors:[.08,.18,.1,0],arcade:[.4,.3,.15],ghost:[.5,.5,.1],fair:[.95,1.4,.6],wreck:[.9,1.7,.95],swell:[.9,1.8,.9],under:[0,.45,.5,0],dock:[.95,.5,.2],crewd:[.6,.25,.15],engine:[.8,.5,.1],ballr:[.3,.3,.2],helm:[.55,.25,.4],flares:[.5,.6,.1],sink:[.9,1.5,.95],founder:[.9,.9,1],homesea:[.9,1.5,.7],harbor:[.95,1.5,.6],morn:[.95,.45,.5],blaze:[.9,1.9,.3],ashes:[.85,2.2,.2],range:[.4,.16,.2]};
 // floors that can be mirrored in each level
-const GXF={ferry:[0,3.3,6,7.8],glass:[0,4.2],tide:[0,2.4,6],qual:[0,3],rail:[0,4.2,5.6],deep:[-3.2,0,4],wind:[0,3.9,4.8],flood:[-2.6,0,3.4],train:[0,3],snow:[0,8],market:[0,3.4],casino:[0,4],inside:[-3.6,0,3.6],pier:[-2.6,0],liner:[-5,1,7,11.4]};
+const GXF={ferry:[0,3.3,6,7.8],glass:[0,4.2],tide:[0,2.4,6],qual:[0,3],rail:[0,4.2,5.6],deep:[-3.2,0,4],wind:[0,3.9,4.8],flood:[-2.6,0,3.4],train:[0,3],snow:[0,8],market:[0,3.4],casino:[0,4],inside:[-3.6,0,3.6],pier:[-2.6,0],liner:[-5,1,7,11.4],home:[-1.2,0]};
 const gxNow={wet:.4,mist:.35,moon:.2,world:null};
 function gxPlace(){const mis=A.on&&A.mode==='mission'&&MS.def,k=mis?MS.mix||'out':'range',t=GXL[k]||GXL.range,f=gxNow.world===LW?.06:1;gxNow.world=LW;gxNow.wet+=(t[0]-gxNow.wet)*f;gxNow.mist+=(t[1]-gxNow.mist)*f;gxNow.moon+=(t[2]-gxNow.moon)*f;gxNow.ao=t[3]??1;
   GU.gxWet.value=gxNow.wet;GU.gxTm.value=clock%4000;GU.gxMoon.value.copy(LW.dir);GU.gxSky.value.copy(scene.background).convertSRGBToLinear();GU.gxVL.value.setRGB(.10+lampHere.r*.8,.12+lampHere.g*.8,.17+lampHere.b*.8).multiplyScalar(.45+vmLevel*.5);

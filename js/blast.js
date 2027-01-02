@@ -53,6 +53,8 @@ class Smoke{constructor(root,n){const g=new THREE.IcosahedronGeometry(1,n>100?5:
 const _s0=new V3();
 // loose pieces that fly, bounce and come to rest: all of one kind in one draw call
 // make: what one piece looks like, about one unit big; o.glass: clear splinters; o.floor: height of the ground, or a function of x and z; -99 is open water
+// o.streak: water, drawn out in the direction it flies
+const _bUp=new V3(0,1,0),_bV=new V3();
 class Bits{constructor(root,n,make,o={}){this.n=n;this.q=[];this.i=0;this.o=o;this.floor=o.floor??0;let g,h;
   if(make)[g,h]=bakePart(make,o.ink??.03);else{g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.4,0,.6,-.3,0,-.1,.6,0],3));g.computeVertexNormals()}
   const mk=(a,m)=>{const q=new THREE.InstancedMesh(a,m,n);q.frustumCulled=false;q.userData.noInk=true;q.visible=false;q.count=0;root.add(q);return q};
@@ -61,7 +63,7 @@ class Bits{constructor(root,n,make,o={}){this.n=n;this.q=[];this.i=0;this.o=o;th
  clear(){this.q.length=0;this.i=0;for(const m of this.all){m.count=0;m.visible=false}this.still=false}
  step(dt){const Q=this.q;if(!Q.length)return;let n=0,move=false;const gone=[];for(const e of Q){e.t+=dt;if(e.t>e.life)gone.push(e);if(!e.rest){move=true;e.v.y-=e.g*dt;e.v.multiplyScalar(Math.exp(-e.drag*dt));e.p.addScaledVector(e.v,dt);for(let i=0;i<3;i++)e.r[i]+=e.w[i]*dt;
      const f=typeof this.floor==='function'?this.floor(e.p.x,e.p.z):this.floor;if(e.p.y<f+.04&&e.v.y<0){if(e.sink||f===-99){if(e.p.y<f-4)e.t=e.life}else{e.p.y=f+.04;e.v.y*=-e.bounce;e.v.x*=.6;e.v.z*=.6;for(let i=0;i<3;i++)e.w[i]*=.5;if(++e.b>3||Math.abs(e.v.y)<.5){e.rest=true;if(this.o.glass)e.r[0]=1.5708+rnd(-.06,.06)}}}}
-   const k=e.life<90?Math.min(1,(e.life-e.t)*2):1;_sO.position.copy(e.p);_sO.rotation.set(...e.r);_sO.scale.set(e.s[0]*k,e.s[1]*k,e.s[2]*k);_sO.updateMatrix();this.m.setMatrixAt(n++,_sO.matrix)}
+   const k=e.life<90?Math.min(1,(e.life-e.t)*2):1;_sO.position.copy(e.p);_sO.rotation.set(...e.r);_sO.scale.set(e.s[0]*k,e.s[1]*k,e.s[2]*k);if(this.o.streak){const u=e.v.length();_sO.quaternion.setFromUnitVectors(_bUp,_bV.copy(e.v).multiplyScalar(1/Math.max(.01,u)));_sO.scale.set(.3*e.s[0]*k,e.s[1]*(.5+u*.16)*k,.3*e.s[2]*k)}_sO.updateMatrix();this.m.setMatrixAt(n++,_sO.matrix)}
   if(gone.length)this.q=Q.filter(e=>!gone.includes(e));for(const m of this.all){m.count=n;m.visible=n>0}if(move||gone.length)this.m.instanceMatrix.needsUpdate=true}}
 // ash and dust in the air, around the camera
 function makeAsh(n){const S0=new V3(16,8,16),p=[];for(let i=0;i<n;i++)p.push(Math.random(),Math.random(),Math.random());const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
